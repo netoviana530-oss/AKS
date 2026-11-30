@@ -1287,7 +1287,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=85;
+const APPV=86;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
@@ -2011,7 +2011,7 @@ function anPend(P){if(pTeam())return;const f=(o,emp,go)=>{const a=o.an;if(!a||a.
 
 // ===== PAINÉIS: orçamento de painel de banco de capacitores =====
 const BC_CONT=[5,7.5,10,12.5,15,20,25,30,40,50,60,75,100];
-function bcIn0(){return{id:'',nome:'',kvar:'',v:380,icc:25,reator:'0',vn:'',step:'',tr:'',z:5,tc:'',L:'',A:'',P:'',ip:'IP54',med:'nao',dps:'nao',sin:'sim',res:20,cli:'',ac:'',inst:'',instOn:'sim',prazo:'',valido:'',pag:'',gar:'',obsP:'',num:''}}
+function bcIn0(){return{id:'',nome:'',kvar:'',v:380,icc:25,reator:'0',vn:'',step:'',tr:'',z:5,tc:'',L:'',A:'',P:'',ip:'IP54',med:'nao',dps:'nao',sin:'sim',res:20,cli:'',ac:'',inst:'',instOn:'sim',prazo:'',valido:'',pag:'',gar:'',obsP:'',num:'',verItem:'nao'}}
 function bcCap(kv){return kv<=12.5?{w:120,h:300}:kv<=25?{w:150,h:350}:kv<=50?{w:200,h:400}:{w:250,h:450}}
 function bcCt(k){return k<=15?{w:60,h:90}:k<=30?{w:80,h:120}:{w:120,h:150}}
 function bcCusto(o,hm,hens,he){const c=PN().cfg,cat=PN().cat;let mat=0,semP=0;o.it.forEach(x=>{x.p=+cat[x.k]>0?+cat[x.k]:0;x.t=x.p*x.q;mat+=x.t;if(!x.p)semP++});
@@ -2086,9 +2086,11 @@ function bcCalc(i0){
  A_.push(['i','Capacitores com resistor de descarga (NBR IEC 60831). Aguarde a descarga antes de intervir. Controlador ajustado para FP indutivo entre 0,95 e 0,98: nunca capacitivo, que também é cobrado.']);
  A_.push(['i','Icc de '+icc+' kA: disjuntores com capacidade de interrupção igual ou maior. Barras a '+c.J+' A/mm², com elevação de temperatura a verificar conforme NBR IEC 61439. Banco exige ventilação e ensaios de rotina, diagrama unifilar e ART.']);
  const nS=n;bcCusto(o,c.hb+nS*(+c.hest||2)+(+c.hctrl||3)+(p>0?nS*.5:0)+mBar*c.hbar,c.hens,c.he0+c.he1*nS);
- o.i=i;o.inst=Math.max(0,num(brNum(i.inst||'')))||0;o.instOn=i.instOn!=='nao';o.total=(o.venda||0)+(o.instOn?o.inst:0);return o}
+ o.i=i;o.inst=Math.max(0,num(brNum(i.inst||'')))||0;o.instOn=i.instOn!=='nao';
+ if(o.venda>0){const eqC=o.mat+o.perdaV+o.frete,f=o.custo>0?eqC/o.custo:1;o.vendaR=R2(o.venda);o.equipV=R2(o.venda*f);o.montV=R2(o.vendaR-o.equipV)}else{o.equipV=0;o.montV=0}
+ o.total=R2((o.vendaR||0)+(o.instOn?o.inst:0));return o}
 function bcF(){return UI.bq||(UI.bq=Object.assign(bcIn0(),S.pnb||{}))}
-function bcLe(){const I=bcF();['nome','kvar','v','icc','reator','vn','step','tr','z','tc','L','A','P','ip','med','dps','sin','res','cli','ac','inst','instOn','prazo','valido','pag','gar','obsP'].forEach(f=>{const e=$('#bc_'+f);if(e)I[f]=['v','icc','res'].includes(f)?+e.value:f==='inst'?brNum(e.value):['nome','ac','prazo','valido','pag','gar','obsP','cli','instOn','ip'].includes(f)?String(e.value):String(e.value).replace(',','.')});return I}
+function bcLe(){const I=bcF();['nome','kvar','v','icc','reator','vn','step','tr','z','tc','L','A','P','ip','med','dps','sin','res','cli','ac','inst','instOn','prazo','valido','pag','gar','obsP','verItem'].forEach(f=>{const e=$('#bc_'+f);if(e)I[f]=['v','icc','res'].includes(f)?+e.value:f==='inst'?brNum(e.value):['nome','ac','prazo','valido','pag','gar','obsP','cli','instOn','ip','verItem'].includes(f)?String(e.value):String(e.value).replace(',','.')});return I}
 function brNum(s){s=String(s).trim();return s.includes(',')?s.replace(/\./g,'').replace(',','.'):s}
 function bcSave(){S.pnb=UI.bq;save()}
 function bcRoda(){bcLe();bcSave();render();setTimeout(()=>{const e=$('#bc_out');if(e)e.scrollIntoView({behavior:'smooth'})},50)}
@@ -2114,9 +2116,9 @@ function vBC(){const I=bcF(),R=bcCalc(I),c=PN().cfg,u=S.capUlt;
   <tr><td>Barramento primário e secundário</td><td style="text-align:right"><b>${R.bar.main.lbl} mm</b></td></tr>
   <tr><td>Barra de terra (PE)</td><td style="text-align:right">${R.bar.pe.lbl} mm</td></tr>
   <tr><td>Cobre total</td><td style="text-align:right">${capNum(R.bar.kgT,1)} kg</td></tr></table></div>
-  <div class="card"><div class="sec"><i></i>Lista de materiais e preços</div><div class="hint">Digite o preço unitário uma vez. Fica guardado e vale também para os quadros.</div>
+  <div class="card"><div class="sec"><i></i>Materiais e preços de compra (interno, o cliente não vê)</div><div class="hint">Digite o preço unitário uma vez. Fica guardado e vale também para os quadros.</div>
   ${Object.keys(g).map(gr=>`<div style="font-weight:600;margin:10px 0 2px;font-size:13px;color:var(--mut)">${esc(gr).toUpperCase()}</div>`+g[gr].map(x=>`<div style="border-top:1px solid var(--bd);padding:6px 0"><div style="font-size:14px">${esc(x.d)}</div><div class="fl" style="align-items:center;margin-top:3px"><span class="hint" style="flex:1">${capNum(x.q,x.q%1?1:0)} ${x.un}</span><input inputmode="decimal" placeholder="R$ unit." style="width:110px" value="${x.p?String(x.p).replace('.',','):''}" onchange="pqPreco('${x.k}',this.value)"><b style="width:90px;text-align:right;font-size:14px">${x.p?brl(x.t):'sem preço'}</b></div></div>`).join('')).join('')}</div>
-  <div class="card"><div class="sec"><i></i>Preço do painel</div><table style="width:100%;font-size:14px;border-collapse:collapse">
+  <div class="card"><div class="sec"><i></i>Custo e preço do painel (interno)</div><table style="width:100%;font-size:14px;border-collapse:collapse">
   <tr><td>Material${R.semP?` <span style="color:#c0392b">(faltam ${R.semP} preços)</span>`:''}</td><td style="text-align:right">${pqBrl(R.mat)}</td></tr>
   <tr><td>Perdas e sobras (${c.perda}%)</td><td style="text-align:right">${pqBrl(R.perdaV)}</td></tr>
   <tr><td>Montagem e ensaios (${capNum(R.h.mont+R.h.ens,1)} h)</td><td style="text-align:right">${pqBrl(R.cmo)}</td></tr>
@@ -2124,10 +2126,10 @@ function vBC(){const I=bcF(),R=bcCalc(I),c=PN().cfg,u=S.capUlt;
   <tr><td>Frete e embalagem</td><td style="text-align:right">${pqBrl(R.frete)}</td></tr><tr><td colspan="2"><hr></td></tr>
   <tr><td><b>Custo total</b></td><td style="text-align:right"><b>${pqBrl(R.custo)}</b></td></tr>
   <tr><td>Impostos (${c.imp}%)</td><td style="text-align:right">${pqBrl(R.impV)}</td></tr><tr><td>Comissão (${c.com}%)</td><td style="text-align:right">${pqBrl(R.comV)}</td></tr><tr><td>Margem (${c.marg}%)</td><td style="text-align:right">${pqBrl(R.margV)}</td></tr></table>
-  <div class="fl" style="justify-content:space-between;margin-top:8px"><span>Fornecimento do banco (preço de venda)</span><b>${R.custo>0?brl(R.venda):'—'}</b></div><div class="fl" style="justify-content:space-between"><span>Instalação no local${R.instOn?'':' (não inclusa)'}</span><b>${R.instOn&&R.inst?brl(R.inst):'—'}</b></div>${R.instOn&&!R.inst?'<div class="hint" style="color:#d97706">⚠️ Informe o preço da instalação no campo acima.</div>':''}<div class="big" style="margin:8px 0 2px">${R.custo>0?brl(R.total):'—'}</div><div class="hint">total da proposta${R.semP?' PARCIAL: faltam preços de material':''} · material pesa ${R.venda?capNum(R.pesoMat,0):0}% do fornecimento</div>
+  <div class="fl" style="justify-content:space-between;margin-top:8px"><span>Total do equipamento</span><b>${R.venda>0?brl(R.equipV):'—'}</b></div><div class="fl" style="justify-content:space-between"><span>Total da montagem</span><b>${R.venda>0?brl(R.montV):'—'}</b></div><div class="fl" style="justify-content:space-between"><span>Total da instalação${R.instOn?'':' (não inclusa)'}</span><b>${R.instOn&&R.inst?brl(R.inst):'—'}</b></div>${R.instOn&&!R.inst?'<div class="hint" style="color:#d97706">⚠️ Informe o preço da instalação no campo Proposta ao cliente.</div>':''}<div class="big" style="margin:8px 0 2px">${R.custo>0?brl(R.total):'—'}</div><div class="hint">total da proposta (equipamento + montagem + instalação)${R.semP?' PARCIAL: faltam preços de material':''} · material pesa ${R.venda?capNum(R.pesoMat,0):0}% do fornecimento</div>
   ${!(+c.hm)?'<div class="hint" style="color:#d97706">⚠️ Informe o valor da hora do montador nos parâmetros abaixo.</div>':''}${!(+c.he)?'<div class="hint" style="color:#d97706">⚠️ Informe o valor da hora de engenharia nos parâmetros abaixo.</div>':''}${!(+c.imp)?'<div class="hint" style="color:#d97706">⚠️ Impostos em 0%. Confirme com o contador (lucro presumido) antes de enviar preço.</div>':''}</div>
   <div class="card"><div class="sec"><i></i>Avisos do projetista</div>${R.av.map(a=>`<div style="margin:6px 0;color:${cor[a[0]]};font-size:14px">${ic[a[0]]} ${esc(a[1])}</div>`).join('')}</div>
-  <div class="fl"><button class="b" onclick="bcProp()">📄 Proposta ao cliente (PDF)</button><button class="b s" onclick="bcSalva()">💾 Salvar banco</button></div><div class="fl" style="margin-top:8px"><button class="b s" onclick="bcPdf()">📋 Lista de material para cotar com fornecedores</button></div>`}
+  <div class="fl"><button class="b" onclick="bcProp()">📄 Proposta ao cliente (PDF)</button><button class="b s" onclick="bcSalva()">💾 Salvar banco</button></div><div class="fl" style="margin-top:8px"><button class="b s" onclick="bcPdf()">📋 Cotar material com fornecedores (uso interno)</button></div>`}
  const sv=PN().b.slice().sort((a,b)=>b.ts<a.ts?-1:1),saved=I.id&&PN().b.find(x=>x.id===I.id);
  MAIN(`<div class="card"><div class="sec"><i></i>Orçamento de banco de capacitores</div><p class="hint">Informe os kvar e a tensão. Eu monto o painel inteiro: geral, barramentos, proteção, contatores, capacitores, controlador e acessórios.</p>
  ${u?`<button class="b s" onclick="bcUsa()">🔋 Usar o último cálculo da calculadora (${capNum(u.qt,u.qt%1?1:0)} kvar, ${u.V} V)</button>`:''}
@@ -2140,6 +2142,7 @@ function vBC(){const I=bcF(),R=bcCalc(I),c=PN().cfg,u=S.capUlt;
  <label>Aos cuidados de (A/C)</label><input id="bc_ac" value="${esc(I.ac)}" placeholder="ex.: Israel">
  <div class="fl"><div style="flex:1.2"><label>Preço da instalação no local (R$)</label><input id="bc_inst" inputmode="decimal" value="${esc(String(I.inst===undefined?'':I.inst).replace('.',','))}" placeholder="você define"></div><div style="flex:1"><label>Instalação</label><select id="bc_instOn"><option value="sim" ${I.instOn!=='nao'?'selected':''}>Inclusa</option><option value="nao" ${I.instOn==='nao'?'selected':''}>Só fornecimento</option></select></div></div>
  <div class="fl"><div style="flex:1"><label>Prazo de entrega</label><input id="bc_prazo" value="${esc(I.prazo)}" placeholder="ex.: 20 dias úteis"></div><div style="flex:1"><label>Válida até</label><input type="date" id="bc_valido" value="${esc(I.valido)}"></div></div>
+ <div class="fl"><div style="flex:1"><label>Preço por item na proposta</label><select id="bc_verItem"><option value="nao" ${I.verItem!=='sim'?'selected':''}>Ocultar (só os totais)</option><option value="sim" ${I.verItem==='sim'?'selected':''}>Mostrar valor unitário</option></select></div></div>
  <label>Condição de pagamento</label><select id="bc_pag"><option value="">A combinar</option>${KPAG.map(x=>`<option value="${esc(x)}" ${I.pag===x?'selected':''}>${esc(x.slice(0,60))}</option>`).join('')}</select>
  <label>Garantia (opcional)</label><input id="bc_gar" value="${esc(I.gar)}" placeholder="ex.: 12 meses">
  <label>Observações (opcional)</label><textarea id="bc_obsP" rows="2">${esc(I.obsP)}</textarea>
@@ -2180,31 +2183,34 @@ function bcEscopo(R){const E=R.eng,I=R.i,L=[];
  L.push('Cabos de potência e de comando, canaletas, terminais, identificação e acessórios de montagem');
  L.push('Montagem, testes e ensaios de rotina em fábrica, com diagrama unifilar');
  return L}
+function bcPropLin(R,I){const cat=PN().cat;let equip=R.equipV,mont=R.montV,itens=null;
+ if(I.verItem==='sim'&&R.mat>0){const f=R.equipV/R.mat;itens=R.it.map(x=>{const u=R2((+cat[x.k]||0)*f);return{d:x.d,un:x.un,q:x.q,u,t:R2(u*x.q)}});equip=R2(itens.reduce((s,x)=>s+x.t,0));mont=R2(R.vendaR-equip)}
+ const inst=R.instOn?R.inst:0;return{equip,mont,inst,total:R2(equip+mont+inst),itens}}
 function bcProp(){bcLe();const I=bcF(),R=bcCalc(I);if(R.err.length){toast('Ajuste o orçamento antes');return}
  if(!I.cli||!getC0(I.cli)){toast('Escolha o cliente na seção Proposta ao cliente');return}
  if(R.semP>0){toast('Faltam '+R.semP+' preços de material na lista. Preencha antes de gerar a proposta.');return}if(!(R.venda>0)){toast('Informe valor da hora, margem e impostos nos parâmetros.');return}
  if(R.instOn&&!(R.inst>0)){if(!confirm('O preço da instalação está vazio. Gerar a proposta mesmo assim, sem valor de instalação?'))return}
  if(!I.num){I.num=bcNum(I.cli);const s=PN().b.find(x=>x.id===I.id);if(s)s.inp.num=I.num;bcSave()}
- const c=cli(I.cli),P=painInfo(),E=R.eng,d=Doc('PROPOSTA COMERCIAL',I.num,'Emitida em '+fd(hoje()),'pain'),AZ=[11,61,145];
- const obj='Fornecimento'+(R.instOn?' e instalação':'')+' de banco de capacitores de '+capNum(E.qt,E.qt%1?1:0)+' kvar, '+E.V+' V';
- d.pg.rect(d.M,d.y-6,d.W,34,[238,243,255],[205,212,225],.6);d.pg.text('OBJETO DA PROPOSTA',d.M+10,d.y+6,7.5,{b:1,c:[110,120,140]});d.pg.text(obj.slice(0,70),d.M+10,d.y+20,11.5,{b:1,c:AZ});d.y+=44;
+ const c=cli(I.cli),P=painInfo(),E=R.eng,d=Doc('PROPOSTA ORÇAMENTÁRIA',I.num,'Emitida em '+fd(hoje()),'pain'),AZ=[11,61,145],pl=bcPropLin(R,I);
+ const obj='Fornecimento de painel de banco de capacitores de '+capNum(E.qt,E.qt%1?1:0)+' kvar, '+E.V+' V'+(R.instOn?', com instalação':'');
+ d.pg.rect(d.M,d.y-6,d.W,34,[238,243,255],[205,212,225],.6);d.pg.text('OBJETO DA PROPOSTA',d.M+10,d.y+6,7.5,{b:1,c:[110,120,140]});d.pg.text(obj.slice(0,74),d.M+10,d.y+20,11,{b:1,c:AZ});d.y+=44;
  d.sec('Dados da contratada');d.kv([['Razão social',P.razao],['CNPJ',P.cnpj],['Endereço',[P.end,P.cidade].filter(Boolean).join(' - ')],['Telefone',P.tel],['E-mail',P.email],['Responsável técnico',(P.resp||'')+(P.crea?' - '+P.crea:'')]].filter(x=>x[1]));
  d.sec('Dados da contratante');d.kv([['Razão social',c.nome],['CNPJ/CPF',c.cnpj],['A/C',I.ac],['Contato',c.contato&&c.contato!==I.ac?c.contato:''],['Telefone',c.wa],['E-mail',c.email],['Endereço',c.end]].filter(x=>x[1]));
  d.sec('Escopo de fornecimento');d.y+=2;bcEscopo(R).forEach(t=>{const ls=wrapT('• '+t,d.W-6,9.5,false);d.livre(ls.length*12+4);ls.forEach(l=>{d.pg.text(l,d.M+4,d.y,9.5,{});d.y+=12});d.y+=2});d.y+=4;
  d.sec('Características técnicas');d.kv([['Potência do banco',capNum(E.qt,E.qt%1?1:0)+' kvar'],['Tensão e frequência',E.V+' V · 60 Hz'],['Estágios',E.n+' × '+capNum(E.step,E.step%1?1:0)+' kvar'],['Corrente do banco',capNum(E.In,0)+' A'],['Curto-circuito',E.icc+' kA'],['Grau de proteção',I.ip],['Normas de referência','ABNT NBR IEC 61439 (painéis) e NBR IEC 60831 (capacitores)']]);
- d.livre(120);d.sec('Investimento');
- const lin=[['Fornecimento do banco de capacitores (painel, componentes, montagem e ensaios)','1 un',brl(R.venda)]];
- if(R.instOn&&R.inst>0)lin.push(['Instalação no local','1 vb',brl(R.inst)]);
- d.tab([{t:'Descrição',w:5.4},{t:'Qtd',w:.9},{t:'Valor',w:1.7,al:'r'}],lin);
- const tot=R.venda+(R.instOn?R.inst:0);
- d.livre(50);d.pg.rect(d.M,d.y,d.W,30,[238,243,255],[205,212,225],.6);d.pg.text('VALOR TOTAL',d.M+10,d.y+20,10,{b:1});d.pg.text(brl(tot),PW-d.M-10,d.y+21,14,{b:1,al:'r',c:AZ});d.y+=44;
+ if(pl.itens){d.livre(80);d.sec('Detalhamento do equipamento');d.tab([{t:'#',w:.45},{t:'Descrição',w:4.4},{t:'Un',w:.6},{t:'Qtd',w:.8,al:'r'},{t:'V. unit.',w:1.3,al:'r'},{t:'Total',w:1.4,al:'r'}],pl.itens.map((x,n)=>[n+1,x.d,x.un,capNum(x.q,x.q%1?1:0),brl(x.u),brl(x.t)]))}
+ d.livre(170);d.sec('Investimento');
+ const lin=[['Fornecimento do equipamento (painel de banco de capacitores de '+capNum(E.qt,E.qt%1?1:0)+' kvar)',brl(pl.equip)],['Montagem, testes e ensaios em fábrica',brl(pl.mont)]];
+ if(R.instOn&&pl.inst>0)lin.push(['Instalação no local',brl(pl.inst)]);
+ d.tab([{t:'Descrição',w:6.2},{t:'Valor',w:1.8,al:'r'}],lin);
+ d.livre(50);d.pg.rect(d.M,d.y,d.W,30,[238,243,255],[205,212,225],.6);d.pg.text('VALOR TOTAL',d.M+10,d.y+20,10,{b:1});d.pg.text(brl(pl.total),PW-d.M-10,d.y+21,14,{b:1,al:'r',c:AZ});d.y+=44;
  d.sec('Condições comerciais');d.y+=2;
  const cond=[['Prazo de entrega',I.prazo||'A combinar'],['Validade da proposta',I.valido?fd(I.valido):fd(addDias(hoje(),15))],['Condição de pagamento',I.pag||'A combinar']];if(I.gar)cond.push(['Garantia',I.gar]);if(!R.instOn)cond.push(['Instalação','Por conta do contratante. Esta proposta contempla apenas o fornecimento.']);if(I.obsP)cond.push(['Observações',I.obsP]);
  d.kv(cond);
  d.livre(110);d.par('Ficamos à disposição para esclarecimentos. Agradecemos a oportunidade de apresentar esta proposta.');
  d.assin([{nome:P.resp||'Euclides Neto',papel:'Responsável técnico - '+(P.crea||'')+' - '+P.razao},{nome:String(c.nome).slice(0,34),papel:'Cliente - aceite e assinatura',linha:'Data: ____/____/______'}]);
  const sig=String(c.nome).replace(/[^A-Za-z0-9]/g,'').slice(0,8).toUpperCase()||'CLI';
- entregaPdf(d.fim(),I.num+'_'+sig+'_Banco-capacitores-'+E.qt+'kvar.pdf')}
+ entregaPdf(d.fim(),I.num+'_'+sig+'_Proposta-banco-capacitores-'+E.qt+'kvar.pdf')}
 const getC0=id=>S.clientes.find(x=>x.id===id);
 
 function vOS(){const f=UI.fo||'todas',A=S.props.filter(p=>p.status==='aprovada'),P=A.filter(p=>f==='todas'||p.etapa===f).sort((a,b)=>b.os.criada<a.os.criada?-1:1),n=k=>A.filter(p=>k==='todas'||p.etapa===k).length;
