@@ -664,7 +664,7 @@ function vOrc(){const f=UI.f||'todas',P=S.props.filter(p=>f==='todas'||p.status=
   <div class="card">${P.length?P.map(cardP).join(''):'<p class="hint">Nenhum orçamento aqui.</p>'}</div>`)}
 /* ----- formulário de orçamento ----- */
 function novoOrc(){UI.form={id:'',cli:S.clientes[0]?S.clientes[0].id:'',itens:[],prazo:LAB().prazoEntrega||'',obs:'',valido:addDias(hoje(),LAB().validade||15)};render();window.scrollTo(0,0)}
-function editOrc(id){const p=getP(id);UI.form=clone({id:p.id,cli:p.cli,itens:p.itens,prazo:p.prazo||'',obs:p.obs||'',valido:p.valido});render();window.scrollTo(0,0)}
+function editOrc(id){const p=getP(id);if(p.com){toast('Há comissão embutida. Remova a comissão, edite os itens e aplique de novo.');return}UI.form=clone({id:p.id,cli:p.cli,itens:p.itens,prazo:p.prazo||'',obs:p.obs||'',valido:p.valido});render();window.scrollTo(0,0)}
 function vForm(){const F=UI.form;MAIN(`<div class="card"><div class="sec"><i></i>${F.id?'Editar orçamento':'Novo orçamento (pedido recebido)'}</div>
   <label>Cliente</label><div class="fl" style="flex-wrap:nowrap"><select id="f_cli" onchange="UI.form.cli=this.value" style="flex:1">${S.clientes.length?'':'<option value="">— cadastre um cliente —</option>'}${S.clientes.map(c=>`<option value="${c.id}"${c.id===F.cli?' selected':''}>${esc(c.nome)}</option>`).join('')}</select><button class="b s" onclick="editCli('',true)">+ Novo</button></div>
   <label style="margin-top:10px">Itens a ensaiar</label><div class="fl" style="margin-bottom:8px">${S.cfg.cat.map((c,i)=>`<span class="pill" onclick="addCat(${i})">+ ${esc(c.d.replace('Ensaio dielétrico Hi-Pot DC — ',''))}</span>`).join('')}<span class="pill" onclick="addItem()">+ Outro</span></div>
@@ -716,6 +716,7 @@ function vDet(){const p=getP(S.det),c=cli(p.cli),a=proxAcao(p),o=p.os,e=p.etapa,
     acoes=stp+b}
   const art=p.status==='aprovada'?fiscalCard(p):'';
   MAIN(`<div class="card"><div class="fl" style="justify-content:space-between;align-items:center"><button class="b s" style="padding:6px 12px" onclick="S.det=null;render()">‹ Voltar</button><span>${chipSt(p)}</span></div><h3 style="margin:10px 0 2px">${esc(c.nome)}</h3><div class="hint">${p.num}${o?' · '+o.num:''} · criada em ${fd(p.criada)}</div><div class="big" style="margin:6px 0 0">${brl(total(p))}</div></div>
+  ${comCard(p)}
   <div class="card ${a.u===2?'urg':a.u===1?'avs':''}"><div class="sec"><i></i>Próxima ação</div><p style="margin:0 0 10px;font-weight:700">${esc(a.t)}</p>${acoes}</div>
   ${art}
   <div class="card"><div class="sec"><i></i>Itens</div>${p.itens.map(i=>`<div class="emp"><div style="flex:1"><b style="font-size:14px">${esc(i.d)}</b><div class="hint">${num(i.q)} ${esc(i.u)} × ${brl(num(i.v))}</div></div><b>${brl(num(i.q)*num(i.v))}</b></div>`).join('')}${p.prazo?`<p class="hint">Prazo: ${esc(p.prazo)}</p>`:''}${p.obs?`<p class="hint">${esc(p.obs)}</p>`:''}</div>
@@ -1283,7 +1284,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=81;
+const APPV=82;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
@@ -1955,6 +1956,27 @@ function rtOpcoes(v){const L=S.props.filter(p=>p.status==='aprovada'&&p.os&&p.os
 function rtCardLista(r){const it=rtItens(r);if(!it.length)return '';return `<div style="border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin:6px 0;font-size:14px">${it.map(i=>`<div class="fl" style="align-items:center;padding:3px 0"><span style="flex:1">${i.ok?'✅':'⬜'} ${esc(i.d)}</span><b>${i.qr!=null&&i.conf?i.qr:i.qp} ${esc(i.u||'')}</b></div>`).join('')}</div>`}
 function rtConfere(id){const r=RT().find(z=>z.id===id);if(!r||!r.prop||!getP(r.prop))return;abreConf(r.prop,true)}
 function rtRecebido(p){RT().forEach(r=>{if(r.prop===p.id&&r.status!=='retirado'){r.status='retirado';r.retEm=new Date().toISOString()}})}
+
+// ===== LAB: comissão embutida nos valores unitários (só administrativo) =====
+const comBase=p=>R2(p.itens.reduce((a,i)=>a+num(i.q)*(i.v0!==undefined?num(i.v0):num(i.v)),0));
+function comOk(p){return p.status==='solicitada'||p.status==='pronta'||p.status==='analise'}
+function comRemove(id,quiet){const p=getP(id);if(!p||!p.com)return;p.itens.forEach(i=>{if(i.v0!==undefined){if(num(i.v)===num(i.vc))i.v=i.v0;delete i.v0;delete i.vc}});delete p.com;save();if(!quiet){render();toast('Comissão removida dos valores')}}
+function comAplica(id){const p=getP(id),inp=$('#cm_v');if(!p)return;const val=num((inp&&inp.value||'').replace(/\./g,'').replace(',','.'));
+ if(!(val>0)){toast('Informe o valor da comissão');return}
+ if(!comOk(p)){toast('Proposta já aprovada ou recusada: não dá para mexer nos valores.');return}
+ if(p.com)comRemove(id,true);
+ const T0=R2(p.itens.reduce((a,i)=>a+num(i.q)*num(i.v),0));if(!(T0>0)){toast('Preencha os valores dos itens antes.');return}
+ p.itens.forEach(i=>{const lin=num(i.q)*num(i.v);if(!(lin>0))return;i.v0=num(i.v);i.v=R2(num(i.v)+val*(lin/T0)/num(i.q));i.vc=i.v});
+ const alvo=T0+val;let at=p.itens.reduce((a,i)=>a+num(i.q)*num(i.v),0),dif=R2(alvo-at);
+ if(Math.abs(dif)>=.01){const u=p.itens.find(i=>i.vc!==undefined&&num(i.q)===1);if(u){u.v=R2(num(u.v)+dif);u.vc=u.v}}
+ const fim=R2(p.itens.reduce((a,i)=>a+num(i.q)*num(i.v),0));
+ p.com={valor:val,efetiva:R2(fim-T0),base:T0};save();render();toast('Comissão distribuída nos valores')}
+function comCard(p){if(!admOk()||eqMode())return '';if(!p.com&&!comOk(p))return '';
+ const f=n=>String(n).replace('.',',');
+ if(p.com){return `<div class="card" style="border-left:4px solid #7c3aed"><div class="sec"><i></i>💼 Comissão (só administrativo)</div><div>Embutida: <b>${brl(p.com.efetiva)}</b>${Math.abs(p.com.efetiva-p.com.valor)>=.01?` <span class="hint">(pedido ${brl(p.com.valor)}; diferença de centavos por arredondamento)</span>`:''}</div><div class="hint">Valor base: ${brl(p.com.base)} · com comissão: ${brl(total(p))}. O cliente vê só o valor final em cada item.</div>
+ <details style="margin-top:6px"><summary class="hint">Ver valor base por item</summary>${p.itens.map(i=>`<div class="fl" style="font-size:13px;padding:3px 0"><span style="flex:1">${esc(i.d)}</span><span>${i.v0!==undefined?brl(i.v0)+' → ':''}<b>${brl(num(i.v))}</b></span></div>`).join('')}</details>
+ ${comOk(p)?`<label style="margin-top:8px">Novo valor da comissão (R$)</label><input id="cm_v" inputmode="decimal" value="${f(p.com.valor)}"><div class="fl" style="margin-top:8px"><button class="b s" onclick="comAplica('${p.id}')">Redistribuir</button><button class="b s" onclick="comRemove('${p.id}')">Remover comissão</button></div>`:'<div class="hint">Proposta já fechada: valores travados.</div>'}</div>`}
+ return `<div class="card" style="border-left:4px solid #7c3aed"><div class="sec"><i></i>💼 Comissão (só administrativo)</div><div class="hint">Digite o valor. Eu somo nos valores unitários de todos os itens, proporcional ao preço de cada um. No PDF e no WhatsApp o cliente só vê o preço final.</div><label>Valor da comissão (R$)</label><input id="cm_v" inputmode="decimal" placeholder="ex.: 500"><button class="b" style="margin-top:8px" onclick="comAplica('${p.id}')">Embutir nos valores</button></div>`}
 
 function vOS(){const f=UI.fo||'todas',A=S.props.filter(p=>p.status==='aprovada'),P=A.filter(p=>f==='todas'||p.etapa===f).sort((a,b)=>b.os.criada<a.os.criada?-1:1),n=k=>A.filter(p=>k==='todas'||p.etapa===k).length;
   MAIN(`<div class="fl" style="margin-bottom:12px">${[['todas','Todas']].concat(ETAPAS).map(([k,t])=>`<span class="pill ${f===k?'on':''}" onclick="UI.fo='${k}';render()">${t} ${n(k)}</span>`).join('')}</div><div class="card">${P.length?P.map(p=>`<div class="emp" onclick="abre('${p.id}')" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(cli(p.cli).nome)}</b><div class="hint">${p.os.num} · ${qtdTotal(p)} peça(s) · ${brl(total(p))}</div><div style="margin:3px 0">${chipSt(p)}${p.os.conf&&p.os.conf.div?'<span class="chip r">divergência</span>':''}${p.os.termo?'':(p.etapa!=='os'?'<span class="chip w">sem assinatura</span>':'')}</div><div style="font-size:13px">${esc(proxAcao(p).t)}</div></div><span style="color:var(--mut)">›</span></div>`).join(''):'<p class="hint">Nenhuma OS aqui. A OS nasce quando você marca a proposta como aprovada.</p>'}</div>`)}
