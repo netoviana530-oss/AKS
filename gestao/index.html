@@ -609,19 +609,19 @@ async function pdf(id,tipo,modo){const p=getP(id);if(!p)return;preW(modo);
     await entregaPdf(f(),nome,modo)}catch(e){toast('Não foi possível gerar o PDF aqui.')}}
 
 /* ===== TELAS ===== */
-const ICONS={ret:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',qp:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/>',cap:'<path d="M4 12h6M14 12h6M10 5v14M14 5v14"/>',kpr:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/>',kp:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',hoje:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',orc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',os:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/>',fis:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',fin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 1.9 0 2.6 5 1.4 5 4 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2.1-.5-2.7-1.3M12 6.5V8m0 8v1.5"/>',cfg:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+const ICONS={bc:'<path d="M6 3v18M10 3v18M14 12h6M2 12h4"/>',ret:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',qp:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/>',cap:'<path d="M4 12h6M14 12h6M10 5v14M14 5v14"/>',kpr:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/>',kp:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',hoje:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',orc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',os:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/>',fis:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',fin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 1.9 0 2.6 5 1.4 5 4 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2.1-.5-2.7-1.3M12 6.5V8m0 8v1.5"/>',cfg:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 const UI={};
 function head(){const L=LAB();$('#hcomp').style.display='none';{const ok=S.sync&&S.sync.cod&&SYS.ok&&!/^Sem conex/.test(SYS.msg),h=$('#hsub');h.innerHTML=S.sync&&S.sync.cod?(ok?'<span style="color:#22c55e;font-size:15px">●</span> <span style="color:#bbf7d0;font-weight:600">Sincronizado com a equipe</span>':'<span style="color:#facc15">●</span> Conectando à equipe…'):'○ Sem sincronizar'};const i=$('#hlogo');i.src=LOGO_PADRAO;i.style.display=''}
 function nav(){const home=S.tab==='emp'||S.tab==='grp',lab=S.emp==='lab';
-  const t=home?[['emp','Empresas'],['grp','Resumo do grupo']]:lab&&eqMode()?[['os','Ordens de serviço'],['ret','Retirada']]:lab?[['hoje','Hoje'],['orc','Orçam.'],['os','OS'],['fis','Fiscal'],['ret','Retirada'],['fin','Caixa'],['cfg','Ajustes']]:S.emp==='kvar'?(kvEq()?[['ob','Obras'],['rel','Relatórios']]:[['hoje','Início'],['kp','Propostas'],['ob','Obras'],['rel','Relatórios'],['kpr','Preços'],['fin','Caixa']]):S.emp==='pain'?[['hoje','Início'],['cap','Capacitores'],['qp','Quadros'],['fin','Caixa']]:[['hoje','Início'],['fin','Caixa']];
+  const t=home?[['emp','Empresas'],['grp','Resumo do grupo']]:lab&&eqMode()?[['os','Ordens de serviço'],['ret','Retirada']]:lab?[['hoje','Hoje'],['orc','Orçam.'],['os','OS'],['fis','Fiscal'],['ret','Retirada'],['fin','Caixa'],['cfg','Ajustes']]:S.emp==='kvar'?(kvEq()?[['ob','Obras'],['rel','Relatórios']]:[['hoje','Início'],['kp','Propostas'],['ob','Obras'],['rel','Relatórios'],['kpr','Preços'],['fin','Caixa']]):S.emp==='pain'?[['hoje','Início'],['cap','Capacitores'],['qp','Quadros'],['bc','Banco'],['fin','Caixa']]:[['hoje','Início'],['fin','Caixa']];
   const IC={emp:ICONS.os,grp:ICONS.fin};
   $('#nav').innerHTML=t.map(([k,n])=>{const ic=ICONS[k]&&!home?ICONS[k]:IC[k]||ICONS[k];const on=S.tab===k&&!S.det&&!UI.form;const oc=k==='emp'?'voltaEmpresas()':`go('${k}')`;
   return `<button class="${on?'on':''}" onclick="${oc}"><svg viewBox="0 0 24 24">${ic}</svg>${n}</button>`}).join('')}
-function go(k){if((k==='fin'||k==='grp'||k==='kpr'||k==='qp')&&!admOk())return pedeAdm(()=>go(k));S.tab=k;S.det=null;UI.form=null;UI.kf=null;UI.kd=null;UI.kcm=false;UI.kcE=null;UI.kpm=false;UI.ob=null;UI.ok=null;UI.rk=null;UI.capR=null;save();render();window.scrollTo(0,0)}
+function go(k){if((k==='fin'||k==='grp'||k==='kpr'||k==='qp'||k==='bc')&&!admOk())return pedeAdm(()=>go(k));S.tab=k;S.det=null;UI.form=null;UI.kf=null;UI.kd=null;UI.kcm=false;UI.kcE=null;UI.kpm=false;UI.ob=null;UI.ok=null;UI.rk=null;UI.capR=null;save();render();window.scrollTo(0,0)}
 function abre(id){S.det=id;UI.form=null;render();window.scrollTo(0,0)}
 function escolheEmpresa(){S.tab='emp';S.det=null;UI.form=null;render()}
-function render(){if(S.emp==='kvar'&&S.tab!=='emp'&&S.tab!=='grp'&&kvEq()&&S.tab!=='rel')S.tab='ob';if((S.tab==='fin'||S.tab==='grp'||S.tab==='qp')&&!admOk())S.tab=S.tab==='grp'?'emp':'hoje';if(S.emp==='lab'&&S.tab!=='emp'&&S.tab!=='grp'&&S.tab!=='ret'&&eqMode()){S.tab='os';UI.form=null}head();nav();if(!LIC.ok){$('#main').innerHTML=painelLic();return}
-  if(S.tab==='emp')return vEmp();if(S.tab==='grp')return vGrupo();if(S.emp!=='lab'&&!{hoje:1,fin:1,kp:S.emp==='kvar'?1:0,cap:S.emp==='pain'?1:0,qp:S.emp==='pain'?1:0,ob:S.emp==='kvar'?1:0,rel:S.emp==='kvar'?1:0,kpr:S.emp==='kvar'?1:0}[S.tab])S.tab='hoje';if(S.emp==='pain'&&S.tab==='cap')return vCap();if(S.emp==='pain'&&S.tab==='qp')return vQP();if(S.emp==='kvar'&&S.tab==='ob')return vObras();if(S.emp==='kvar'&&S.tab==='rel')return vRel();if(S.emp==='kvar'&&S.tab==='kp')return vKP();if(S.emp==='kvar'&&S.tab==='kpr')return vKPrec();if(S.emp!=='lab'&&S.tab==='hoje')return vEmpIni();if(S.emp==='lab'&&S.tab==='ret')return vRet();if(S.emp==='lab'&&eqMode()){if(S.det&&getP(S.det)&&getP(S.det).os)return vDetEq();S.det=null;return vOSEq()}if(UI.form)return vForm();if(S.det&&getP(S.det))return vDet();S.det=null;({hoje:vHoje,orc:vOrc,os:vOS,fis:vFis,fin:vFin,cfg:vCfg,ret:vRet})[S.tab]()}
+function render(){if(S.emp==='kvar'&&S.tab!=='emp'&&S.tab!=='grp'&&kvEq()&&S.tab!=='rel')S.tab='ob';if((S.tab==='fin'||S.tab==='grp'||S.tab==='qp'||S.tab==='bc')&&!admOk())S.tab=S.tab==='grp'?'emp':'hoje';if(S.emp==='lab'&&S.tab!=='emp'&&S.tab!=='grp'&&S.tab!=='ret'&&eqMode()){S.tab='os';UI.form=null}head();nav();if(!LIC.ok){$('#main').innerHTML=painelLic();return}
+  if(S.tab==='emp')return vEmp();if(S.tab==='grp')return vGrupo();if(S.emp!=='lab'&&!{hoje:1,fin:1,kp:S.emp==='kvar'?1:0,cap:S.emp==='pain'?1:0,qp:S.emp==='pain'?1:0,bc:S.emp==='pain'?1:0,ob:S.emp==='kvar'?1:0,rel:S.emp==='kvar'?1:0,kpr:S.emp==='kvar'?1:0}[S.tab])S.tab='hoje';if(S.emp==='pain'&&S.tab==='cap')return vCap();if(S.emp==='pain'&&S.tab==='qp')return vQP();if(S.emp==='pain'&&S.tab==='bc')return vBC();if(S.emp==='kvar'&&S.tab==='ob')return vObras();if(S.emp==='kvar'&&S.tab==='rel')return vRel();if(S.emp==='kvar'&&S.tab==='kp')return vKP();if(S.emp==='kvar'&&S.tab==='kpr')return vKPrec();if(S.emp!=='lab'&&S.tab==='hoje')return vEmpIni();if(S.emp==='lab'&&S.tab==='ret')return vRet();if(S.emp==='lab'&&eqMode()){if(S.det&&getP(S.det)&&getP(S.det).os)return vDetEq();S.det=null;return vOSEq()}if(UI.form)return vForm();if(S.det&&getP(S.det))return vDet();S.det=null;({hoje:vHoje,orc:vOrc,os:vOS,fis:vFis,fin:vFin,cfg:vCfg,ret:vRet})[S.tab]()}
 const MAIN=h=>{const emp=S.tab!=='emp'&&S.tab!=='grp';$('#main').innerHTML=bannerSync()+bannerPend()+(emp?`<div class="fl" style="margin-bottom:10px;align-items:center"><span class="pill" onclick="voltaEmpresas()">‹ Empresas</span><b style="font-size:15px">${esc(empN(S.emp||'lab'))}</b>${(S.emp==='lab'||S.emp==='kvar')?(admOk()?`<span class="pill" onclick="toggleEq()">${UI.eq?'↩ Voltar ao administrativo':'👁 Ver como equipe'}</span>`:`<span class="pill" onclick="pedeAdm(()=>{UI.eq=false;S.tab='hoje';render()})">🔒 Administrativo</span>`):''}</div>`:'')+h};
 const pinH=s=>{let h=5381;s='aks|'+s;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)};
 const admOk=()=>UI.adm===true;
@@ -640,7 +640,7 @@ function vEmp(){centros();const g=fin('');MAIN(`<div class="card hero"><div clas
  <div class="card">${cardEmp('lab','#0b3d91','AL','Orçamentos, OS, fiscal, cobrança e Caixa AKS')}${cardEmp('kvar','#e5383b','KA','Propostas, Caixa AKS e obras')}${cardEmp('pain','#d97706','PN','Calculadora de capacitores e Caixa AKS')}</div>
  <div class="card" onclick="go('grp')" style="cursor:pointer"><div class="sec"><i></i>Resumo do grupo</div><div class="hint">${admOk()?`Disponível <b>${brl(g.disp)}</b> · a receber <b>${brl(g.aRec)}</b> · a pagar <b>${brl(g.aPag)}</b>`:'🔒 Toque para entrar com a senha do administrativo'}</div></div>${!admOk()?'<div class="card"><button class="b" onclick="pedeAdm(()=>render())">🔒 Entrar como administrativo</button></div>':''}${admOk()?'<div class="fl"><button class="b s" onclick="admBloqueia()">🔒 Bloquear valores</button><button class="b s" onclick="admTroca()">Trocar senha</button></div>':''}`)}
 function vEmpIni(){const k=S.emp,f=fin(k);MAIN(`<div class="card hero"><div class="eyebrow">${esc(empN(k)).toUpperCase()}</div>${admOk()?`<div class="big" style="margin:4px 0">${brl(f.disp)}</div><div style="opacity:.85;font-size:14px">disponível para gasto · a receber ${brl(f.aRec)} · a pagar ${brl(f.aPag)}</div>`:'<div style="opacity:.85;font-size:14px;margin-top:6px">🔒 Valores restritos ao administrativo</div>'}</div>
- ${k==='pain'?`<div class="card"><button class="b" onclick="go('cap')">🔋 Calculadora de banco de capacitores</button><button class="b s" style="margin-top:8px" onclick="go('qp')">🧮 Preço de quadro elétrico (QGBT)</button></div>`:''}${k==='kvar'?`<div class="card"><button class="b" onclick="go('kp')">📝 Propostas · ${KP().filter(k=>k.status!=='avulso').length}</button></div>`:''}<div class="card"><button class="b" onclick="go('fin')">${admOk()?'Abrir o Caixa AKS':'🔒 Caixa AKS (administrativo)'}</button></div>
+ ${k==='pain'?`<div class="card"><button class="b" onclick="go('cap')">🔋 Calculadora de banco de capacitores</button><button class="b s" style="margin-top:8px" onclick="go('qp')">🧮 Preço de quadro elétrico (QGBT)</button><button class="b s" style="margin-top:8px" onclick="go('bc')">🔋 Orçamento de banco de capacitores</button></div>`:''}${k==='kvar'?`<div class="card"><button class="b" onclick="go('kp')">📝 Propostas · ${KP().filter(k=>k.status!=='avulso').length}</button></div>`:''}<div class="card"><button class="b" onclick="go('fin')">${admOk()?'Abrir o Caixa AKS':'🔒 Caixa AKS (administrativo)'}</button></div>
  <div class="card"><div class="sec"><i></i>Logomarca da empresa</div><div class="emp" style="border:0">${logoEmp(k,'#555','')}<label class="b s" style="display:inline-block;margin:0;cursor:pointer;padding:8px 12px">${S.cfg.lab['logo_'+k]?'Trocar logo':'Enviar logo'}<input type="file" accept="image/*" style="display:none" onchange="imgUp(this,'logo_${k}')"></label></div><p class="hint">Aparece na tela das empresas.</p></div>
  ${k==='kvar'?'':`<div class="card"><div class="sec"><i></i>Orçamentos e setores</div><p class="hint">Em breve: o processo de orçamento e os setores desta empresa. Me diga como funciona aqui que eu monto igual ao do laboratório.</p></div>`}`)}
 function vGrupo(){centros();const g=fin(''),d=hoje(),P=g.ent.filter(l=>l.status!=='pago').sort((a,b)=>vencDe(a)<vencDe(b)?-1:1),Q=g.sai.filter(l=>l.status!=='pago').sort((a,b)=>vencDe(a)<vencDe(b)?-1:1);
@@ -742,7 +742,7 @@ const LK='ensaio-diel-v3-loc';
 function relRecs(){let raw='';try{raw=localStorage.getItem(LK)||''}catch(e){}
   if(relRecs.raw!==raw||!relRecs.r){const r={};try{const L=JSON.parse(raw||'{}');for(const k in L){if(/\/vers\//.test(k))continue;r['r:'+k]=L[k]}}catch(e){}relRecs.raw=raw;relRecs.r=r}
   const out=Object.assign({},relRecs.r);['pronto','done'].forEach(n=>{const m=relRead('aks_rel_'+n);for(const q in m)out['r'+n[0]+':'+q]=m[q]});return out}
-function recs(){const r={};S.props.forEach(p=>r['p:'+p.id]=p);(S.kp||[]).forEach(k=>r['k:'+k.id]=k);S.clientes.forEach(c=>r['c:'+c.id]=c);S.lanc.forEach(l=>r['l:'+l.id]=l);S.obras.forEach(o=>r['o:'+o.id]=o);(S.rf||[]).forEach(f=>r['f:'+f.id]=f);(S.ret||[]).forEach(f=>r['rt:'+f.id]=f);r.fcfg_=S.fcfg;if(S.pn){r.pncat=JSON.stringify({cat:S.pn.cat,cfg:S.pn.cfg});(S.pn.q||[]).forEach(q=>r['pq:'+q.id]=q)}Object.assign(r,relRecs());const L=S.cfg.lab,cl=Object.assign({},L);IMGK.concat(['semLogo','semFundo']).forEach(k=>delete cl[k]);
+function recs(){const r={};S.props.forEach(p=>r['p:'+p.id]=p);(S.kp||[]).forEach(k=>r['k:'+k.id]=k);S.clientes.forEach(c=>r['c:'+c.id]=c);S.lanc.forEach(l=>r['l:'+l.id]=l);S.obras.forEach(o=>r['o:'+o.id]=o);(S.rf||[]).forEach(f=>r['f:'+f.id]=f);(S.ret||[]).forEach(f=>r['rt:'+f.id]=f);r.fcfg_=S.fcfg;if(S.pn){r.pncat=JSON.stringify({cat:S.pn.cat,cfg:S.pn.cfg});(S.pn.q||[]).forEach(q=>r['pq:'+q.id]=q);(S.pn.b||[]).forEach(q=>r['pb:'+q.id]=q)}Object.assign(r,relRecs());const L=S.cfg.lab,cl=Object.assign({},L);IMGK.concat(['semLogo','semFundo']).forEach(k=>delete cl[k]);
   r.cfg={lab:cl,cat:S.cfg.cat};r.seq=S.seq;['assin','carimbo','logo_kvar','logo_pain','capa_kvar','capa_lab','kf0','kf1','kf2','kf3','kf4','kf5'].forEach(k=>{if(L[k])r['img:'+k]={v:L[k]}});if(L.logo!==LOGO_LAB)r['img:logo']={v:L.logo};if(L.fundo!==FUNDO_LAB)r['img:fundo']={v:L.fundo};return r}
 function track(){const R=recs(),n=new Date().toISOString(),y=S.sync;for(const k in R){const h=hsh(JSON.stringify(R[k]));if(y.hs[k]!==h){y.hs[k]=h;y.meta[k]=n;y.dirty[k]=1}}
   for(const k in y.hs){if(!(k in R)){delete y.hs[k];y.meta[k]=n;y.dirty[k]=2}}}
@@ -760,6 +760,7 @@ function aplica(itens){const y=S.sync,tocados=[];let mud=false,LX=null;
     else if(k==='pncat'&&!del){const o=JSON.parse(v),p=PN();p.cat=o.cat||{};p.cfg=Object.assign(p.cfg,o.cfg||{})}
     else if(k.slice(0,3)==='pq:'){const p=PN(),id=k.slice(3),i=p.q.findIndex(x=>x.id===id);if(del){if(i>=0)p.q.splice(i,1)}else if(i>=0)p.q[i]=v;else p.q.push(v)}
     else if(k.slice(0,3)==='rt:'){const id=k.slice(3),rt=RT(),i=rt.findIndex(x=>x.id===id);if(del){if(i>=0)rt.splice(i,1)}else if(i>=0)rt[i]=v;else rt.push(v)}
+    else if(k.slice(0,3)==='pb:'){const p=PN(),id=k.slice(3),i=p.b.findIndex(x=>x.id===id);if(del){if(i>=0)p.b.splice(i,1)}else if(i>=0)p.b[i]=v;else p.b.push(v)}
     else if(k==='fcfg_'&&!del){S.fcfg=Object.assign({},v,{pin:v.pin||S.fcfg.pin||''})}
     else if(k==='cfg'&&!del){const L=S.cfg.lab,keep={};IMGK.concat(['semLogo','semFundo']).forEach(q=>keep[q]=L[q]);S.cfg.lab=Object.assign({},defCfg().lab,v.lab,keep);S.cfg.cat=v.cat||S.cfg.cat}
     else if(k.slice(0,2)==='r:'){if(!LX){try{LX=JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){LX={}}}if(del)delete LX[k.slice(2)];else LX[k.slice(2)]=v}
@@ -1286,7 +1287,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=83;
+const APPV=84;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
@@ -1696,7 +1697,7 @@ function vCap(){const I=capIn(),R=UI.capR;
  <div class="fl">${inp('tr','Transformador (kVA)','opcional')}${inp('z','Z do trafo (%)','5')}</div>
  <details style="margin-top:8px"><summary class="hint">Ajustes finos</summary><div class="fl">${inp('vn','Tensão do capacitor (V)','auto')}${inp('step','Estágio (kvar)','auto')}${inp('reator','Reator (0 a 0,14)','auto')}</div></details>
  <div class="fl" style="margin-top:10px"><button class="b" onclick="capRoda()">Calcular</button><button class="b s" onclick="capLimpa()">Limpar</button></div></div>${res}`)}
-function capRoda(){const I=capLe();UI.capR=capCalc(I);save();render();setTimeout(()=>{const e=$('#main .big');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},50)}
+function capRoda(){const I=capLe();UI.capR=capCalc(I);if(!UI.capR.err.length&&!UI.capR.nada)S.capUlt={qt:UI.capR.qt,V:UI.capR.V,p:UI.capR.p,Vn:UI.capR.Vn,step:UI.capR.step};save();render();setTimeout(()=>{const e=$('#main .big');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},50)}
 function capLimpa(){S.capIn=null;UI.capR=null;save();render()}
 function capFat(){const a=($('#cp_kwh')||{}).value,b=($('#cp_kvh')||{}).value,fp=capFP(String(a).replace(',','.'),String(b).replace(',','.'));const e=$('#cp_fpr');if(!fp){e.innerHTML='<b style="color:#c0392b">valores inválidos</b>';return}e.innerHTML='<b>FP '+capNum(fp,2)+'</b> (use nos campos acima)';['cp_fpp','cp_fpf'].forEach(id=>{const x=$('#'+id);if(x&&!x.value)x.value=capNum(fp,2)})}
 function capTxt(R){const L=['BANCO DE CAPACITORES · Painéis Automáticos',''];R.casos.forEach(c=>L.push(c.n+': '+capNum(c.p,0)+' kW, FP '+capNum(c.fp,2)+' → '+capNum(c.q,1)+' kvar'));L.push('FP desejado: '+capNum(R.fpd,2)+' · Rede: '+R.V+' V','','Banco: '+capNum(R.qt,R.qt%1?1:0)+' kvar em '+R.n+' estágios de '+capNum(R.step,R.step%1?1:0)+' kvar','Capacitor: '+capNum(R.qn,1)+' kvar de placa em '+R.Vn+' V'+(R.p?' com reator de '+capNum(R.p*100,2)+'%':''),'Corrente: '+capNum(R.In,0)+' A · Disjuntor geral: '+(R.dj||'>1600')+' A · Por estágio: '+(R.dje||'—')+' A');return L.join('\n')}
@@ -1715,8 +1716,8 @@ const PQ_INDIN=[6,10,16,20,25,32,40,50,63,80,100,125];
 const PQ_BAR=[[12,2],[15,2],[20,2],[20,3],[25,3],[30,3],[25,5],[30,5],[40,5],[50,5],[60,5],[80,5],[100,5],[120,5],[80,10],[100,10],[120,10]];
 const PQ_TC=[100,150,200,250,300,400,500,600,800,1000,1200,1500,2000,2500,3000,4000];
 const PQ_ICC=[10,18,25,35,50,65];
-function pqCfgDef(){return{J:1.6,FD:.8,limMed:400,limVent:800,perda:5,hm:'',he:'',imp:0,marg:25,com:0,frete:0,hb:8,hmccb:1.5,hdin:.4,hbar:1.2,hmed:4,hens:4,hger:3,he0:8,he1:.4}}
-function PN(){if(!S.pn)S.pn={cat:{},cfg:{},q:[]};const p=S.pn;if(!p.cat)p.cat={};if(!p.q)p.q=[];p.cfg=Object.assign(pqCfgDef(),p.cfg||{});return p}
+function pqCfgDef(){return{J:1.6,FD:.8,limMed:400,limVent:800,perda:5,hm:'',he:'',imp:0,marg:25,com:0,frete:0,hb:8,hmccb:1.5,hdin:.4,hbar:1.2,hmed:4,hens:4,hger:3,he0:8,he1:.4,hest:2,hctrl:3}}
+function PN(){if(!S.pn)S.pn={cat:{},cfg:{},q:[]};const p=S.pn;if(!p.cat)p.cat={};if(!p.q)p.q=[];if(!p.b)p.b=[];p.cfg=Object.assign(pqCfgDef(),p.cfg||{});return p}
 function pqIn0(){return{id:'',nome:'',tipo:'mccb',in:400,v:380,icc:25,sec:[],L:'',A:'',P:'',ip:'IP54',med:'auto',dps:'auto',vent:'auto',sin:'sim',res:20}}
 // dimensões aproximadas de mercado (L×A, mm) — variam por fabricante
 function pqDim(t,In){if(t==='din')return{w:54,h:100,d:70};if(t==='acb')return In>1600?{w:420,h:450,d:300}:{w:350,h:420,d:300};
@@ -1984,10 +1985,10 @@ function comCard(p){if(!admOk()||eqMode())return '';if(!p.com&&!comOk(p))return 
 // ===== Análise do engenheiro: pedido com prazo de 1 dia, em todas as propostas =====
 const AN_URL='https://netoviana530-oss.github.io/AKS/gestao/';
 const AN_EMP={lab:'Automattic Lab',kvar:'KVAR Automatic',pain:'Painéis Automáticos'};
-function anObj(id,emp){if(emp==='kvar')return getK(id);if(emp==='pain')return PN().q.find(x=>x.id===id);return getP(id)}
+function anObj(id,emp){if(emp==='kvar')return getK(id);if(emp==='pain')return PN().q.find(x=>x.id===id)||PN().b.find(x=>x.id===id);return getP(id)}
 function anNum(o,emp){return emp==='kvar'?o.num:emp==='pain'?(o.nome||'Quadro'):o.num}
 function anCliN(o,emp){if(emp==='pain')return '';return cli(o.cli).nome}
-function anServ(o,emp){if(emp==='kvar')return o.serv||'';if(emp==='pain')return (o.inp&&o.inp.in?'QGBT '+o.inp.in+' A':'');return (o.itens||[]).map(i=>i.d).slice(0,3).join('; ')+((o.itens||[]).length>3?' …':'')}
+function anServ(o,emp){if(emp==='kvar')return o.serv||'';if(emp==='pain')return o.inp&&o.inp.kvar?'Banco de capacitores '+o.inp.kvar+' kvar, '+o.inp.v+' V':(o.inp&&o.inp.in?'QGBT '+o.inp.in+' A':'');return (o.itens||[]).map(i=>i.d).slice(0,3).join('; ')+((o.itens||[]).length>3?' …':'')}
 function anTxt(o,emp){const pz=o.an.prazo;return '🔎 *ANÁLISE DE PROPOSTA*\n\n🏢 *Empresa:* '+AN_EMP[emp]+'\n📄 *Proposta:* '+anNum(o,emp)+(anCliN(o,emp)?'\n👤 *Cliente:* '+anCliN(o,emp):'')+(anServ(o,emp)?'\n🔧 *Serviço:* '+anServ(o,emp):'')+'\n\n⏰ *Prazo para avaliar:* até '+fd(pz)+' (1 dia)\n\nAbra a *Gestão AKS* e analise a proposta:\n'+AN_URL}
 function anSt(o){const a=o.an;if(!a)return null;if(a.st==='feita')return{t:'Analisada',c:'#16a34a'};const n=difDias(hoje(),a.prazo);if(n<0)return{t:'ANÁLISE ATRASADA',c:'#dc2626'};if(n===0)return{t:'Análise: até hoje',c:'#d97706'};return{t:'Análise: até amanhã',c:'#d97706'}}
 function anPill(o){const s=anSt(o);if(!s)return '';return `<span class="chip" style="background:${s.c};color:#fff">🔎 ${s.t}</span>`}
@@ -2006,7 +2007,146 @@ function anCard(o,emp){const a=o.an,s=anSt(o),adm=admOk()&&!eqMode(),L=S.cfg.lab
  ${adm?`<label style="margin-top:10px">Parecer do engenheiro</label><select id="an_res"><option value="ok">Aprovada, pode enviar</option><option value="ajustar">Ajustar antes de enviar</option></select><textarea id="an_txt" rows="2" placeholder="observações (opcional)"></textarea><button class="b" style="margin-top:8px" onclick="anConclui('${o.id}','${emp}')">✅ Análise concluída</button>`:'<div class="hint">Aguarde o parecer do engenheiro.</div>'}${num}</div>`}
 function anPend(P){if(pTeam())return;const f=(o,emp,go)=>{const a=o.an;if(!a||a.st!=='pedida')return;const n=difDias(hoje(),a.prazo),t='Analisar a proposta '+anNum(o,emp)+(anCliN(o,emp)?' · '+anCliN(o,emp):'')+' ('+AN_EMP[emp]+')';
   P.push(n<0?{u:3,e:AN_EMP[emp],t:'ANÁLISE DO ENGENHEIRO ATRASADA há '+(-n)+' dia(s) — '+t,go,sc:'#an_card'}:{u:2,e:AN_EMP[emp],t:'Análise do engenheiro até '+(n===0?'HOJE':'amanhã')+' — '+t,go,sc:'#an_card'})};
- S.props.forEach(p=>f(p,'lab',"S.emp='lab';S.tab='orc';S.det='"+p.id+"'"));KP().forEach(k=>f(k,'kvar',"S.emp='kvar';S.tab='kp';UI.kd='"+k.id+"'"));(PN().q||[]).forEach(q=>f(q,'pain',"S.emp='pain';S.tab='qp';setTimeout(()=>pqAbre('"+q.id+"'),30)"))}
+ S.props.forEach(p=>f(p,'lab',"S.emp='lab';S.tab='orc';S.det='"+p.id+"'"));KP().forEach(k=>f(k,'kvar',"S.emp='kvar';S.tab='kp';UI.kd='"+k.id+"'"));(PN().q||[]).forEach(q=>f(q,'pain',"S.emp='pain';S.tab='qp';setTimeout(()=>pqAbre('"+q.id+"'),30)"));(PN().b||[]).forEach(q=>f(q,'pain',"S.emp='pain';S.tab='bc';setTimeout(()=>bcAbre('"+q.id+"'),30)"))}
+
+// ===== PAINÉIS: orçamento de painel de banco de capacitores =====
+const BC_CONT=[5,7.5,10,12.5,15,20,25,30,40,50,60,75,100];
+function bcIn0(){return{id:'',nome:'',kvar:'',v:380,icc:25,reator:'0',vn:'',step:'',tr:'',z:5,tc:'',L:'',A:'',P:'',ip:'IP54',med:'nao',dps:'nao',sin:'sim',res:20}}
+function bcCap(kv){return kv<=12.5?{w:120,h:300}:kv<=25?{w:150,h:350}:kv<=50?{w:200,h:400}:{w:250,h:450}}
+function bcCt(k){return k<=15?{w:60,h:90}:k<=30?{w:80,h:120}:{w:120,h:150}}
+function bcCusto(o,hm,hens,he){const c=PN().cfg,cat=PN().cat;let mat=0,semP=0;o.it.forEach(x=>{x.p=+cat[x.k]>0?+cat[x.k]:0;x.t=x.p*x.q;mat+=x.t;if(!x.p)semP++});
+ o.mat=mat;o.semP=semP;o.h={mont:hm,ens:hens,eng:he};const r=+c.hm||0;o.cmo=(hm+hens)*r;o.ceng=he*(+c.he||0);o.perdaV=mat*c.perda/100;o.frete=+c.frete||0;o.custo=mat+o.perdaV+o.cmo+o.ceng+o.frete;
+ const pct=(+c.imp+ +c.marg+ +c.com)/100;if(pct>=1){o.err.push('Impostos + margem + comissão somam 100% ou mais.');return}
+ o.venda=o.custo/(1-pct);o.impV=o.venda*c.imp/100;o.margV=o.venda*c.marg/100;o.comV=o.venda*c.com/100;o.pesoMat=o.venda?mat/o.venda*100:0}
+function bcCalc(i0){
+ const c=PN().cfg,i=Object.assign(bcIn0(),i0),o={err:[],av:[],it:[]};
+ const kv=+i.kvar,V=+i.v,icc=+i.icc,p=(+i.reator||0)/100;
+ if(!(kv>0))o.err.push('Informe a potência do banco em kvar.');
+ if(![220,380,440].includes(V))o.err.push('Tensão deve ser 220, 380 ou 440 V.');
+ if(o.err.length)return o;
+ let step=+i.step||0;if(!step)step=CAP_STEPS.find(s=>s>=kv/8)||500;
+ let n=Math.max(2,Math.ceil(kv/step-1e-9));if(n>12&&!i.step){step=CAP_STEPS.find(s=>s>=kv/12)||500;n=Math.ceil(kv/step-1e-9)}
+ const qt=step*n,Vn=+i.vn||(V===220?220:440),Vc=V/(1-p),qreal=qt/(1-p),qn=qreal*Math.pow(Vn/Vc,2),qnE=qn/n;
+ const In=qt*1000/(Math.sqrt(3)*V),Ie=step*1000/(Math.sqrt(3)*V),Imin=1.43*In,Iemin=1.43*Ie;
+ const dg=PQ_IN.find(x=>x>=Imin)||0,dje=CAP_DJ.find(x=>x>=Iemin)||0,stDin=dje>0&&dje<=125&&icc<=10,dEst=stDin?dje:(PQ_IN.find(x=>x>=Math.max(dje,16))||0);
+ const ck=BC_CONT.find(x=>x>=step)||0;
+ o.eng={kv,step,n,qt,Vn,Vc,qreal,qn,qnE,In,Ie,Imin,dg,dEst,stDin,ck,p,V,icc};
+ // layout
+ const dg_=pqDim('mccb',dg||1600),dE=pqDim(stDin?'din':'mccb',dEst),cap=bcCap(qnE),ct=bcCt(ck||100),re=p>0?{w:180,h:220}:{w:0,h:0};
+ const colW=Math.max(dE.w,ct.w,cap.w,re.w)+40,colH=dE.h+ct.h+cap.h+re.h+4*60+60;
+ const med=i.med==='sim',fit=(L,A)=>{const uw=L-250;if(dg_.w>uw||colW>uw)return 0;const per=Math.floor(uw/colW),rows=Math.ceil(n/per),tot=dg_.h+250+rows*colH*(1+i.res/100)+(med?150:0)+300+100;return tot<=A?tot:0};
+ let best=null;for(const L of [600,800,1000,1200,1600,2000,2400,2800,3200])for(const A of [1600,1800,2000,2200]){const t=fit(L,A);if(t){const v=L*A;if(!best||v<best.v)best={L,A,v}}}
+ const esp=!best;if(!best)best={L:3200,A:2200};
+ const L=+i.L||best.L,A=+i.A||best.A,P=+i.P||(qt<=100?500:qt<=250?600:800);
+ o.dim={L,A,P,auto:!(+i.L&&+i.A),esp,area:2*(L*A+L*P+A*P)/1e6};
+ // barras
+ const mb=pqBar(Imin,c.J),pe=pqBarSec(Math.max(mb.sec/2,75),c.J),Lh=(L-200)/1000+.3,Lv=A*.5/1000,Lp=L/1000+.2,kg=(b,m)=>b.sec*m*8.96/1000;
+ const kgT=kg(mb,Lh*3)+kg(mb,Lv*3)+kg(pe,Lp),mBar=Lh*3+Lv*3+Lp;o.bar={main:mb,dist:mb,pe,kgT,mBar,Lh,Lv};
+ const T=o.it,add=(k,g,d,q,un)=>{if(q>0)T.push({k,g,d,q,un})},hz=Object.assign({},c);
+ add('mccb_'+dg+'_'+icc,'Proteção','Disjuntor caixa moldada 3P '+dg+' A, '+icc+' kA, '+V+' V (geral do banco)',1,'un');
+ add('cobrebornes','Proteção','Tampa cobre-bornes para caixa moldada',1+(stDin?0:n),'un');
+ if(stDin)add('din_'+dEst+'_'+Math.min(icc,10),'Proteção','Disjuntor DIN 3P '+dEst+' A curva C (um por estágio, 1,43 × In)',n,'un');else add('mccb_'+dEst+'_'+icc,'Proteção','Disjuntor caixa moldada 3P '+dEst+' A, '+icc+' kA (um por estágio, 1,43 × In)',n,'un');
+ add('cont_cap_'+ck,'Potência','Contator para capacitor (AC-6b) '+ck+' kvar, com resistores de pré-carga',n,'un');
+ add('capac_'+Math.round(qnE*10)/10+'_'+Vn,'Potência','Capacitor trifásico '+(Math.round(qnE*10)/10)+' kvar, '+Vn+' V, com resistor de descarga',n,'un');
+ if(p>0)add('reator_'+(Math.round(p*10000)/100)+'_'+Math.round(qnE*10)/10,'Potência','Reator de dessintonia '+(p*100).toLocaleString('pt-BR')+'% para capacitor de '+(Math.round(qnE*10)/10)+' kvar',n,'un');
+ const cs=[6,8,12,15].find(x=>x>=n)||15;
+ add('ctrl_fp_'+cs,'Comando','Controlador automático de fator de potência, '+cs+' estágios',1,'un');
+ const tcA=+i.tc;if(tcA>0){const t=PQ_TC.find(x=>x>=tcA)||PQ_TC[PQ_TC.length-1];add('tc_'+t,'Comando','TC '+t+'/5 A para o controlador (na alimentação geral da instalação)',1,'un')}else add('tc_ctrl_def','Comando','TC para o controlador (relação a definir conforme a corrente geral da instalação)',1,'un');
+ if(V!==220)add('trafo_cmd','Comando','Transformador de comando '+V+'/220 V, 100 VA (banco sem neutro)',1,'un');
+ add('mdj_cmd','Comando','Minidisjuntor de comando 2 A',1,'un');
+ if(i.sin!=='nao')add('sinal','Comando','Sinaleiras de presença de fase com proteção (jogo de 3)',1,'jg');
+ if(i.med==='sim'){add('multimedidor','Medição','Multimedidor digital de grandezas elétricas (RS-485)',1,'un')}
+ if(i.dps==='sim'){add('dps','Proteção','DPS classe II 275 V 40 kA (kit 3F+N)',1,'kit');add('dj_dps','Proteção','Disjuntor/fusível de proteção do DPS (conforme fabricante)',1,'un')}
+ add('cu_kg','Barramentos','Cobre eletrolítico em barra (kg), total do painel',Math.round(kgT*10)/10,'kg');
+ add('isol','Barramentos','Suporte isolador para barramento (jogo 3F)',Math.ceil(Lh/.45)+Math.ceil(Lv/.5),'jg');
+ add('termo','Barramentos','Termocontrátil para barras (m)',Math.ceil(mBar),'m');
+ add('cabo_'+dEst,'Cabos','Cabo flexível de potência para os estágios, corrente mínima '+Math.round(Iemin)+' A (m)',Math.ceil(n*1.5),'m');
+ add('cabos_cmd','Cabos','Cabo flexível de comando e sinalização 1,5 a 2,5 mm² (m)',Math.ceil(10+4*n),'m');
+ if(stDin)add('trilho','Montagem','Trilho DIN (m)',Math.ceil((n*.06+.3)*10)/10,'m');
+ add('chapa_m2','Gabinete','Gabinete em chapa de aço, '+i.ip+', com pintura, porta e placa de montagem ('+L+'×'+A+'×'+P+' mm)',Math.round(o.dim.area*100)/100,'m²');
+ add('cordoalha','Gabinete','Cordoalha de aterramento da porta',Math.ceil(L/800),'un');
+ const nv=1+(qt>=100?1:0)+(p>0&&qt>=50?1:0);add('vent','Gabinete','Ventilador/exaustor com filtro e termostato (obrigatório em banco de capacitores)',nv,'un');
+ add('canaleta','Montagem','Canaleta PVC ranhurada (m)',Math.ceil(2*A/1000+n*.5),'m');
+ add('terminais','Montagem','Terminal de compressão/olhal para cabos de potência',(n+1)*6,'un');
+ add('kit_fix','Montagem','Kit parafusos, porcas, arruelas e fixação',Math.max(1,Math.ceil((n+1)/3)),'kit');
+ add('kit_id','Montagem','Kit de identificação (etiquetas, placas de advertência e unifilar)',1,'kit');
+ // avisos
+ const A_=o.av;
+ if(Vc>Vn*1.001)A_.push(['x','Tensão no capacitor ('+Math.round(Vc)+' V) acima da nominal ('+Vn+' V). Use capacitor de tensão maior.']);
+ if(Vn>V*1.05&&!p)A_.push(['w','Capacitor de '+Vn+' V em rede de '+V+' V entrega só '+Math.round(Math.pow(V/Vn,2)*100)+'% do kvar de placa. Já descontei: a placa do capacitor é maior que o kvar do banco.']);
+ if(p>0)A_.push(['i','Reator de '+(p*100).toLocaleString('pt-BR')+'% em cada estágio (5,67% se a 5ª for dominante e quase sem 3ª; 7% é o usual; 14% com 3ª forte). O capacitor precisa suportar '+Math.round(Vc)+' V.']);
+ else A_.push(['w','Sem reator de dessintonia. Se houver inversores, retificadores, LED ou no-break relevantes, faça medição de harmônicas e avalie reator.']);
+ const S_=+i.tr,z=+i.z||5;if(S_>0){const hr=Math.sqrt((S_/(z/100))/qt),tr=qt/S_*100;if(hr>=3.5&&hr<=12&&!p)A_.push(['x','Risco de ressonância: o banco ressoa perto da harmônica '+hr.toFixed(1).replace('.',',')+'. Use reator de dessintonia ou meça harmônicas.']);if(tr>25)A_.push(['w','Banco de '+tr.toFixed(0)+'% da potência do transformador: acima de 25% pede atenção a ressonância e sobretensão em carga leve.'])}else A_.push(['i','Informe a potência do transformador para eu checar ressonância com o banco.']);
+ if(!ck)A_.push(['x','Estágio de '+step+' kvar acima do maior contator de capacitor tabelado (100 kvar). Reduza o estágio.']);
+ if(!(+i.tc>0))A_.push(['w','TC do controlador sem relação definida: informe a corrente geral da instalação para eu cotar o TC certo.']);
+ if(esp)A_.push(['x','Os componentes não cabem em 3,2 × 2,2 m. Divida em colunas ou informe as dimensões.']);
+ if(o.dim.auto)A_.push(['i','Dimensões estimadas '+L+'×'+A+'×'+P+' mm, com '+i.res+'% de reserva. Tamanhos de disjuntor, contator, capacitor e reator são aproximados: confirme com o fabricante escolhido.']);
+ A_.push(['i','Proteção em 1,43 × In (1,3 de sobrecorrente × 1,1 de tolerância da capacitância). Contator específico para capacitor, com pré-carga ou limitação de corrente de inrush. Corrente do banco '+Math.round(In)+' A, geral de '+(dg||'>1600')+' A.']);
+ A_.push(['i','Capacitores com resistor de descarga (NBR IEC 60831). Aguarde a descarga antes de intervir. Controlador ajustado para FP indutivo entre 0,95 e 0,98: nunca capacitivo, que também é cobrado.']);
+ A_.push(['i','Icc de '+icc+' kA: disjuntores com capacidade de interrupção igual ou maior. Barras a '+c.J+' A/mm², com elevação de temperatura a verificar conforme NBR IEC 61439. Banco exige ventilação e ensaios de rotina, diagrama unifilar e ART.']);
+ const nS=n;bcCusto(o,c.hb+nS*(+c.hest||2)+(+c.hctrl||3)+(p>0?nS*.5:0)+mBar*c.hbar,c.hens,c.he0+c.he1*nS);
+ o.i=i;return o}
+function bcF(){return UI.bq||(UI.bq=Object.assign(bcIn0(),S.pnb||{}))}
+function bcLe(){const I=bcF();['nome','kvar','v','icc','reator','vn','step','tr','z','tc','L','A','P','ip','med','dps','sin','res'].forEach(f=>{const e=$('#bc_'+f);if(e)I[f]=['v','icc','res'].includes(f)?+e.value:String(e.value).replace(',','.')});return I}
+function bcSave(){S.pnb=UI.bq;save()}
+function bcRoda(){bcLe();bcSave();render();setTimeout(()=>{const e=$('#bc_out');if(e)e.scrollIntoView({behavior:'smooth'})},50)}
+function bcNovo(){UI.bq=bcIn0();S.pnb=null;save();render()}
+function bcUsa(){const u=S.capUlt;if(!u)return;bcLe();const I=bcF();I.kvar=u.qt;I.v=u.V;I.reator=String(Math.round(u.p*10000)/100);I.vn=String(u.Vn);I.step=String(u.step);bcSave();render();toast('Dados da calculadora aplicados')}
+function bcSalva(){bcLe();const I=bcF(),p=PN();if(!(+I.kvar>0)){toast('Informe o banco em kvar');return}if(!I.id)I.id=uid();const o={id:I.id,nome:I.nome||('Banco '+I.kvar+' kvar'),inp:JSON.parse(JSON.stringify(I)),ts:new Date().toISOString()},k=p.b.findIndex(x=>x.id===I.id);if(k>=0)p.b[k]=o;else p.b.push(o);bcSave();render();toast('Banco salvo')}
+function bcAbre(id){const o=PN().b.find(x=>x.id===id);if(!o)return;UI.bq=Object.assign(bcIn0(),JSON.parse(JSON.stringify(o.inp)));S.pnb=UI.bq;save();render();scrollTo(0,0)}
+function bcExclui(id){if(!confirm('Excluir este banco salvo?'))return;const p=PN(),k=p.b.findIndex(x=>x.id===id);if(k>=0)p.b.splice(k,1);save();render()}
+function vBC(){const I=bcF(),R=bcCalc(I),c=PN().cfg,u=S.capUlt;
+ const inp=(f,l,ph)=>`<div style="flex:1;min-width:90px"><label>${l}</label><input id="bc_${f}" inputmode="decimal" placeholder="${ph||''}" value="${esc(I[f]===undefined?'':String(I[f]).replace('.',','))}"></div>`;
+ const ci=(f,l,v)=>`<div style="flex:1;min-width:110px"><label>${l}</label><input inputmode="decimal" value="${esc(v===''||v===undefined?'':String(v).replace('.',','))}" onchange="pqCfg('${f}',this.value)"></div>`;
+ const cor={x:'#c0392b',w:'#d97706',i:'#64748b'},ic={x:'⛔',w:'⚠️',i:'ℹ️'};let res='';
+ if(R.err.length&&(+I.kvar>0))res=`<div class="card urg" id="bc_out"><b>Ajuste para calcular</b>${R.err.map(e=>`<div class="hint">• ${esc(e)}</div>`).join('')}</div>`;
+ else if(!R.err.length){const g={};R.it.forEach(x=>(g[x.g]=g[x.g]||[]).push(x));const E=R.eng;let n=0;
+  res=`<div class="card" id="bc_out"><div class="sec"><i></i>Painel dimensionado</div><div class="big" style="margin:2px 0">${R.dim.L} × ${R.dim.A} × ${R.dim.P} mm</div><div class="hint">${esc(I.ip)} · ${R.dim.auto?'dimensões estimadas':'dimensões informadas'}</div>
+  <table style="width:100%;font-size:14px;margin-top:8px;border-collapse:collapse">
+  <tr><td>Banco</td><td style="text-align:right"><b>${capNum(E.qt,E.qt%1?1:0)} kvar</b> (${E.n} × ${capNum(E.step,E.step%1?1:0)})</td></tr>
+  <tr><td>Capacitor (placa)</td><td style="text-align:right">${capNum(E.qnE,1)} kvar · ${E.Vn} V</td></tr>
+  <tr><td>Corrente do banco</td><td style="text-align:right">${capNum(E.In,0)} A</td></tr>
+  <tr><td>Disjuntor geral (caixa moldada)</td><td style="text-align:right"><b>${E.dg?E.dg+' A':'acima de 1600 A'}</b></td></tr>
+  <tr><td>Proteção por estágio (${E.stDin?'DIN':'caixa moldada'})</td><td style="text-align:right"><b>${E.dEst} A</b></td></tr>
+  <tr><td>Contator por estágio</td><td style="text-align:right"><b>${E.ck?E.ck+' kvar':'—'}</b></td></tr>
+  <tr><td>Barramento primário e secundário</td><td style="text-align:right"><b>${R.bar.main.lbl} mm</b></td></tr>
+  <tr><td>Barra de terra (PE)</td><td style="text-align:right">${R.bar.pe.lbl} mm</td></tr>
+  <tr><td>Cobre total</td><td style="text-align:right">${capNum(R.bar.kgT,1)} kg</td></tr></table></div>
+  <div class="card"><div class="sec"><i></i>Lista de materiais e preços</div><div class="hint">Digite o preço unitário uma vez. Fica guardado e vale também para os quadros.</div>
+  ${Object.keys(g).map(gr=>`<div style="font-weight:600;margin:10px 0 2px;font-size:13px;color:var(--mut)">${esc(gr).toUpperCase()}</div>`+g[gr].map(x=>`<div style="border-top:1px solid var(--bd);padding:6px 0"><div style="font-size:14px">${esc(x.d)}</div><div class="fl" style="align-items:center;margin-top:3px"><span class="hint" style="flex:1">${capNum(x.q,x.q%1?1:0)} ${x.un}</span><input inputmode="decimal" placeholder="R$ unit." style="width:110px" value="${x.p?String(x.p).replace('.',','):''}" onchange="pqPreco('${x.k}',this.value)"><b style="width:90px;text-align:right;font-size:14px">${x.p?brl(x.t):'sem preço'}</b></div></div>`).join('')).join('')}</div>
+  <div class="card"><div class="sec"><i></i>Preço do painel</div><table style="width:100%;font-size:14px;border-collapse:collapse">
+  <tr><td>Material${R.semP?` <span style="color:#c0392b">(faltam ${R.semP} preços)</span>`:''}</td><td style="text-align:right">${pqBrl(R.mat)}</td></tr>
+  <tr><td>Perdas e sobras (${c.perda}%)</td><td style="text-align:right">${pqBrl(R.perdaV)}</td></tr>
+  <tr><td>Montagem e ensaios (${capNum(R.h.mont+R.h.ens,1)} h)</td><td style="text-align:right">${pqBrl(R.cmo)}</td></tr>
+  <tr><td>Projeto e engenharia (${capNum(R.h.eng,1)} h)</td><td style="text-align:right">${pqBrl(R.ceng)}</td></tr>
+  <tr><td>Frete e embalagem</td><td style="text-align:right">${pqBrl(R.frete)}</td></tr><tr><td colspan="2"><hr></td></tr>
+  <tr><td><b>Custo total</b></td><td style="text-align:right"><b>${pqBrl(R.custo)}</b></td></tr>
+  <tr><td>Impostos (${c.imp}%)</td><td style="text-align:right">${pqBrl(R.impV)}</td></tr><tr><td>Comissão (${c.com}%)</td><td style="text-align:right">${pqBrl(R.comV)}</td></tr><tr><td>Margem (${c.marg}%)</td><td style="text-align:right">${pqBrl(R.margV)}</td></tr></table>
+  <div class="big" style="margin:8px 0 2px">${R.custo>0?brl(R.venda):'—'}</div><div class="hint">preço de venda${R.semP?' PARCIAL: faltam preços de material':''} · material pesa ${R.venda?capNum(R.pesoMat,0):0}%</div>
+  ${!(+c.hm)?'<div class="hint" style="color:#d97706">⚠️ Informe o valor da hora do montador nos parâmetros abaixo.</div>':''}${!(+c.he)?'<div class="hint" style="color:#d97706">⚠️ Informe o valor da hora de engenharia nos parâmetros abaixo.</div>':''}${!(+c.imp)?'<div class="hint" style="color:#d97706">⚠️ Impostos em 0%. Confirme com o contador (lucro presumido) antes de enviar preço.</div>':''}</div>
+  <div class="card"><div class="sec"><i></i>Avisos do projetista</div>${R.av.map(a=>`<div style="margin:6px 0;color:${cor[a[0]]};font-size:14px">${ic[a[0]]} ${esc(a[1])}</div>`).join('')}</div>
+  <div class="fl"><button class="b" onclick="bcPdf()">📄 Lista para cotação (PDF)</button><button class="b s" onclick="bcSalva()">💾 Salvar banco</button></div>`}
+ const sv=PN().b.slice().sort((a,b)=>b.ts<a.ts?-1:1),saved=I.id&&PN().b.find(x=>x.id===I.id);
+ MAIN(`<div class="card"><div class="sec"><i></i>Orçamento de banco de capacitores</div><p class="hint">Informe os kvar e a tensão. Eu monto o painel inteiro: geral, barramentos, proteção, contatores, capacitores, controlador e acessórios.</p>
+ ${u?`<button class="b s" onclick="bcUsa()">🔋 Usar o último cálculo da calculadora (${capNum(u.qt,u.qt%1?1:0)} kvar, ${u.V} V)</button>`:''}
+ <label style="margin-top:8px">Identificação (TAG ou cliente)</label><input id="bc_nome" value="${esc(I.nome)}" placeholder="ex.: Banco 120 kvar Moinho">
+ <div class="fl">${inp('kvar','Potência do banco (kvar)','ex.: 120')}<div style="flex:1;min-width:90px"><label>Tensão (V)</label><select id="bc_v">${pqSel([220,380,440],I.v)}</select></div><div style="flex:1;min-width:90px"><label>Icc (kA)</label><select id="bc_icc">${pqSel(PQ_ICC,I.icc)}</select></div></div>
+ <div class="fl"><div style="flex:1"><label>Reator de dessintonia</label><select id="bc_reator">${[['0','Sem reator'],['5.67','5,67%'],['7','7%'],['14','14%']].map(([k,t])=>`<option value="${k}" ${String(I.reator)===k?'selected':''}>${t}</option>`).join('')}</select></div>${inp('tc','Corrente geral da instalação (A), p/ TC','opcional')}</div>
+ <details style="margin-top:8px"><summary class="hint">Dimensões, estágio e opcionais (tudo automático se não mexer)</summary>
+ <div class="fl">${inp('L','Largura (mm)','auto')}${inp('A','Altura (mm)','auto')}${inp('P','Profundidade (mm)','auto')}</div>
+ <div class="fl">${inp('step','Estágio (kvar)','auto')}${inp('vn','Tensão do capacitor (V)','auto')}${inp('res','Reserva de espaço (%)','20')}</div>
+ <div class="fl">${inp('tr','Transformador (kVA)','opcional')}${inp('z','Z do trafo (%)','5')}<div style="flex:1;min-width:90px"><label>Proteção (IP)</label><select id="bc_ip">${['IP42','IP54','IP65'].map(x=>`<option ${I.ip===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+ <div class="fl">${['med:Multimedidor','dps:DPS','sin:Sinaleiras'].map(z=>{const[f,l]=z.split(':');return `<div style="flex:1;min-width:100px"><label>${l}</label><select id="bc_${f}"><option value="sim" ${I[f]==='sim'?'selected':''}>Sim</option><option value="nao" ${I[f]==='nao'?'selected':''}>Não</option></select></div>`}).join('')}</div></details>
+ <div class="fl" style="margin-top:12px"><button class="b" onclick="bcRoda()">Calcular</button><button class="b s" onclick="bcNovo()">Novo banco</button></div></div>${res}
+ ${saved?anCard(saved,'pain'):''}
+ <div class="card"><details><summary class="sec" style="cursor:pointer"><i></i>Horas do banco</summary><p class="hint">Estimativas iniciais minhas: ajuste com seu histórico. Valor da hora, impostos e margem ficam em Quadros → Parâmetros.</p><div class="fl">${ci('hest','h por estágio',c.hest)}${ci('hctrl','h controlador',c.hctrl)}</div></details></div>
+ ${sv.length?`<div class="card"><div class="sec"><i></i>Bancos salvos</div>${sv.map(o=>`<div class="fl" style="align-items:center;border-top:1px solid var(--bd);padding:6px 0"><span style="flex:1" onclick="bcAbre('${o.id}')"><b>${esc(o.nome)}</b> ${anPill(o)}<div class="hint">${o.inp.kvar} kvar · ${o.inp.v} V · ${fd(o.ts.slice(0,10))}</div></span><span class="pill" onclick="bcAbre('${o.id}')">Abrir</span><span class="pill" onclick="bcExclui('${o.id}')">✕</span></div>`).join('')}</div>`:''}`)}
+function bcPdf(){bcLe();const R=bcCalc(bcF());if(R.err.length)return;const I=R.i,E=R.eng,d=Doc('LISTA DE MATERIAL: BANCO DE CAPACITORES','','Emitido em '+fd(hoje()),'pain');
+ d.kv([['Banco',I.nome||'—'],['Potência',capNum(E.qt,E.qt%1?1:0)+' kvar em '+E.n+' estágios de '+capNum(E.step,E.step%1?1:0)+' kvar'],['Tensão',E.V+' V · 60 Hz · Icc '+E.icc+' kA'],['Capacitores',capNum(E.qnE,1)+' kvar, '+E.Vn+' V'+(E.p?' com reator de '+capNum(E.p*100,2)+'%':'')],['Disjuntor geral',E.dg+' A caixa moldada'],['Dimensões',R.dim.L+' × '+R.dim.A+' × '+R.dim.P+' mm ('+I.ip+')'],['Barramentos',R.bar.main.lbl+' mm (Cu), primário e secundário']]);
+ d.sec('Materiais');d.tab([{t:'#',w:.5},{t:'Descrição',w:6},{t:'Qtd',w:1,al:'r'},{t:'Un',w:.8}],R.it.map((x,n)=>[n+1,x.d,capNum(x.q,x.q%1?1:0),x.un]));
+ d.sec('Observações técnicas');R.av.forEach(a=>d.par('• '+a[1]));
+ d.par('Quantidades e dimensões preliminares, sujeitas a confirmação em projeto executivo. Responsável técnico: Eng. Euclides Neto, CREA-PA 17184-D.');
+ entregaPdf(d.fim(),'Lista-banco-capacitores-'+E.qt+'kvar.pdf')}
 
 function vOS(){const f=UI.fo||'todas',A=S.props.filter(p=>p.status==='aprovada'),P=A.filter(p=>f==='todas'||p.etapa===f).sort((a,b)=>b.os.criada<a.os.criada?-1:1),n=k=>A.filter(p=>k==='todas'||p.etapa===k).length;
   MAIN(`<div class="fl" style="margin-bottom:12px">${[['todas','Todas']].concat(ETAPAS).map(([k,t])=>`<span class="pill ${f===k?'on':''}" onclick="UI.fo='${k}';render()">${t} ${n(k)}</span>`).join('')}</div><div class="card">${P.length?P.map(p=>`<div class="emp" onclick="abre('${p.id}')" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(cli(p.cli).nome)}</b><div class="hint">${p.os.num} · ${qtdTotal(p)} peça(s) · ${brl(total(p))}</div><div style="margin:3px 0">${chipSt(p)}${p.os.conf&&p.os.conf.div?'<span class="chip r">divergência</span>':''}${p.os.termo?'':(p.etapa!=='os'?'<span class="chip w">sem assinatura</span>':'')}</div><div style="font-size:13px">${esc(proxAcao(p).t)}</div></div><span style="color:var(--mut)">›</span></div>`).join(''):'<p class="hint">Nenhuma OS aqui. A OS nasce quando você marca a proposta como aprovada.</p>'}</div>`)}
