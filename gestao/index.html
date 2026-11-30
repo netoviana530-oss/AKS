@@ -439,7 +439,7 @@ function Doc(titulo,numero,sub,emp){
       p.rect(0,PY,PW,3,AM);p.rect(0,PY+PH2-3,PW,3,AZ2);
       p.rect(0,0,PW,8,AZ);p.rect(PW*.33,0,PW*.33,8,VM);p.rect(PW*.66,0,PW*.34,8,AM);p.rect(0,8,16,PH-8,AZ2);
       logoDraw(0,40,210,62,false);
-      p.text('PROPOSTA',M+14,222,44,{b:1,c:AZ2});p.text('COMERCIAL',M+14,268,44,{b:1,c:AZ2});p.rect(M+14,284,70,5,AM);
+      p.text('PROPOSTA',M+14,222,44,{b:1,c:AZ2});p.text(o.pb2||'COMERCIAL',M+14,268,44,{b:1,c:AZ2});p.rect(M+14,284,70,5,AM);
       let y=322;wrapT(o.serv||'',W-30,14,true).slice(0,2).forEach(l=>{p.text(l,M+14,y,14,{b:1,c:TX});y+=19});
       y+=8;p.text('Nº '+(o.num||''),M+14,y,12,{b:1,c:AZ2});y+=20;p.text('Cliente: '+(o.cliente||'').slice(0,60),M+14,y,10.5,{c:CZ});y+=15;p.text('Emitida em '+(o.data||''),M+14,y,10.5,{c:CZ});
       p.text((o.razao||'').toUpperCase(),M+14,PH-58,9,{b:1,c:AZ2});p.text(o.sub||'',M+14,PH-45,8,{c:CZ});return}
@@ -450,7 +450,7 @@ function Doc(titulo,numero,sub,emp){
       p.rect(0,0,PW,8,LB?OR:AZ);p.rect(PW*.33,0,PW*.33,8,LB?[255,255,255]:VM);p.rect(PW*.66,0,PW*.34,8,AM);
       p.rect(PW/2-160,36,320,150,BG);logoDraw(0,44,0,0,true);
       const sc=.8,dx=(PW-PW*sc)/2,dy=190;(o.lab?desLab:desSub)({line:(x1,y1,x2,y2,c,lw)=>p.line(x1*sc+dx,y1*sc+dy,x2*sc+dx,y2*sc+dy,c,lw*.9),rect:(x,y,w,h,f,s2,lw)=>p.rect(x*sc+dx,y*sc+dy,w*sc,h*sc,f,s2,lw)},LC,LB?[170,80,50]:[80,125,200],CL);
-      {const t1=o.lab?'ORÇAMENTO ':'PROPOSTA ',t2=o.lab?'DE ENSAIOS':'COMERCIAL',w1=tw(t1,28,true),w2=tw(t2,28,true),x0=PW/2-(w1+w2)/2;const ty=o.lab?218:196;p.text(t1,x0,ty,28,{b:1,c:BR});p.text(t2,x0+w1,ty,28,{b:1,c:AM});p.rect(PW/2-35,ty+12,70,4,AM)}
+      {const t1=o.lab?'ORÇAMENTO ':'PROPOSTA ',t2=o.lab?'DE ENSAIOS':(o.pb2||'COMERCIAL'),w1=tw(t1,28,true),w2=tw(t2,28,true),x0=PW/2-(w1+w2)/2;const ty=o.lab?218:196;p.text(t1,x0,ty,28,{b:1,c:BR});p.text(t2,x0+w1,ty,28,{b:1,c:AM});p.rect(PW/2-35,ty+12,70,4,AM)}
       const tx=M-6,ty=PH-230,tbw=PW-2*tx,th=170;p.rect(tx,ty,tbw,th,DK,YL,1.6);
       p.line(tx,ty+60,tx+tbw,ty+60,YL,.9);p.line(tx,ty+115,tx+tbw,ty+115,YL,.9);p.line(tx+tbw*.62,ty+60,tx+tbw*.62,ty+th,YL,.9);
       const cell=(lbl,val,x,y,w,sz,b)=>{p.text(lbl,x+8,y+12,6.5,{c:YL,b:1});wrapT(String(val||''),w-16,sz||10,!!b).slice(0,2).forEach((l,i)=>p.text(l,x+8,y+27+i*12,sz||10,{b:b?1:0,c:BR}))};
@@ -529,7 +529,7 @@ function Doc(titulo,numero,sub,emp){
       p.rect(0,0,PW,PH,BR);for(let i=0;i<12;i++){const x=i*PW/12,h=470+i*16;p.rect(x,0,PW/12+1,h,NV);p.rect(x,h,PW/12+1,7,AM);p.rect(x,h+7,PW/12+1,4,VM)}
       p.rect(0,0,PW,8,AZ);p.rect(PW*.33,0,PW*.33,8,VM);p.rect(PW*.66,0,PW*.34,8,AM);
       logoDraw(0,40,210,62,true);
-      p.text('PROPOSTA',M,300,50,{b:1,c:BR});p.text('COMERCIAL',M,352,50,{b:1,c:AM});
+      p.text('PROPOSTA',M,300,50,{b:1,c:BR});p.text(o.pb2||'COMERCIAL',M,352,50,{b:1,c:AM});
       let y=400;wrapT(o.serv||'',W-120,14,true).slice(0,2).forEach(l=>{p.text(l,M,y,14,{b:1,c:BR});y+=19});
       y=PH-190;p.text('Nº DA PROPOSTA',M,y,7.5,{b:1,c:CZ});p.text(o.num||'',M,y+18,16,{b:1,c:AZ2});
       p.text('CLIENTE',M,y+48,7.5,{b:1,c:CZ});p.text((o.cliente||'').slice(0,50),M,y+64,12,{b:1,c:TX});
@@ -542,7 +542,7 @@ function Doc(titulo,numero,sub,emp){
       p.rect(0,0,PW,8,AZ);p.rect(PW*.33,0,PW*.33,8,VM);p.rect(PW*.66,0,PW*.34,8,AM);
       logoDraw(0,36,210,62,true);
       const cx=M,cy=520,cw=W,ch=200;p.rect(cx,cy,cw,ch,BR);p.rect(cx,cy,6,ch,AM);
-      p.text('PROPOSTA COMERCIAL',cx+26,cy+46,24,{b:1,c:AZ2});
+      p.text(o.pb||'PROPOSTA COMERCIAL',cx+26,cy+46,24,{b:1,c:AZ2});
       let y=cy+78;wrapT(o.serv||'',cw-52,13,true).slice(0,2).forEach(l=>{p.text(l,cx+26,y,13,{b:1,c:TX});y+=17});
       y+=8;p.text('Nº '+(o.num||''),cx+26,y,12,{b:1,c:AZ2});y+=20;p.text('Cliente: '+(o.cliente||'').slice(0,56),cx+26,y,10.5,{c:CZ});y+=15;p.text('Emitida em '+(o.data||''),cx+26,y,10.5,{c:CZ});
       p.rect(cx,cy+ch-34,cw,34,AZ2);p.text((o.razao||'').toUpperCase(),cx+26,cy+ch-14,8.5,{b:1,c:BR});return}
@@ -550,7 +550,7 @@ function Doc(titulo,numero,sub,emp){
       p.rect(0,0,PW,PH,BR);p.rect(0,0,PW,8,AZ);p.rect(PW*.33,0,PW*.33,8,VM);p.rect(PW*.66,0,PW*.34,8,AM);
       logoDraw(0,48,220,68,false);p.line(M,190,PW-M,190,AZ2,1.2);
       if(foto){const ix=imgs.length;imgs.push(foto);const w=W,h=Math.min(190,foto.h*w/foto.w),sc=Math.max(w/foto.w,190/foto.h),ww=foto.w*sc,hh=foto.h*sc;p.img('Im'+ix,M+(w-ww)/2,440+(190-hh)/2,ww,hh);p.rect(0,PH-190+(640-PH),PW,0,BR)}
-      p.text('PROPOSTA',M,290,40,{b:1,c:AZ2});p.text('COMERCIAL',M,332,40,{b:1,c:AZ2});p.rect(M,346,50,4,AM);
+      p.text('PROPOSTA',M,290,40,{b:1,c:AZ2});p.text(o.pb2||'COMERCIAL',M,332,40,{b:1,c:AZ2});p.rect(M,346,50,4,AM);
       let y=384;wrapT(o.serv||'',W,14,true).slice(0,2).forEach(l=>{p.text(l,M,y,14,{b:1,c:TX});y+=19});
       y+=10;p.text('Nº '+(o.num||''),M,y,12,{b:1,c:AZ2});y+=20;p.text('Cliente: '+(o.cliente||'').slice(0,60),M,y,10.5,{c:CZ});y+=15;p.text('Emitida em '+(o.data||''),M,y,10.5,{c:CZ});
       p.line(M,PH-86,PW-M,PH-86,LN,.8);p.text((o.razao||'').toUpperCase(),M,PH-66,9,{b:1,c:AZ2});p.text(o.sub||'',M,PH-53,8,{c:CZ});return}
@@ -560,7 +560,7 @@ function Doc(titulo,numero,sub,emp){
       p.rect(0,400,PW,H-400,[6,20,46]);desSub(p,[120,165,230],[70,110,185],CL)}
     p.rect(0,0,PW,8,AZ);p.rect(PW*.33,0,PW*.33,8,VM);p.rect(PW*.66,0,PW*.34,8,AM);p.rect(0,H,PW,4,AM);
     logoDraw(0,36,210,62,true);
-    p.text('PROPOSTA COMERCIAL',M,H+52,26,{b:1,c:BR});
+    p.text(o.pb||'PROPOSTA COMERCIAL',M,H+52,26,{b:1,c:BR});
     let y=H+80;wrapT(o.serv||'',W,13,true).slice(0,2).forEach(l=>{p.text(l,M,y,13,{b:1,c:AM});y+=17});
     y+=6;p.text('Nº '+(o.num||''),M,y,12,{b:1,c:BR});y+=20;
     p.text('Cliente: '+(o.cliente||'').slice(0,60),M,y,10.5,{c:CL});y+=15;p.text('Emitida em '+(o.data||''),M,y,10.5,{c:CL});
@@ -613,15 +613,15 @@ const ICONS={bc:'<path d="M6 3v18M10 3v18M14 12h6M2 12h4"/>',ret:'<path d="M3 7l
 const UI={};
 function head(){const L=LAB();$('#hcomp').style.display='none';{const ok=S.sync&&S.sync.cod&&SYS.ok&&!/^Sem conex/.test(SYS.msg),h=$('#hsub');h.innerHTML=S.sync&&S.sync.cod?(ok?'<span style="color:#22c55e;font-size:15px">●</span> <span style="color:#bbf7d0;font-weight:600">Sincronizado com a equipe</span>':'<span style="color:#facc15">●</span> Conectando à equipe…'):'○ Sem sincronizar'};const i=$('#hlogo');i.src=LOGO_PADRAO;i.style.display=''}
 function nav(){const home=S.tab==='emp'||S.tab==='grp',lab=S.emp==='lab';
-  const t=home?[['emp','Empresas'],['grp','Resumo do grupo']]:lab&&eqMode()?[['os','Ordens de serviço'],['ret','Retirada']]:lab?[['hoje','Hoje'],['orc','Orçam.'],['os','OS'],['fis','Fiscal'],['ret','Retirada'],['fin','Caixa'],['cfg','Ajustes']]:S.emp==='kvar'?(kvEq()?[['ob','Obras'],['rel','Relatórios']]:[['hoje','Início'],['kp','Propostas'],['ob','Obras'],['rel','Relatórios'],['kpr','Preços'],['fin','Caixa']]):S.emp==='pain'?[['hoje','Início'],['cap','Capacitores'],['qp','Quadros'],['bc','Banco'],['fin','Caixa']]:[['hoje','Início'],['fin','Caixa']];
+  const t=home?[['emp','Empresas'],['grp','Resumo do grupo']]:lab&&eqMode()?[['os','Ordens de serviço'],['ret','Retirada']]:lab?[['hoje','Hoje'],['orc','Orçam.'],['os','OS'],['fis','Fiscal'],['ret','Retirada'],['fin','Caixa'],['cfg','Ajustes']]:S.emp==='kvar'?(kvEq()?[['ob','Obras'],['rel','Relatórios']]:[['hoje','Início'],['kp','Propostas'],['ob','Obras'],['rel','Relatórios'],['kpr','Preços'],['fin','Caixa']]):S.emp==='pain'?[['hoje','Início'],['po','Orçam.'],['cap','Capac.'],['qp','Quadros'],['bc','Banco'],['fin','Caixa']]:[['hoje','Início'],['fin','Caixa']];
   const IC={emp:ICONS.os,grp:ICONS.fin};
   $('#nav').innerHTML=t.map(([k,n])=>{const ic=ICONS[k]&&!home?ICONS[k]:IC[k]||ICONS[k];const on=S.tab===k&&!S.det&&!UI.form;const oc=k==='emp'?'voltaEmpresas()':`go('${k}')`;
   return `<button class="${on?'on':''}" onclick="${oc}"><svg viewBox="0 0 24 24">${ic}</svg>${n}</button>`}).join('')}
-function go(k){if((k==='fin'||k==='grp'||k==='kpr'||k==='qp'||k==='bc')&&!admOk())return pedeAdm(()=>go(k));S.tab=k;S.det=null;UI.form=null;UI.kf=null;UI.kd=null;UI.kcm=false;UI.kcE=null;UI.kpm=false;UI.ob=null;UI.ok=null;UI.rk=null;UI.capR=null;save();render();window.scrollTo(0,0)}
+function go(k){if((k==='fin'||k==='grp'||k==='kpr'||k==='qp'||k==='bc'||k==='po')&&!admOk())return pedeAdm(()=>go(k));S.tab=k;S.det=null;UI.form=null;UI.kf=null;UI.kd=null;UI.kcm=false;UI.kcE=null;UI.kpm=false;UI.ob=null;UI.ok=null;UI.rk=null;UI.capR=null;UI.pof=null;UI.pod=null;save();render();window.scrollTo(0,0)}
 function abre(id){S.det=id;UI.form=null;render();window.scrollTo(0,0)}
 function escolheEmpresa(){S.tab='emp';S.det=null;UI.form=null;render()}
-function render(){if(S.emp==='kvar'&&S.tab!=='emp'&&S.tab!=='grp'&&kvEq()&&S.tab!=='rel')S.tab='ob';if((S.tab==='fin'||S.tab==='grp'||S.tab==='qp'||S.tab==='bc')&&!admOk())S.tab=S.tab==='grp'?'emp':'hoje';if(S.emp==='lab'&&S.tab!=='emp'&&S.tab!=='grp'&&S.tab!=='ret'&&eqMode()){S.tab='os';UI.form=null}head();nav();if(!LIC.ok){$('#main').innerHTML=painelLic();return}
-  if(S.tab==='emp')return vEmp();if(S.tab==='grp')return vGrupo();if(S.emp!=='lab'&&!{hoje:1,fin:1,kp:S.emp==='kvar'?1:0,cap:S.emp==='pain'?1:0,qp:S.emp==='pain'?1:0,bc:S.emp==='pain'?1:0,ob:S.emp==='kvar'?1:0,rel:S.emp==='kvar'?1:0,kpr:S.emp==='kvar'?1:0}[S.tab])S.tab='hoje';if(S.emp==='pain'&&S.tab==='cap')return vCap();if(S.emp==='pain'&&S.tab==='qp')return vQP();if(S.emp==='pain'&&S.tab==='bc')return vBC();if(S.emp==='kvar'&&S.tab==='ob')return vObras();if(S.emp==='kvar'&&S.tab==='rel')return vRel();if(S.emp==='kvar'&&S.tab==='kp')return vKP();if(S.emp==='kvar'&&S.tab==='kpr')return vKPrec();if(S.emp!=='lab'&&S.tab==='hoje')return vEmpIni();if(S.emp==='lab'&&S.tab==='ret')return vRet();if(S.emp==='lab'&&eqMode()){if(S.det&&getP(S.det)&&getP(S.det).os)return vDetEq();S.det=null;return vOSEq()}if(UI.form)return vForm();if(S.det&&getP(S.det))return vDet();S.det=null;({hoje:vHoje,orc:vOrc,os:vOS,fis:vFis,fin:vFin,cfg:vCfg,ret:vRet})[S.tab]()}
+function render(){if(S.emp==='kvar'&&S.tab!=='emp'&&S.tab!=='grp'&&kvEq()&&S.tab!=='rel')S.tab='ob';if((S.tab==='fin'||S.tab==='grp'||S.tab==='qp'||S.tab==='bc'||S.tab==='po')&&!admOk())S.tab=S.tab==='grp'?'emp':'hoje';if(S.emp==='lab'&&S.tab!=='emp'&&S.tab!=='grp'&&S.tab!=='ret'&&eqMode()){S.tab='os';UI.form=null}head();nav();if(!LIC.ok){$('#main').innerHTML=painelLic();return}
+  if(S.tab==='emp')return vEmp();if(S.tab==='grp')return vGrupo();if(S.emp!=='lab'&&!{hoje:1,fin:1,kp:S.emp==='kvar'?1:0,cap:S.emp==='pain'?1:0,qp:S.emp==='pain'?1:0,bc:S.emp==='pain'?1:0,po:S.emp==='pain'?1:0,ob:S.emp==='kvar'?1:0,rel:S.emp==='kvar'?1:0,kpr:S.emp==='kvar'?1:0}[S.tab])S.tab='hoje';if(S.emp==='pain'&&S.tab==='cap')return vCap();if(S.emp==='pain'&&S.tab==='qp')return vQP();if(S.emp==='pain'&&S.tab==='bc')return vBC();if(S.emp==='pain'&&S.tab==='po')return vPO();if(S.emp==='kvar'&&S.tab==='ob')return vObras();if(S.emp==='kvar'&&S.tab==='rel')return vRel();if(S.emp==='kvar'&&S.tab==='kp')return vKP();if(S.emp==='kvar'&&S.tab==='kpr')return vKPrec();if(S.emp!=='lab'&&S.tab==='hoje')return vEmpIni();if(S.emp==='lab'&&S.tab==='ret')return vRet();if(S.emp==='lab'&&eqMode()){if(S.det&&getP(S.det)&&getP(S.det).os)return vDetEq();S.det=null;return vOSEq()}if(UI.form)return vForm();if(S.det&&getP(S.det))return vDet();S.det=null;({hoje:vHoje,orc:vOrc,os:vOS,fis:vFis,fin:vFin,cfg:vCfg,ret:vRet})[S.tab]()}
 const MAIN=h=>{const emp=S.tab!=='emp'&&S.tab!=='grp';$('#main').innerHTML=bannerSync()+bannerPend()+(emp?`<div class="fl" style="margin-bottom:10px;align-items:center"><span class="pill" onclick="voltaEmpresas()">‹ Empresas</span><b style="font-size:15px">${esc(empN(S.emp||'lab'))}</b>${(S.emp==='lab'||S.emp==='kvar')?(admOk()?`<span class="pill" onclick="toggleEq()">${UI.eq?'↩ Voltar ao administrativo':'👁 Ver como equipe'}</span>`:`<span class="pill" onclick="pedeAdm(()=>{UI.eq=false;S.tab='hoje';render()})">🔒 Administrativo</span>`):''}</div>`:'')+h};
 const pinH=s=>{let h=5381;s='aks|'+s;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)};
 const admOk=()=>UI.adm===true;
@@ -640,7 +640,7 @@ function vEmp(){centros();const g=fin('');MAIN(`<div class="card hero"><div clas
  <div class="card">${cardEmp('lab','#0b3d91','AL','Orçamentos, OS, fiscal, cobrança e Caixa AKS')}${cardEmp('kvar','#e5383b','KA','Propostas, Caixa AKS e obras')}${cardEmp('pain','#d97706','PN','Calculadora de capacitores e Caixa AKS')}</div>
  <div class="card" onclick="go('grp')" style="cursor:pointer"><div class="sec"><i></i>Resumo do grupo</div><div class="hint">${admOk()?`Disponível <b>${brl(g.disp)}</b> · a receber <b>${brl(g.aRec)}</b> · a pagar <b>${brl(g.aPag)}</b>`:'🔒 Toque para entrar com a senha do administrativo'}</div></div>${!admOk()?'<div class="card"><button class="b" onclick="pedeAdm(()=>render())">🔒 Entrar como administrativo</button></div>':''}${admOk()?'<div class="fl"><button class="b s" onclick="admBloqueia()">🔒 Bloquear valores</button><button class="b s" onclick="admTroca()">Trocar senha</button></div>':''}`)}
 function vEmpIni(){const k=S.emp,f=fin(k);MAIN(`<div class="card hero"><div class="eyebrow">${esc(empN(k)).toUpperCase()}</div>${admOk()?`<div class="big" style="margin:4px 0">${brl(f.disp)}</div><div style="opacity:.85;font-size:14px">disponível para gasto · a receber ${brl(f.aRec)} · a pagar ${brl(f.aPag)}</div>`:'<div style="opacity:.85;font-size:14px;margin-top:6px">🔒 Valores restritos ao administrativo</div>'}</div>
- ${k==='pain'?`<div class="card"><button class="b" onclick="go('cap')">🔋 Calculadora de banco de capacitores</button><button class="b s" style="margin-top:8px" onclick="go('qp')">🧮 Preço de quadro elétrico (QGBT)</button><button class="b s" style="margin-top:8px" onclick="go('bc')">🔋 Orçamento de banco de capacitores</button></div>`:''}${k==='kvar'?`<div class="card"><button class="b" onclick="go('kp')">📝 Propostas · ${KP().filter(k=>k.status!=='avulso').length}</button></div>`:''}<div class="card"><button class="b" onclick="go('fin')">${admOk()?'Abrir o Caixa AKS':'🔒 Caixa AKS (administrativo)'}</button></div>
+ ${k==='pain'?`<div class="card"><button class="b" onclick="go('po')">📄 Orçamentos e propostas</button><button class="b s" style="margin-top:8px" onclick="go('cap')">🔋 Calculadora de banco de capacitores</button><button class="b s" style="margin-top:8px" onclick="go('qp')">🧮 Preço de quadro elétrico (QGBT)</button><button class="b s" style="margin-top:8px" onclick="go('bc')">🔋 Calcular painel de banco de capacitores</button></div>`:''}${k==='kvar'?`<div class="card"><button class="b" onclick="go('kp')">📝 Propostas · ${KP().filter(k=>k.status!=='avulso').length}</button></div>`:''}<div class="card"><button class="b" onclick="go('fin')">${admOk()?'Abrir o Caixa AKS':'🔒 Caixa AKS (administrativo)'}</button></div>
  <div class="card"><div class="sec"><i></i>Logomarca da empresa</div><div class="emp" style="border:0">${logoEmp(k,'#555','')}<label class="b s" style="display:inline-block;margin:0;cursor:pointer;padding:8px 12px">${S.cfg.lab['logo_'+k]?'Trocar logo':'Enviar logo'}<input type="file" accept="image/*" style="display:none" onchange="imgUp(this,'logo_${k}')"></label></div><p class="hint">Aparece na tela das empresas.</p></div>
  ${k==='kvar'?'':`<div class="card"><div class="sec"><i></i>Orçamentos e setores</div><p class="hint">Em breve: o processo de orçamento e os setores desta empresa. Me diga como funciona aqui que eu monto igual ao do laboratório.</p></div>`}`)}
 function vGrupo(){centros();const g=fin(''),d=hoje(),P=g.ent.filter(l=>l.status!=='pago').sort((a,b)=>vencDe(a)<vencDe(b)?-1:1),Q=g.sai.filter(l=>l.status!=='pago').sort((a,b)=>vencDe(a)<vencDe(b)?-1:1);
@@ -692,7 +692,7 @@ function salvaOrc(){const F=UI.form;if(!F.cli)return toast('Escolha ou cadastre 
   UI.form=null;save();render()}
 function editCli(id,fromForm){const c=S.clientes.find(x=>x.id===id)||{nome:'',cnpj:'',contato:'',wa:'',email:'',end:''};
   $('#ovl').innerHTML=`<div class="ovl"><div class="sheet"><h3 style="margin-top:0">${id?'Editar cliente':'Novo cliente'}</h3><label>Empresa / nome</label><input id="cl_n" value="${esc(c.nome)}"><div class="row2"><div><label>CNPJ/CPF</label><input id="cl_c" value="${esc(c.cnpj)}"></div><div><label>WhatsApp</label><input id="cl_w" inputmode="tel" value="${esc(c.wa)}" placeholder="(91) 9...."></div></div><label>Pessoa de contato</label><input id="cl_p" value="${esc(c.contato)}"><label>E-mail</label><input id="cl_e" value="${esc(c.email)}"><label>Endereço</label><input id="cl_a" value="${esc(c.end)}"><label>Redes sociais (Instagram, site…)</label><input id="cl_r" value="${esc(c.redes||'')}"><div class="fl" style="margin-top:12px"><button class="b" onclick="salvaCli('${id}',${fromForm==='k'||fromForm==='b'?"'"+fromForm+"'":!!fromForm})">Salvar</button><button class="b s" onclick="closeO()">Voltar</button></div></div></div>`}
-function salvaCli(id,fromForm){const n=$('#cl_n').value.trim();if(!n)return toast('Informe o nome.');const c=S.clientes.find(x=>x.id===id)||{id:uid()};Object.assign(c,{nome:n,cnpj:$('#cl_c').value.trim(),wa:$('#cl_w').value.trim(),contato:$('#cl_p').value.trim(),email:$('#cl_e').value.trim(),end:$('#cl_a').value.trim(),redes:$('#cl_r').value.trim()});if(!id)S.clientes.push(c);if(fromForm==='k')UI.kf.cli=c.id;else if(fromForm==='b'){bcF().cli=c.id;bcSave()}else if(fromForm)UI.form.cli=c.id;save();closeO();render()}
+function salvaCli(id,fromForm){const n=$('#cl_n').value.trim();if(!n)return toast('Informe o nome.');const c=S.clientes.find(x=>x.id===id)||{id:uid()};Object.assign(c,{nome:n,cnpj:$('#cl_c').value.trim(),wa:$('#cl_w').value.trim(),contato:$('#cl_p').value.trim(),email:$('#cl_e').value.trim(),end:$('#cl_a').value.trim(),redes:$('#cl_r').value.trim()});if(!id)S.clientes.push(c);if(fromForm==='k')UI.kf.cli=c.id;else if(fromForm==='b'){bcF().cli=c.id;bcSave()}else if(fromForm==='o'){const oo=getPO(UI.pof);if(oo)oo.cli=c.id}else if(fromForm)UI.form.cli=c.id;save();closeO();render()}
 /* ----- detalhe ----- */
 const pb=(id,tp,t)=>`<div style="width:100%;margin-bottom:2px"><div class="hint" style="margin:0 0 4px">${t}</div><div class="fl"><button class="b" onclick="pdf('${id}','${tp}','ver')">Ver / imprimir</button><button class="b" style="background:linear-gradient(135deg,#25d366,#128c7e)" onclick="pdf('${id}','${tp}','send')">Enviar (WhatsApp)</button></div></div>`;
 const bt=(t,f,cls)=>`<button class="b ${cls||''}" onclick="${f}">${t}</button>`;
@@ -742,7 +742,7 @@ const LK='ensaio-diel-v3-loc';
 function relRecs(){let raw='';try{raw=localStorage.getItem(LK)||''}catch(e){}
   if(relRecs.raw!==raw||!relRecs.r){const r={};try{const L=JSON.parse(raw||'{}');for(const k in L){if(/\/vers\//.test(k))continue;r['r:'+k]=L[k]}}catch(e){}relRecs.raw=raw;relRecs.r=r}
   const out=Object.assign({},relRecs.r);['pronto','done'].forEach(n=>{const m=relRead('aks_rel_'+n);for(const q in m)out['r'+n[0]+':'+q]=m[q]});return out}
-function recs(){const r={};S.props.forEach(p=>r['p:'+p.id]=p);(S.kp||[]).forEach(k=>r['k:'+k.id]=k);S.clientes.forEach(c=>r['c:'+c.id]=c);S.lanc.forEach(l=>r['l:'+l.id]=l);S.obras.forEach(o=>r['o:'+o.id]=o);(S.rf||[]).forEach(f=>r['f:'+f.id]=f);(S.ret||[]).forEach(f=>r['rt:'+f.id]=f);r.fcfg_=S.fcfg;if(S.pn){r.pncat=JSON.stringify({cat:S.pn.cat,cfg:S.pn.cfg});(S.pn.q||[]).forEach(q=>r['pq:'+q.id]=q);(S.pn.b||[]).forEach(q=>r['pb:'+q.id]=q)}Object.assign(r,relRecs());const L=S.cfg.lab,cl=Object.assign({},L);IMGK.concat(['semLogo','semFundo']).forEach(k=>delete cl[k]);
+function recs(){const r={};S.props.forEach(p=>r['p:'+p.id]=p);(S.kp||[]).forEach(k=>r['k:'+k.id]=k);S.clientes.forEach(c=>r['c:'+c.id]=c);S.lanc.forEach(l=>r['l:'+l.id]=l);S.obras.forEach(o=>r['o:'+o.id]=o);(S.rf||[]).forEach(f=>r['f:'+f.id]=f);(S.ret||[]).forEach(f=>r['rt:'+f.id]=f);r.fcfg_=S.fcfg;if(S.pn){r.pncat=JSON.stringify({cat:S.pn.cat,cfg:S.pn.cfg,gabx:S.pn.gabx||[]});(S.pn.o||[]).forEach(q=>r['po:'+q.id]=q);(S.pn.q||[]).forEach(q=>r['pq:'+q.id]=q);(S.pn.b||[]).forEach(q=>r['pb:'+q.id]=q)}Object.assign(r,relRecs());const L=S.cfg.lab,cl=Object.assign({},L);IMGK.concat(['semLogo','semFundo']).forEach(k=>delete cl[k]);
   r.cfg={lab:cl,cat:S.cfg.cat};r.seq=S.seq;['assin','carimbo','logo_kvar','logo_pain','capa_kvar','capa_lab','kf0','kf1','kf2','kf3','kf4','kf5'].forEach(k=>{if(L[k])r['img:'+k]={v:L[k]}});if(L.logo!==LOGO_LAB)r['img:logo']={v:L.logo};if(L.fundo!==FUNDO_LAB)r['img:fundo']={v:L.fundo};return r}
 function track(){const R=recs(),n=new Date().toISOString(),y=S.sync;for(const k in R){const h=hsh(JSON.stringify(R[k]));if(y.hs[k]!==h){y.hs[k]=h;y.meta[k]=n;y.dirty[k]=1}}
   for(const k in y.hs){if(!(k in R)){delete y.hs[k];y.meta[k]=n;y.dirty[k]=2}}}
@@ -757,7 +757,8 @@ function aplica(itens){const y=S.sync,tocados=[];let mud=false,LX=null;
     else if(k[0]==='l'&&k[1]===':'){const id=k.slice(2),i=S.lanc.findIndex(x=>x.id===id);if(del){if(i>=0)S.lanc.splice(i,1)}else if(i>=0)S.lanc[i]=v;else S.lanc.push(v)}
     else if(k[0]==='o'&&k[1]===':'){const id=k.slice(2),i=S.obras.findIndex(x=>x.id===id);if(del){if(i>=0)S.obras.splice(i,1)}else if(i>=0)S.obras[i]=v;else S.obras.push(v)}
     else if(k[0]==='f'&&k[1]===':'){const id=k.slice(2),rf=RF(),i=rf.findIndex(x=>x.id===id);if(del){if(i>=0)rf.splice(i,1)}else if(i>=0)rf[i]=v;else rf.push(v)}
-    else if(k==='pncat'&&!del){const o=JSON.parse(v),p=PN();p.cat=o.cat||{};p.cfg=Object.assign(p.cfg,o.cfg||{})}
+    else if(k==='pncat'&&!del){const o=JSON.parse(v),p=PN();p.cat=o.cat||{};p.cfg=Object.assign(p.cfg,o.cfg||{});if(o.gabx)p.gabx=o.gabx}
+    else if(k.slice(0,3)==='po:'){const p=PN(),id=k.slice(3);if(!p.o)p.o=[];const i=p.o.findIndex(x=>x.id===id);if(del){if(i>=0)p.o.splice(i,1)}else if(i>=0)p.o[i]=v;else p.o.push(v)}
     else if(k.slice(0,3)==='pq:'){const p=PN(),id=k.slice(3),i=p.q.findIndex(x=>x.id===id);if(del){if(i>=0)p.q.splice(i,1)}else if(i>=0)p.q[i]=v;else p.q.push(v)}
     else if(k.slice(0,3)==='rt:'){const id=k.slice(3),rt=RT(),i=rt.findIndex(x=>x.id===id);if(del){if(i>=0)rt.splice(i,1)}else if(i>=0)rt[i]=v;else rt.push(v)}
     else if(k.slice(0,3)==='pb:'){const p=PN(),id=k.slice(3),i=p.b.findIndex(x=>x.id===id);if(del){if(i>=0)p.b.splice(i,1)}else if(i>=0)p.b[i]=v;else p.b.push(v)}
@@ -1287,7 +1288,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=86;
+const APPV=87;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
@@ -1718,22 +1719,20 @@ const PQ_TC=[100,150,200,250,300,400,500,600,800,1000,1200,1500,2000,2500,3000,4
 const PQ_ICC=[10,18,25,35,50,65];
 function pqCfgDef(){return{J:1.6,FD:.8,limMed:400,limVent:800,perda:5,hm:'',he:'',imp:0,marg:25,com:0,frete:0,hb:8,hmccb:1.5,hdin:.4,hbar:1.2,hmed:4,hens:4,hger:3,he0:8,he1:.4,hest:2,hctrl:3}}
 function PN(){if(!S.pn)S.pn={cat:{},cfg:{},q:[]};const p=S.pn;if(!p.cat)p.cat={};if(!p.q)p.q=[];if(!p.b)p.b=[];p.cfg=Object.assign(pqCfgDef(),p.cfg||{});return p}
-function pqIn0(){return{id:'',nome:'',tipo:'mccb',in:400,v:380,icc:25,sec:[],L:'',A:'',P:'',ip:'IP54',med:'auto',dps:'auto',vent:'auto',sin:'sim',res:20}}
+function pqIn0(){return{id:'',nome:'',tipo:'mccb',in:400,v:380,icc:25,sec:[],L:'',A:'',P:'',ip:'IP54',med:'auto',dps:'auto',vent:'auto',sin:'sim',res:20,gab:''}}
 // dimensões aproximadas de mercado (L×A, mm) — variam por fabricante
 function pqDim(t,In){if(t==='din')return{w:54,h:100,d:70};if(t==='acb')return In>1600?{w:420,h:450,d:300}:{w:350,h:420,d:300};
  if(In<=250)return{w:105,h:165,d:90};if(In<=630)return{w:140,h:260,d:110};if(In<=1250)return{w:210,h:330,d:130};return{w:280,h:330,d:140}}
 function pqBar(I,J){const sec=I/J;let b=PQ_BAR.find(x=>x[0]*x[1]>=sec);if(b)return{w:b[0],t:b[1],n:1,sec:b[0]*b[1],lbl:b[0]+'x'+b[1]};const n=Math.ceil(sec/1200);return{w:120,t:10,n,sec:1200*n,lbl:n+' × 120x10'}}
 function pqBarSec(sec,J){return pqBar(sec*J,J)}
 function pqRound(x,m){return Math.ceil(x/m-1e-9)*m}
+function pqPm(i){const In=+i.in;return i.tipo==='acb'?800:In<=250?250:In<=630?400:In<=1250?500:600}
 function pqLayout(i,cfg,sec,ger){
  const dev=sec.map(s=>({...pqDim(s.t,s.in),n:s.q,t:s.t,in:s.in})).flatMap(d=>Array.from({length:d.n},()=>d)).sort((a,b)=>b.h-a.h);
  const med=i.medOn,gH=ger.h,fit=(L,A)=>{const uw=L-250;if(ger.w>uw)return 0;let rows=[],cur=null;
   dev.forEach(d=>{if(!cur||cur.w+d.w+40>uw){cur={w:0,h:0};rows.push(cur)}cur.w+=d.w+40;cur.h=Math.max(cur.h,d.h)});
   const hr=rows.reduce((a,r)=>a+r.h+100,0)*(1+i.res/100);const tot=gH+250+hr+200+(med?150:0)+100;return tot<=A?tot:0};
- const LS=[600,800,1000,1200,1600,2000,2400,2800,3200],AS=[1600,1800,2000,2200];let best=null;
- for(const L of LS)for(const A of AS){const t=fit(L,A);if(t){const v=L*A;if(!best||v<best.v)best={L,A,v,t}}}
- if(!best){best={L:3200,A:2200,t:0,v:0,esp:1}}
- return best}
+ return gabResolve(i,fit,pqPm(i))}
 function pqCalc(i0){
  const c=PN().cfg,i=Object.assign(pqIn0(),i0),out={err:[],av:[],it:[],mem:[]};
  const In=+i.in,V=+i.v,icc=+i.icc;
@@ -1747,9 +1746,8 @@ function pqCalc(i0){
  i.medOn=i.med==='sim'||(i.med==='auto'&&In>=c.limMed);const dpsOn=i.dps!=='nao',ventOn=i.vent==='sim'||(i.vent==='auto'&&In>=c.limVent),sinOn=i.sin!=='nao';
  const ger=pqDim(i.tipo,In);out.ger=ger;
  const lay=pqLayout(i,c,i.sec,ger);
- const L=+i.L||lay.L,A=+i.A||lay.A;
- const P=+i.P||(i.tipo==='acb'?800:In<=400?500:In<=1250?600:800);
- out.dim={L,A,P,auto:!(+i.L&&+i.A),esp:lay.esp,area:2*(L*A+L*P+A*P)/1e6};
+ const L=lay.L,A=lay.A,P=lay.P;
+ out.dim={L,A,P,auto:lay.auto,esp:lay.esp,cols:lay.cols,g:lay.g,area:2*(L*A+L*P+A*P)/1e6};
  // barramentos
  const mb=pqBar(In,c.J),Id=Math.min(In,somaS*c.FD),db=pqBar(Id,c.J);
  const nf=In<=630?1:.5,nb=pqBarSec(mb.sec*nf,c.J),pe=pqBarSec(Math.max(mb.sec/2,75),c.J);
@@ -1771,7 +1769,7 @@ function pqCalc(i0){
  add('isol','Barramentos','Suporte isolador para barramento (jogo 3F+N)',Math.ceil(Lh/.45)+Math.ceil(Lv/.5),'jg');
  add('termo','Barramentos','Termocontrátil para barras (m)',Math.ceil(mBar),'m');
  if(nD>0){add('pente','Barramentos','Barramento tipo pente 3F para DIN (m)',Math.max(.3,Math.ceil(nD*.054*1.1*10)/10),'m');add('trilho','Montagem','Trilho DIN (m)',Math.ceil((nD*.06+.3)*10)/10,'m')}
- add('chapa_m2','Gabinete','Gabinete em chapa de aço, '+i.ip+', com pintura, porta e placa de montagem ('+L+'×'+A+'×'+P+' mm)',Math.round(out.dim.area*100)/100,'m²');
+ add(gabChave(out.dim),'Gabinete',gabDesc(out.dim,i.ip),out.dim.cols||1,'un');
  add('cordoalha','Gabinete','Cordoalha de aterramento da porta',Math.ceil(L/800),'un');
  if(ventOn){add('vent','Gabinete','Ventilador/exaustor com filtro e termostato',1,'un')}
  let tc=0;if(i.medOn){tc=PQ_TC.find(x=>x>=In)||PQ_TC[PQ_TC.length-1];add('multimedidor','Medição','Multimedidor digital de grandezas elétricas (RS-485)',1,'un');add('tc_'+tc,'Medição','TC de medição '+tc+'/5 A, classe 0,5',3,'un');add('blocoafer','Medição','Bloco de aferição / curto-circuito para TC',1,'un');add('mdj_tens','Medição','Minidisjuntor 3P 2 A para proteção de tensão do medidor',1,'un')}
@@ -1789,8 +1787,8 @@ function pqCalc(i0){
  else A_.push(['i','Soma dos secundários: '+somaS+' A. Barramento de distribuição calculado para '+Math.round(Id)+' A (menor entre o geral e a soma × FD '+c.FD+').']);
  A_.push(['i','Icc de '+icc+' kA: todos os disjuntores precisam ter capacidade de interrupção (Icu/Icn) igual ou maior. Pico estimado '+ip.toFixed(1).replace('.',',')+' kA. Esforço entre fases ≈ '+Math.round(F)+' N por vão de 0,4 m a 100 mm: confirme com o fabricante do suporte isolador e a suportabilidade (Icw) do barramento.']);
  A_.push(['i','Barras dimensionadas a '+c.J+' A/mm². A elevação de temperatura deve ser verificada conforme ABNT NBR IEC 61439-1/-2 (cálculo, ensaio ou regras de projeto), considerando o fator de carga dos disjuntores no invólucro.']);
- if(lay.esp)A_.push(['x','Os componentes não cabem em um quadro de 2,2 m com até 3,2 m de largura. Divida em colunas ou informe as dimensões.']);
- if(out.dim.auto)A_.push(['i','Dimensões estimadas '+L+'×'+A+'×'+P+' mm, com '+i.res+'% de reserva de espaço. Os tamanhos dos disjuntores são aproximados de mercado; informe as dimensões do fabricante se quiser exatidão.']);
+ if(lay.esp)A_.push(['x','Os componentes não cabem nem em 5 colunas de painel autoportante padrão. Divida em mais de um quadro ou informe as dimensões.']);else if(lay.cols>1)A_.push(['i','Não cabe em um gabinete padrão: usei '+lay.cols+' colunas de painel autoportante lado a lado.']);
+ if(out.dim.auto)A_.push(['i','Gabinete padrão escolhido '+A+'×'+L+'×'+P+' mm, com '+i.res+'% de reserva de espaço. Escolhi o menor gabinete padrão em que cabe tudo. Os tamanhos dos disjuntores são aproximados de mercado; confira com o fabricante.']);
  if(i.medOn&&In<c.limMed)A_.push(['i','Multimedidor incluído por escolha sua.']);else if(i.medOn)A_.push(['i','Multimedidor e TCs incluídos automaticamente (geral a partir de '+c.limMed+' A).']);
  if(!ventOn&&In>=630)A_.push(['w','Geral de '+In+' A sem ventilação: confirme a dissipação térmica do quadro.']);
  A_.push(['i','Entregar com verificação de projeto e ensaios de rotina (NBR IEC 61439), diagrama unifilar, manual e ART do responsável técnico.']);
@@ -1811,7 +1809,7 @@ function pqCalc(i0){
  return out}
 function pqSel(a,v){return a.map(x=>`<option value="${x}" ${String(v)===String(x)?'selected':''}>${x}</option>`).join('')}
 function pqF(){return UI.pq||(UI.pq=Object.assign(pqIn0(),S.pnq||{}))}
-function pqLe(){const I=pqF();['nome','tipo','in','v','icc','L','A','P','ip','med','dps','vent','sin','res'].forEach(f=>{const e=$('#pq_'+f);if(e)I[f]=['in','v','icc','res'].includes(f)?+e.value:String(e.value).replace(',','.')});return I}
+function pqLe(){const I=pqF();['nome','tipo','in','v','icc','L','A','P','ip','med','dps','vent','sin','res','gab'].forEach(f=>{const e=$('#pq_'+f);if(e)I[f]=['in','v','icc','res'].includes(f)?+e.value:String(e.value).replace(',','.')});return I}
 function pqSave(){S.pnq=UI.pq;save()}
 function pqAdd(){pqLe();const I=pqF(),t=$('#pq_nt').value,n=+$('#pq_nin').value,q=+$('#pq_nq').value;if(!(q>0)){toast('Informe a quantidade');return}const x=I.sec.find(s=>s.t===t&&s.in===n);if(x)x.q+=q;else I.sec.push({t,in:n,q});pqSave();render()}
 function pqDel(i){pqLe();pqF().sec.splice(i,1);pqSave();render()}
@@ -1831,7 +1829,7 @@ function vQP(){const I=pqF(),R=pqCalc(I),c=PN().cfg;const inp=(f,l,ph)=>`<div st
  if(R.err.length)res=`<div class="card urg" id="pq_out"><b>Ajuste para calcular</b>${R.err.map(e=>`<div class="hint">• ${esc(e)}</div>`).join('')}</div>`;
  else if(!R.err.length){const g={};R.it.forEach(x=>(g[x.g]=g[x.g]||[]).push(x));let n=0;
   res=`<div class="card" id="pq_out"><div class="sec"><i></i>Quadro dimensionado</div>
-  <div class="big" style="margin:2px 0">${R.dim.L} × ${R.dim.A} × ${R.dim.P} mm</div><div class="hint">${esc(I.ip)} · ${R.dim.auto?'dimensões estimadas':'dimensões informadas'} · ${R.nM+R.nD} secundários · soma ${R.somaS} A</div>
+  <div class="big" style="margin:2px 0">${R.dim.A} × ${R.dim.L} × ${R.dim.P} mm</div><div class="hint">altura × largura × fundo · ${R.dim.cols>1?R.dim.cols+' colunas · ':''}${esc(I.ip)} · ${R.dim.g?(R.dim.auto?'gabinete padrão escolhido':'gabinete padrão selecionado'):'sob medida'} · ${R.nM+R.nD} secundários · soma ${R.somaS} A</div>
   <table style="width:100%;font-size:14px;margin-top:8px;border-collapse:collapse">
   <tr><td>Barra principal (fase)</td><td style="text-align:right"><b>${R.bar.main.lbl} mm</b></td></tr>
   <tr><td>Barra de neutro</td><td style="text-align:right">${R.bar.neut.lbl} mm</td></tr>
@@ -1856,7 +1854,7 @@ function vQP(){const I=pqF(),R=pqCalc(I),c=PN().cfg;const inp=(f,l,ph)=>`<div st
   <div class="big" style="margin:8px 0 2px">${R.custo>0?brl(R.venda):'—'}</div><div class="hint">preço de venda${R.semP?' PARCIAL: faltam preços de material':''} · material pesa ${R.venda?capNum(R.pesoMat,0):0}%</div>
   ${!(+c.hm)?'<div class="hint" style="color:#d97706">⚠️ Informe o valor da hora do montador nos parâmetros abaixo.</div>':''}${!(+c.he)?'<div class="hint" style="color:#d97706">⚠️ Informe o valor da hora de engenharia nos parâmetros abaixo.</div>':''}${!(+c.imp)?'<div class="hint" style="color:#d97706">⚠️ Impostos em 0%. Confirme com o contador (lucro presumido) antes de enviar preço.</div>':''}</div>
   <div class="card"><div class="sec"><i></i>Avisos do projetista</div>${R.av.map(a=>`<div style="margin:6px 0;color:${cor[a[0]]};font-size:14px">${ic[a[0]]} ${esc(a[1])}</div>`).join('')}</div>
-  <div class="fl"><button class="b" onclick="pqPdf()">📄 Lista para cotação (PDF)</button><button class="b s" onclick="pqSalva()">💾 Salvar quadro</button></div>`}
+  <div class="fl"><button class="b" onclick="poEnvia('qp')">➡️ Enviar para o orçamento</button><button class="b s" onclick="pqSalva()">💾 Salvar quadro</button></div><div class="fl" style="margin-top:8px"><button class="b s" onclick="pqPdf()">📋 Cotar material com fornecedores (uso interno)</button></div>`}
  const sv=PN().q.slice().sort((a,b)=>b.ts<a.ts?-1:1);
  MAIN(`<div class="card"><div class="sec"><i></i>Quadro elétrico</div><p class="hint">Informe o geral e os secundários. O resto eu calculo.</p>
  <label>Identificação (TAG ou cliente)</label><input id="pq_nome" value="${esc(I.nome)}" placeholder="ex.: QGBT-01 Condomínio X">
@@ -1866,8 +1864,9 @@ function vQP(){const I=pqF(),R=pqCalc(I),c=PN().cfg;const inp=(f,l,ph)=>`<div st
  ${I.sec.length?I.sec.map((s,k)=>`<div class="fl" style="align-items:center;border-top:1px solid var(--bd);padding:6px 0"><span style="flex:1">${s.q} × ${s.t==='din'?'DIN':'Caixa moldada'} ${s.in} A</span><span class="pill" onclick="pqDel(${k})">✕</span></div>`).join(''):'<div class="hint">Nenhum ainda.</div>'}
  <div class="fl" style="margin-top:6px;align-items:flex-end"><div style="flex:1.3"><label>Tipo</label><select id="pq_nt" onchange="pqTipoNt()"><option value="mccb">Caixa moldada</option><option value="din">DIN (modular)</option></select></div><div style="flex:1"><label>Corrente</label><select id="pq_nin">${pqSel(PQ_IN.filter(x=>x>=25&&x<=1600),100)}</select></div><div style="flex:.7"><label>Qtd</label><input id="pq_nq" inputmode="numeric" value="1"></div></div>
  <button class="b s" style="margin-top:8px" onclick="pqAdd()">+ Adicionar secundário</button>
- <details style="margin-top:12px"><summary class="hint">Dimensões e opcionais (tudo automático se não mexer)</summary>
- <div class="fl">${inp('L','Largura (mm)','auto')}${inp('A','Altura (mm)','auto')}${inp('P','Profundidade (mm)','auto')}</div>
+ <details style="margin-top:12px"><summary class="hint">Gabinete, dimensões e opcionais (tudo automático se não mexer)</summary>
+ <label>Gabinete padrão (altura × largura × fundo)</label>${gabSel(I.gab,'pq')}
+ <div class="hint">Ou digite uma medida fora do padrão:</div><div class="fl">${inp('A','Altura (mm)','auto')}${inp('L','Largura (mm)','auto')}${inp('P','Fundo (mm)','auto')}</div>
  <div class="fl"><div style="flex:1"><label>Proteção (IP)</label><select id="pq_ip">${['IP42','IP54','IP65'].map(x=>`<option ${I.ip===x?'selected':''}>${x}</option>`).join('')}</select></div>${inp('res','Reserva de espaço (%)','20')}</div>
  <div class="fl">${['med:Multimedidor','dps:DPS','vent:Ventilação','sin:Sinaleiras'].map(z=>{const[f,l]=z.split(':');return `<div style="flex:1;min-width:100px"><label>${l}</label><select id="pq_${f}"><option value="auto" ${I[f]==='auto'?'selected':''}>Automático</option><option value="sim" ${I[f]==='sim'?'selected':''}>Sim</option><option value="nao" ${I[f]==='nao'?'selected':''}>Não</option></select></div>`}).join('')}</div></details>
  <div class="fl" style="margin-top:12px"><button class="b" onclick="pqRoda()">Calcular</button><button class="b s" onclick="pqNovo()">Novo quadro</button></div></div>${res}
@@ -1883,7 +1882,7 @@ function vQP(){const I=pqF(),R=pqCalc(I),c=PN().cfg;const inp=(f,l,ph)=>`<div st
  ${(I.id&&PN().q.find(x=>x.id===I.id))?anCard(PN().q.find(x=>x.id===I.id),'pain'):''}
  ${sv.length?`<div class="card"><div class="sec"><i></i>Quadros salvos</div>${sv.map(o=>`<div class="fl" style="align-items:center;border-top:1px solid var(--bd);padding:6px 0"><span style="flex:1" onclick="pqAbre('${o.id}')"><b>${esc(o.nome)}</b> ${anPill(o)}<div class="hint">${o.inp.in} A · ${o.inp.sec.reduce((a,s)=>a+s.q,0)} secundários · ${fd(o.ts.slice(0,10))}</div></span><span class="pill" onclick="pqAbre('${o.id}')">Abrir</span><span class="pill" onclick="pqExclui('${o.id}')">✕</span></div>`).join('')}</div>`:''}`)}
 function pqPdf(){pqLe();const R=pqCalc(pqF());if(R.err.length)return;const I=R.i,d=Doc('LISTA DE MATERIAL PARA COTAÇÃO','','Emitido em '+fd(hoje()),'pain');
- d.kv([['Quadro',I.nome||'—'],['Disjuntor geral',(I.tipo==='acb'?'Aberto ':'Caixa moldada ')+I.in+' A, '+I.icc+' kA'],['Tensão',I.v+' V · 60 Hz'],['Dimensões',R.dim.L+' × '+R.dim.A+' × '+R.dim.P+' mm ('+I.ip+')'],['Barramento principal',R.bar.main.lbl+' mm (Cu)'],['Barramento de distribuição',R.bar.dist.lbl+' mm (Cu)']]);
+ d.kv([['Quadro',I.nome||'—'],['Disjuntor geral',(I.tipo==='acb'?'Aberto ':'Caixa moldada ')+I.in+' A, '+I.icc+' kA'],['Tensão',I.v+' V · 60 Hz'],['Gabinete (A × L × P)',R.dim.A+' × '+R.dim.L+' × '+R.dim.P+' mm ('+I.ip+')'+(R.dim.cols>1?', '+R.dim.cols+' colunas':'')],['Barramento principal',R.bar.main.lbl+' mm (Cu)'],['Barramento de distribuição',R.bar.dist.lbl+' mm (Cu)']]);
  d.sec('Materiais');d.tab([{t:'#',w:.5},{t:'Descrição',w:6},{t:'Qtd',w:1,al:'r'},{t:'Un',w:.8}],R.it.map((x,n)=>[n+1,x.d,capNum(x.q,x.q%1?1:0),x.un]));
  d.sec('Observações técnicas');R.av.filter(a=>a[0]!=='x'||true).forEach(a=>d.par('• '+a[1]));
  d.par('Quantidades e dimensões preliminares, sujeitas a confirmação em projeto executivo. Responsável técnico: Eng. Euclides Neto, CREA-PA 17184-D.');
@@ -1985,10 +1984,10 @@ function comCard(p){if(!admOk()||eqMode())return '';if(!p.com&&!comOk(p))return 
 // ===== Análise do engenheiro: pedido com prazo de 1 dia, em todas as propostas =====
 const AN_URL='https://netoviana530-oss.github.io/AKS/gestao/';
 const AN_EMP={lab:'Automattic Lab',kvar:'KVAR Automatic',pain:'Painéis Automáticos'};
-function anObj(id,emp){if(emp==='kvar')return getK(id);if(emp==='pain')return PN().q.find(x=>x.id===id)||PN().b.find(x=>x.id===id);return getP(id)}
-function anNum(o,emp){return emp==='kvar'?o.num:emp==='pain'?((o.inp&&o.inp.num)||o.nome||'Quadro'):o.num}
-function anCliN(o,emp){if(emp==='pain')return o.inp&&o.inp.cli&&getC0(o.inp.cli)?getC0(o.inp.cli).nome:'';return cli(o.cli).nome}
-function anServ(o,emp){if(emp==='kvar')return o.serv||'';if(emp==='pain')return o.inp&&o.inp.kvar?'Banco de capacitores '+o.inp.kvar+' kvar, '+o.inp.v+' V':(o.inp&&o.inp.in?'QGBT '+o.inp.in+' A':'');return (o.itens||[]).map(i=>i.d).slice(0,3).join('; ')+((o.itens||[]).length>3?' …':'')}
+function anObj(id,emp){if(emp==='kvar')return getK(id);if(emp==='pain')return PN().q.find(x=>x.id===id)||PN().b.find(x=>x.id===id)||(PN().o||[]).find(x=>x.id===id);return getP(id)}
+function anNum(o,emp){return emp==='kvar'?o.num:emp==='pain'?(o.num||(o.inp&&o.inp.num)||o.nome||'Quadro'):o.num}
+function anCliN(o,emp){if(emp==='pain'){if(o.cli&&getC0(o.cli))return getC0(o.cli).nome;return o.inp&&o.inp.cli&&getC0(o.inp.cli)?getC0(o.inp.cli).nome:''}return cli(o.cli).nome}
+function anServ(o,emp){if(emp==='kvar')return o.serv||'';if(emp==='pain'&&o.titulo)return 'Painel: '+o.titulo;if(emp==='pain')return o.inp&&o.inp.kvar?'Banco de capacitores '+o.inp.kvar+' kvar, '+o.inp.v+' V':(o.inp&&o.inp.in?'QGBT '+o.inp.in+' A':'');return (o.itens||[]).map(i=>i.d).slice(0,3).join('; ')+((o.itens||[]).length>3?' …':'')}
 function anTxt(o,emp){const pz=o.an.prazo;return '🔎 *ANÁLISE DE PROPOSTA*\n\n🏢 *Empresa:* '+AN_EMP[emp]+'\n📄 *Proposta:* '+anNum(o,emp)+(anCliN(o,emp)?'\n👤 *Cliente:* '+anCliN(o,emp):'')+(anServ(o,emp)?'\n🔧 *Serviço:* '+anServ(o,emp):'')+'\n\n⏰ *Prazo para avaliar:* até '+fd(pz)+' (1 dia)\n\nAbra a *Gestão AKS* e analise a proposta:\n'+AN_URL}
 function anSt(o){const a=o.an;if(!a)return null;if(a.st==='feita')return{t:'Analisada',c:'#16a34a'};const n=difDias(hoje(),a.prazo);if(n<0)return{t:'ANÁLISE ATRASADA',c:'#dc2626'};if(n===0)return{t:'Análise: até hoje',c:'#d97706'};return{t:'Análise: até amanhã',c:'#d97706'}}
 function anPill(o){const s=anSt(o);if(!s)return '';return `<span class="chip" style="background:${s.c};color:#fff">🔎 ${s.t}</span>`}
@@ -2007,11 +2006,11 @@ function anCard(o,emp){const a=o.an,s=anSt(o),adm=admOk()&&!eqMode(),L=S.cfg.lab
  ${adm?`<label style="margin-top:10px">Parecer do engenheiro</label><select id="an_res"><option value="ok">Aprovada, pode enviar</option><option value="ajustar">Ajustar antes de enviar</option></select><textarea id="an_txt" rows="2" placeholder="observações (opcional)"></textarea><button class="b" style="margin-top:8px" onclick="anConclui('${o.id}','${emp}')">✅ Análise concluída</button>`:'<div class="hint">Aguarde o parecer do engenheiro.</div>'}${num}</div>`}
 function anPend(P){if(pTeam())return;const f=(o,emp,go)=>{const a=o.an;if(!a||a.st!=='pedida')return;const n=difDias(hoje(),a.prazo),t='Analisar a proposta '+anNum(o,emp)+(anCliN(o,emp)?' · '+anCliN(o,emp):'')+' ('+AN_EMP[emp]+')';
   P.push(n<0?{u:3,e:AN_EMP[emp],t:'ANÁLISE DO ENGENHEIRO ATRASADA há '+(-n)+' dia(s) — '+t,go,sc:'#an_card'}:{u:2,e:AN_EMP[emp],t:'Análise do engenheiro até '+(n===0?'HOJE':'amanhã')+' — '+t,go,sc:'#an_card'})};
- S.props.forEach(p=>f(p,'lab',"S.emp='lab';S.tab='orc';S.det='"+p.id+"'"));KP().forEach(k=>f(k,'kvar',"S.emp='kvar';S.tab='kp';UI.kd='"+k.id+"'"));(PN().q||[]).forEach(q=>f(q,'pain',"S.emp='pain';S.tab='qp';setTimeout(()=>pqAbre('"+q.id+"'),30)"));(PN().b||[]).forEach(q=>f(q,'pain',"S.emp='pain';S.tab='bc';setTimeout(()=>bcAbre('"+q.id+"'),30)"))}
+ S.props.forEach(p=>f(p,'lab',"S.emp='lab';S.tab='orc';S.det='"+p.id+"'"));KP().forEach(k=>f(k,'kvar',"S.emp='kvar';S.tab='kp';UI.kd='"+k.id+"'"));(PN().q||[]).forEach(q=>f(q,'pain',"S.emp='pain';S.tab='qp';setTimeout(()=>pqAbre('"+q.id+"'),30)"));(PN().b||[]).forEach(q=>f(q,'pain',"S.emp='pain';S.tab='bc';setTimeout(()=>bcAbre('"+q.id+"'),30)"));(PN().o||[]).forEach(q=>f(q,'pain',"S.emp='pain';S.tab='po';UI.pod='"+q.id+"'"))}
 
 // ===== PAINÉIS: orçamento de painel de banco de capacitores =====
 const BC_CONT=[5,7.5,10,12.5,15,20,25,30,40,50,60,75,100];
-function bcIn0(){return{id:'',nome:'',kvar:'',v:380,icc:25,reator:'0',vn:'',step:'',tr:'',z:5,tc:'',L:'',A:'',P:'',ip:'IP54',med:'nao',dps:'nao',sin:'sim',res:20,cli:'',ac:'',inst:'',instOn:'sim',prazo:'',valido:'',pag:'',gar:'',obsP:'',num:'',verItem:'nao'}}
+function bcIn0(){return{id:'',nome:'',kvar:'',v:380,icc:25,reator:'0',vn:'',step:'',tr:'',z:5,tc:'',L:'',A:'',P:'',ip:'IP54',med:'nao',dps:'nao',sin:'sim',res:20,gab:''}}
 function bcCap(kv){return kv<=12.5?{w:120,h:300}:kv<=25?{w:150,h:350}:kv<=50?{w:200,h:400}:{w:250,h:450}}
 function bcCt(k){return k<=15?{w:60,h:90}:k<=30?{w:80,h:120}:{w:120,h:150}}
 function bcCusto(o,hm,hens,he){const c=PN().cfg,cat=PN().cat;let mat=0,semP=0;o.it.forEach(x=>{x.p=+cat[x.k]>0?+cat[x.k]:0;x.t=x.p*x.q;mat+=x.t;if(!x.p)semP++});
@@ -2036,10 +2035,8 @@ function bcCalc(i0){
  const med=i.med==='sim',tiers=[dE,ct].concat(p>0?[re]:[],[cap]);
  const fit=(L,A)=>{const uw=L-250;if(dg_.w>uw)return 0;let h=0;for(const t of tiers){const per=Math.floor(uw/(t.w+40));if(per<1)return 0;h+=Math.ceil(n/per)*(t.h+40)}
   const tot=dg_.h+250+h*(1+i.res/100)+(med?150:0)+300+100;return tot<=A?tot:0};
- let best=null;for(const L of [600,800,1000,1200,1600,2000,2400,2800,3200])for(const A of [1600,1800,2000,2200]){const t=fit(L,A);if(t){const v=L*A;if(!best||v<best.v)best={L,A,v}}}
- const esp=!best;if(!best)best={L:3200,A:2200};
- const L=+i.L||best.L,A=+i.A||best.A,P=+i.P||(qt<=100?500:qt<=250?600:800);
- o.dim={L,A,P,auto:!(+i.L&&+i.A),esp,area:2*(L*A+L*P+A*P)/1e6};
+ const Pm=qt<=30?250:qt<=100?400:qt<=250?500:600,gb=gabResolve(i,fit,Pm),L=gb.L,A=gb.A,P=gb.P;
+ o.dim={L,A,P,auto:gb.auto,esp:gb.esp,cols:gb.cols,g:gb.g,area:2*(L*A+L*P+A*P)/1e6};
  // barras
  const mb=pqBar(Imin,c.J),pe=pqBarSec(Math.max(mb.sec/2,75),c.J),Lh=(L-200)/1000+.3,Lv=A*.5/1000,Lp=L/1000+.2,kg=(b,m)=>b.sec*m*8.96/1000;
  const kgT=kg(mb,Lh*3)+kg(mb,Lv*3)+kg(pe,Lp),mBar=Lh*3+Lv*3+Lp;o.bar={main:mb,dist:mb,pe,kgT,mBar,Lh,Lv};
@@ -2064,7 +2061,7 @@ function bcCalc(i0){
  add('cabo_'+dEst,'Cabos','Cabo flexível de potência para os estágios, corrente mínima '+Math.round(Iemin)+' A (m)',Math.ceil(n*1.5),'m');
  add('cabos_cmd','Cabos','Cabo flexível de comando e sinalização 1,5 a 2,5 mm² (m)',Math.ceil(10+4*n),'m');
  if(stDin)add('trilho','Montagem','Trilho DIN (m)',Math.ceil((n*.06+.3)*10)/10,'m');
- add('chapa_m2','Gabinete','Gabinete em chapa de aço, '+i.ip+', com pintura, porta e placa de montagem ('+L+'×'+A+'×'+P+' mm)',Math.round(o.dim.area*100)/100,'m²');
+ add(gabChave(o.dim),'Gabinete',gabDesc(o.dim,i.ip),o.dim.cols||1,'un');
  add('cordoalha','Gabinete','Cordoalha de aterramento da porta',Math.ceil(L/800),'un');
  const nv=1+(qt>=100?1:0)+(p>0&&qt>=50?1:0);add('vent','Gabinete','Ventilador/exaustor com filtro e termostato (obrigatório em banco de capacitores)',nv,'un');
  add('canaleta','Montagem','Canaleta PVC ranhurada (m)',Math.ceil(2*A/1000+n*.5),'m');
@@ -2080,17 +2077,17 @@ function bcCalc(i0){
  const S_=+i.tr,z=+i.z||5;if(S_>0){const hr=Math.sqrt((S_/(z/100))/qt),tr=qt/S_*100;if(hr>=3.5&&hr<=12&&!p)A_.push(['x','Risco de ressonância: o banco ressoa perto da harmônica '+hr.toFixed(1).replace('.',',')+'. Use reator de dessintonia ou meça harmônicas.']);if(tr>25)A_.push(['w','Banco de '+tr.toFixed(0)+'% da potência do transformador: acima de 25% pede atenção a ressonância e sobretensão em carga leve.'])}else A_.push(['i','Informe a potência do transformador para eu checar ressonância com o banco.']);
  if(!ck)A_.push(['x','Estágio de '+step+' kvar acima do maior contator de capacitor tabelado (100 kvar). Reduza o estágio.']);
  if(!(+i.tc>0))A_.push(['w','TC do controlador sem relação definida: informe a corrente geral da instalação para eu cotar o TC certo.']);
- if(esp)A_.push(['x','Os componentes não cabem em 3,2 × 2,2 m. Divida em colunas ou informe as dimensões.']);
- if(o.dim.auto)A_.push(['i','Dimensões estimadas '+L+'×'+A+'×'+P+' mm, com '+i.res+'% de reserva. Tamanhos de disjuntor, contator, capacitor e reator são aproximados: confirme com o fabricante escolhido.']);
+ if(o.dim.esp)A_.push(['x','Os componentes não cabem nem em 5 colunas de painel autoportante padrão. Divida em mais de um painel ou informe as dimensões.']);else if(o.dim.cols>1)A_.push(['i','Não cabe em um gabinete padrão: usei '+o.dim.cols+' colunas de painel autoportante lado a lado.']);
+ if(o.dim.auto)A_.push(['i','Gabinete padrão escolhido: '+A+'×'+L+'×'+P+' mm (altura × largura × fundo), com '+i.res+'% de reserva. Tamanhos de disjuntor, contator, capacitor e reator são aproximados: confirme com o fabricante escolhido.']);
  A_.push(['i','Proteção em 1,43 × In (1,3 de sobrecorrente × 1,1 de tolerância da capacitância). Contator específico para capacitor, com pré-carga ou limitação de corrente de inrush. Corrente do banco '+Math.round(In)+' A, geral de '+(dg||'>1600')+' A.']);
  A_.push(['i','Capacitores com resistor de descarga (NBR IEC 60831). Aguarde a descarga antes de intervir. Controlador ajustado para FP indutivo entre 0,95 e 0,98: nunca capacitivo, que também é cobrado.']);
  A_.push(['i','Icc de '+icc+' kA: disjuntores com capacidade de interrupção igual ou maior. Barras a '+c.J+' A/mm², com elevação de temperatura a verificar conforme NBR IEC 61439. Banco exige ventilação e ensaios de rotina, diagrama unifilar e ART.']);
  const nS=n;bcCusto(o,c.hb+nS*(+c.hest||2)+(+c.hctrl||3)+(p>0?nS*.5:0)+mBar*c.hbar,c.hens,c.he0+c.he1*nS);
- o.i=i;o.inst=Math.max(0,num(brNum(i.inst||'')))||0;o.instOn=i.instOn!=='nao';
+ o.i=i;
  if(o.venda>0){const eqC=o.mat+o.perdaV+o.frete,f=o.custo>0?eqC/o.custo:1;o.vendaR=R2(o.venda);o.equipV=R2(o.venda*f);o.montV=R2(o.vendaR-o.equipV)}else{o.equipV=0;o.montV=0}
- o.total=R2((o.vendaR||0)+(o.instOn?o.inst:0));return o}
+ return o}
 function bcF(){return UI.bq||(UI.bq=Object.assign(bcIn0(),S.pnb||{}))}
-function bcLe(){const I=bcF();['nome','kvar','v','icc','reator','vn','step','tr','z','tc','L','A','P','ip','med','dps','sin','res','cli','ac','inst','instOn','prazo','valido','pag','gar','obsP','verItem'].forEach(f=>{const e=$('#bc_'+f);if(e)I[f]=['v','icc','res'].includes(f)?+e.value:f==='inst'?brNum(e.value):['nome','ac','prazo','valido','pag','gar','obsP','cli','instOn','ip','verItem'].includes(f)?String(e.value):String(e.value).replace(',','.')});return I}
+function bcLe(){const I=bcF();['nome','kvar','v','icc','reator','vn','step','tr','z','tc','L','A','P','ip','med','dps','sin','res','gab'].forEach(f=>{const e=$('#bc_'+f);if(e)I[f]=['v','icc','res'].includes(f)?+e.value:['nome','ip','gab'].includes(f)?String(e.value):String(e.value).replace(',','.')});return I}
 function brNum(s){s=String(s).trim();return s.includes(',')?s.replace(/\./g,'').replace(',','.'):s}
 function bcSave(){S.pnb=UI.bq;save()}
 function bcRoda(){bcLe();bcSave();render();setTimeout(()=>{const e=$('#bc_out');if(e)e.scrollIntoView({behavior:'smooth'})},50)}
@@ -2105,7 +2102,7 @@ function vBC(){const I=bcF(),R=bcCalc(I),c=PN().cfg,u=S.capUlt;
  const cor={x:'#c0392b',w:'#d97706',i:'#64748b'},ic={x:'⛔',w:'⚠️',i:'ℹ️'};let res='';
  if(R.err.length&&(+I.kvar>0))res=`<div class="card urg" id="bc_out"><b>Ajuste para calcular</b>${R.err.map(e=>`<div class="hint">• ${esc(e)}</div>`).join('')}</div>`;
  else if(!R.err.length){const g={};R.it.forEach(x=>(g[x.g]=g[x.g]||[]).push(x));const E=R.eng;let n=0;
-  res=`<div class="card" id="bc_out"><div class="sec"><i></i>Painel dimensionado</div><div class="big" style="margin:2px 0">${R.dim.L} × ${R.dim.A} × ${R.dim.P} mm</div><div class="hint">${esc(I.ip)} · ${R.dim.auto?'dimensões estimadas':'dimensões informadas'}</div>
+  res=`<div class="card" id="bc_out"><div class="sec"><i></i>Painel dimensionado</div><div class="big" style="margin:2px 0">${R.dim.A} × ${R.dim.L} × ${R.dim.P} mm</div><div class="hint">altura × largura × fundo · ${R.dim.cols>1?R.dim.cols+' colunas · ':''}${esc(I.ip)} · ${R.dim.g?(R.dim.auto?'gabinete padrão escolhido':'gabinete padrão selecionado'):'sob medida'}</div>
   <table style="width:100%;font-size:14px;margin-top:8px;border-collapse:collapse">
   <tr><td>Banco</td><td style="text-align:right"><b>${capNum(E.qt,E.qt%1?1:0)} kvar</b> (${E.n} × ${capNum(E.step,E.step%1?1:0)})</td></tr>
   <tr><td>Capacitor (placa)</td><td style="text-align:right">${capNum(E.qnE,1)} kvar · ${E.Vn} V</td></tr>
@@ -2126,10 +2123,10 @@ function vBC(){const I=bcF(),R=bcCalc(I),c=PN().cfg,u=S.capUlt;
   <tr><td>Frete e embalagem</td><td style="text-align:right">${pqBrl(R.frete)}</td></tr><tr><td colspan="2"><hr></td></tr>
   <tr><td><b>Custo total</b></td><td style="text-align:right"><b>${pqBrl(R.custo)}</b></td></tr>
   <tr><td>Impostos (${c.imp}%)</td><td style="text-align:right">${pqBrl(R.impV)}</td></tr><tr><td>Comissão (${c.com}%)</td><td style="text-align:right">${pqBrl(R.comV)}</td></tr><tr><td>Margem (${c.marg}%)</td><td style="text-align:right">${pqBrl(R.margV)}</td></tr></table>
-  <div class="fl" style="justify-content:space-between;margin-top:8px"><span>Total do equipamento</span><b>${R.venda>0?brl(R.equipV):'—'}</b></div><div class="fl" style="justify-content:space-between"><span>Total da montagem</span><b>${R.venda>0?brl(R.montV):'—'}</b></div><div class="fl" style="justify-content:space-between"><span>Total da instalação${R.instOn?'':' (não inclusa)'}</span><b>${R.instOn&&R.inst?brl(R.inst):'—'}</b></div>${R.instOn&&!R.inst?'<div class="hint" style="color:#d97706">⚠️ Informe o preço da instalação no campo Proposta ao cliente.</div>':''}<div class="big" style="margin:8px 0 2px">${R.custo>0?brl(R.total):'—'}</div><div class="hint">total da proposta (equipamento + montagem + instalação)${R.semP?' PARCIAL: faltam preços de material':''} · material pesa ${R.venda?capNum(R.pesoMat,0):0}% do fornecimento</div>
+  <div class="fl" style="justify-content:space-between;margin-top:8px"><span>Total do equipamento</span><b>${R.venda>0?brl(R.equipV):'—'}</b></div><div class="fl" style="justify-content:space-between"><span>Total da montagem</span><b>${R.venda>0?brl(R.montV):'—'}</b></div><div class="hint" style="margin-top:6px">A instalação no local você define na proposta, na aba Orçam.</div>
   ${!(+c.hm)?'<div class="hint" style="color:#d97706">⚠️ Informe o valor da hora do montador nos parâmetros abaixo.</div>':''}${!(+c.he)?'<div class="hint" style="color:#d97706">⚠️ Informe o valor da hora de engenharia nos parâmetros abaixo.</div>':''}${!(+c.imp)?'<div class="hint" style="color:#d97706">⚠️ Impostos em 0%. Confirme com o contador (lucro presumido) antes de enviar preço.</div>':''}</div>
   <div class="card"><div class="sec"><i></i>Avisos do projetista</div>${R.av.map(a=>`<div style="margin:6px 0;color:${cor[a[0]]};font-size:14px">${ic[a[0]]} ${esc(a[1])}</div>`).join('')}</div>
-  <div class="fl"><button class="b" onclick="bcProp()">📄 Proposta ao cliente (PDF)</button><button class="b s" onclick="bcSalva()">💾 Salvar banco</button></div><div class="fl" style="margin-top:8px"><button class="b s" onclick="bcPdf()">📋 Cotar material com fornecedores (uso interno)</button></div>`}
+  <div class="fl"><button class="b" onclick="poEnvia('bc')">➡️ Enviar para o orçamento</button><button class="b s" onclick="bcSalva()">💾 Salvar banco</button></div><div class="fl" style="margin-top:8px"><button class="b s" onclick="bcPdf()">📋 Cotar material com fornecedores (uso interno)</button></div>`}
  const sv=PN().b.slice().sort((a,b)=>b.ts<a.ts?-1:1),saved=I.id&&PN().b.find(x=>x.id===I.id);
  MAIN(`<div class="card"><div class="sec"><i></i>Orçamento de banco de capacitores</div><p class="hint">Informe os kvar e a tensão. Eu monto o painel inteiro: geral, barramentos, proteção, contatores, capacitores, controlador e acessórios.</p>
  ${u?`<button class="b s" onclick="bcUsa()">🔋 Usar o último cálculo da calculadora (${capNum(u.qt,u.qt%1?1:0)} kvar, ${u.V} V)</button>`:''}
@@ -2137,28 +2134,20 @@ function vBC(){const I=bcF(),R=bcCalc(I),c=PN().cfg,u=S.capUlt;
  <div class="fl">${inp('kvar','Potência do banco (kvar)','ex.: 120')}<div style="flex:1;min-width:90px"><label>Tensão (V)</label><select id="bc_v">${pqSel([220,380,440],I.v)}</select></div><div style="flex:1;min-width:90px"><label>Icc (kA)</label><select id="bc_icc">${pqSel(PQ_ICC,I.icc)}</select></div></div>
  <div class="fl"><div style="flex:1"><label>Reator de dessintonia</label><select id="bc_reator">${[['0','Sem reator'],['5.67','5,67%'],['7','7%'],['14','14%']].map(([k,t])=>`<option value="${k}" ${String(I.reator)===k?'selected':''}>${t}</option>`).join('')}</select></div>${inp('tc','Corrente geral da instalação (A), p/ TC','opcional')}</div>
 
- <div class="sec" style="margin-top:12px"><i></i>Proposta ao cliente</div>
- <label>Cliente</label><div class="fl" style="flex-wrap:nowrap"><select id="bc_cli" style="flex:1"><option value="">— escolha o cliente —</option>${S.clientes.map(c=>`<option value="${c.id}"${c.id===I.cli?' selected':''}>${esc(c.nome)}</option>`).join('')}</select><button class="b s" onclick="bcLe();editCli('','b')">+ Novo</button></div>
- <label>Aos cuidados de (A/C)</label><input id="bc_ac" value="${esc(I.ac)}" placeholder="ex.: Israel">
- <div class="fl"><div style="flex:1.2"><label>Preço da instalação no local (R$)</label><input id="bc_inst" inputmode="decimal" value="${esc(String(I.inst===undefined?'':I.inst).replace('.',','))}" placeholder="você define"></div><div style="flex:1"><label>Instalação</label><select id="bc_instOn"><option value="sim" ${I.instOn!=='nao'?'selected':''}>Inclusa</option><option value="nao" ${I.instOn==='nao'?'selected':''}>Só fornecimento</option></select></div></div>
- <div class="fl"><div style="flex:1"><label>Prazo de entrega</label><input id="bc_prazo" value="${esc(I.prazo)}" placeholder="ex.: 20 dias úteis"></div><div style="flex:1"><label>Válida até</label><input type="date" id="bc_valido" value="${esc(I.valido)}"></div></div>
- <div class="fl"><div style="flex:1"><label>Preço por item na proposta</label><select id="bc_verItem"><option value="nao" ${I.verItem!=='sim'?'selected':''}>Ocultar (só os totais)</option><option value="sim" ${I.verItem==='sim'?'selected':''}>Mostrar valor unitário</option></select></div></div>
- <label>Condição de pagamento</label><select id="bc_pag"><option value="">A combinar</option>${KPAG.map(x=>`<option value="${esc(x)}" ${I.pag===x?'selected':''}>${esc(x.slice(0,60))}</option>`).join('')}</select>
- <label>Garantia (opcional)</label><input id="bc_gar" value="${esc(I.gar)}" placeholder="ex.: 12 meses">
- <label>Observações (opcional)</label><textarea id="bc_obsP" rows="2">${esc(I.obsP)}</textarea>
- <details style="margin-top:8px"><summary class="hint">Dimensões, estágio e opcionais (tudo automático se não mexer)</summary>
- <div class="fl">${inp('L','Largura (mm)','auto')}${inp('A','Altura (mm)','auto')}${inp('P','Profundidade (mm)','auto')}</div>
+ <details style="margin-top:8px"><summary class="hint">Gabinete, estágio e opcionais (tudo automático se não mexer)</summary>
+ <label>Gabinete padrão (altura × largura × fundo)</label>${gabSel(I.gab,'bc')}
+ <div class="hint">Ou digite uma medida fora do padrão:</div><div class="fl">${inp('A','Altura (mm)','auto')}${inp('L','Largura (mm)','auto')}${inp('P','Fundo (mm)','auto')}</div>
  <div class="fl">${inp('step','Estágio (kvar)','auto')}${inp('vn','Tensão do capacitor (V)','auto')}${inp('res','Reserva de espaço (%)','20')}</div>
  <div class="fl">${inp('tr','Transformador (kVA)','opcional')}${inp('z','Z do trafo (%)','5')}<div style="flex:1;min-width:90px"><label>Proteção (IP)</label><select id="bc_ip">${['IP42','IP54','IP65'].map(x=>`<option ${I.ip===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
  <div class="fl">${['med:Multimedidor','dps:DPS','sin:Sinaleiras'].map(z=>{const[f,l]=z.split(':');return `<div style="flex:1;min-width:100px"><label>${l}</label><select id="bc_${f}"><option value="sim" ${I[f]==='sim'?'selected':''}>Sim</option><option value="nao" ${I[f]==='nao'?'selected':''}>Não</option></select></div>`}).join('')}</div></details>
  <div class="fl" style="margin-top:12px"><button class="b" onclick="bcRoda()">Calcular</button><button class="b s" onclick="bcNovo()">Novo banco</button></div></div>${res}
  ${saved?anCard(saved,'pain'):''}
 
- <div class="card"><details><summary class="sec" style="cursor:pointer"><i></i>Dados da Painéis (aparecem na proposta)</summary><p class="hint">Preencha uma vez. O PDF usa o logo da Painéis e estes dados.</p>${[['razao','Razão social'],['cnpj','CNPJ'],['end','Endereço'],['cidade','Cidade/UF'],['tel','Telefone'],['email','E-mail'],['resp','Responsável técnico'],['crea','CREA do responsável']].map(([f,l])=>`<label>${l}</label><input value="${esc(painInfo()[f]||'')}" onchange="painSet('${f}',this.value)">`).join('')}<div class="hint">Logo: Início da Painéis → Logomarca da empresa.</div></details></div>
+ ${gabCard()}
  <div class="card"><details><summary class="sec" style="cursor:pointer"><i></i>Horas do banco</summary><p class="hint">Estimativas iniciais minhas: ajuste com seu histórico. Valor da hora, impostos e margem ficam em Quadros → Parâmetros.</p><div class="fl">${ci('hest','h por estágio',c.hest)}${ci('hctrl','h controlador',c.hctrl)}</div></details></div>
  ${sv.length?`<div class="card"><div class="sec"><i></i>Bancos salvos</div>${sv.map(o=>`<div class="fl" style="align-items:center;border-top:1px solid var(--bd);padding:6px 0"><span style="flex:1" onclick="bcAbre('${o.id}')"><b>${esc(o.nome)}</b> ${anPill(o)}<div class="hint">${o.inp.kvar} kvar · ${o.inp.v} V · ${fd(o.ts.slice(0,10))}</div></span><span class="pill" onclick="bcAbre('${o.id}')">Abrir</span><span class="pill" onclick="bcExclui('${o.id}')">✕</span></div>`).join('')}</div>`:''}`)}
 function bcPdf(){bcLe();const R=bcCalc(bcF());if(R.err.length)return;const I=R.i,E=R.eng,d=Doc('LISTA DE MATERIAL: BANCO DE CAPACITORES','','Emitido em '+fd(hoje()),'pain');
- d.kv([['Banco',I.nome||'—'],['Potência',capNum(E.qt,E.qt%1?1:0)+' kvar em '+E.n+' estágios de '+capNum(E.step,E.step%1?1:0)+' kvar'],['Tensão',E.V+' V · 60 Hz · Icc '+E.icc+' kA'],['Capacitores',capNum(E.qnE,1)+' kvar, '+E.Vn+' V'+(E.p?' com reator de '+capNum(E.p*100,2)+'%':'')],['Disjuntor geral',E.dg+' A caixa moldada'],['Dimensões',R.dim.L+' × '+R.dim.A+' × '+R.dim.P+' mm ('+I.ip+')'],['Barramentos',R.bar.main.lbl+' mm (Cu), primário e secundário']]);
+ d.kv([['Banco',I.nome||'—'],['Potência',capNum(E.qt,E.qt%1?1:0)+' kvar em '+E.n+' estágios de '+capNum(E.step,E.step%1?1:0)+' kvar'],['Tensão',E.V+' V · 60 Hz · Icc '+E.icc+' kA'],['Capacitores',capNum(E.qnE,1)+' kvar, '+E.Vn+' V'+(E.p?' com reator de '+capNum(E.p*100,2)+'%':'')],['Disjuntor geral',E.dg+' A caixa moldada'],['Gabinete (A × L × P)',R.dim.A+' × '+R.dim.L+' × '+R.dim.P+' mm ('+I.ip+')'+(R.dim.cols>1?', '+R.dim.cols+' colunas':'')],['Barramentos',R.bar.main.lbl+' mm (Cu), primário e secundário']]);
  d.sec('Materiais');d.tab([{t:'#',w:.5},{t:'Descrição',w:6},{t:'Qtd',w:1,al:'r'},{t:'Un',w:.8}],R.it.map((x,n)=>[n+1,x.d,capNum(x.q,x.q%1?1:0),x.un]));
  d.sec('Observações técnicas');R.av.forEach(a=>d.par('• '+a[1]));
  d.par('Quantidades e dimensões preliminares, sujeitas a confirmação em projeto executivo. Responsável técnico: Eng. Euclides Neto, CREA-PA 17184-D.');
@@ -2166,9 +2155,8 @@ function bcPdf(){bcLe();const R=bcCalc(bcF());if(R.err.length)return;const I=R.i
 
 function painInfo(){return Object.assign({razao:'PAINÉIS AUTOMÁTICOS',cnpj:'',end:'',cidade:'Belém - PA',tel:'',email:'',resp:'Euclides Neto',crea:'CREA-PA 17184-D'},S.cfg.lab.pain||{})}
 function painSet(f,v){S.cfg.lab.pain=Object.assign({},S.cfg.lab.pain||{});S.cfg.lab.pain[f]=String(v).trim();save()}
-function bcNum(cliId){const c=cli(cliId),d=soDig(c.cnpj).slice(0,3).padEnd(3,'0'),re=new RegExp('^PNL-'+d+'-(\\d{3})$');let m=0;PN().b.forEach(o=>{const x=re.exec((o.inp&&o.inp.num)||'');if(x)m=Math.max(m,+x[1])});return 'PNL-'+d+'-'+String(m+1).padStart(3,'0')}
 function bcEscopo(R){const E=R.eng,I=R.i,L=[];
- L.push('Painel em chapa de aço com pintura, grau de proteção '+I.ip+', porta e placa de montagem, nas dimensões aproximadas de '+R.dim.L+' × '+R.dim.A+' × '+R.dim.P+' mm (L × A × P)');
+ L.push('Painel em chapa de aço com pintura, grau de proteção '+I.ip+', porta e placa de montagem, nas dimensões de '+R.dim.A+' × '+R.dim.L+' × '+R.dim.P+' mm (altura × largura × profundidade)'+(R.dim.cols>1?', em '+R.dim.cols+' colunas':''));
  L.push('Banco automático de capacitores de '+capNum(E.qt,E.qt%1?1:0)+' kvar em '+E.V+' V, 60 Hz, em '+E.n+' estágios de '+capNum(E.step,E.step%1?1:0)+' kvar'+(E.p?', com reator de dessintonia de '+capNum(E.p*100,2)+'% em cada estágio':''));
  L.push('Capacitores trifásicos de '+capNum(E.qnE,1)+' kvar, '+E.Vn+' V, com resistor de descarga');
  L.push('Disjuntor geral em caixa moldada de '+E.dg+' A, '+E.icc+' kA');
@@ -2183,35 +2171,143 @@ function bcEscopo(R){const E=R.eng,I=R.i,L=[];
  L.push('Cabos de potência e de comando, canaletas, terminais, identificação e acessórios de montagem');
  L.push('Montagem, testes e ensaios de rotina em fábrica, com diagrama unifilar');
  return L}
-function bcPropLin(R,I){const cat=PN().cat;let equip=R.equipV,mont=R.montV,itens=null;
- if(I.verItem==='sim'&&R.mat>0){const f=R.equipV/R.mat;itens=R.it.map(x=>{const u=R2((+cat[x.k]||0)*f);return{d:x.d,un:x.un,q:x.q,u,t:R2(u*x.q)}});equip=R2(itens.reduce((s,x)=>s+x.t,0));mont=R2(R.vendaR-equip)}
- const inst=R.instOn?R.inst:0;return{equip,mont,inst,total:R2(equip+mont+inst),itens}}
-function bcProp(){bcLe();const I=bcF(),R=bcCalc(I);if(R.err.length){toast('Ajuste o orçamento antes');return}
- if(!I.cli||!getC0(I.cli)){toast('Escolha o cliente na seção Proposta ao cliente');return}
- if(R.semP>0){toast('Faltam '+R.semP+' preços de material na lista. Preencha antes de gerar a proposta.');return}if(!(R.venda>0)){toast('Informe valor da hora, margem e impostos nos parâmetros.');return}
- if(R.instOn&&!(R.inst>0)){if(!confirm('O preço da instalação está vazio. Gerar a proposta mesmo assim, sem valor de instalação?'))return}
- if(!I.num){I.num=bcNum(I.cli);const s=PN().b.find(x=>x.id===I.id);if(s)s.inp.num=I.num;bcSave()}
- const c=cli(I.cli),P=painInfo(),E=R.eng,d=Doc('PROPOSTA ORÇAMENTÁRIA',I.num,'Emitida em '+fd(hoje()),'pain'),AZ=[11,61,145],pl=bcPropLin(R,I);
- const obj='Fornecimento de painel de banco de capacitores de '+capNum(E.qt,E.qt%1?1:0)+' kvar, '+E.V+' V'+(R.instOn?', com instalação':'');
- d.pg.rect(d.M,d.y-6,d.W,34,[238,243,255],[205,212,225],.6);d.pg.text('OBJETO DA PROPOSTA',d.M+10,d.y+6,7.5,{b:1,c:[110,120,140]});d.pg.text(obj.slice(0,74),d.M+10,d.y+20,11,{b:1,c:AZ});d.y+=44;
- d.sec('Dados da contratada');d.kv([['Razão social',P.razao],['CNPJ',P.cnpj],['Endereço',[P.end,P.cidade].filter(Boolean).join(' - ')],['Telefone',P.tel],['E-mail',P.email],['Responsável técnico',(P.resp||'')+(P.crea?' - '+P.crea:'')]].filter(x=>x[1]));
- d.sec('Dados da contratante');d.kv([['Razão social',c.nome],['CNPJ/CPF',c.cnpj],['A/C',I.ac],['Contato',c.contato&&c.contato!==I.ac?c.contato:''],['Telefone',c.wa],['E-mail',c.email],['Endereço',c.end]].filter(x=>x[1]));
- d.sec('Escopo de fornecimento');d.y+=2;bcEscopo(R).forEach(t=>{const ls=wrapT('• '+t,d.W-6,9.5,false);d.livre(ls.length*12+4);ls.forEach(l=>{d.pg.text(l,d.M+4,d.y,9.5,{});d.y+=12});d.y+=2});d.y+=4;
- d.sec('Características técnicas');d.kv([['Potência do banco',capNum(E.qt,E.qt%1?1:0)+' kvar'],['Tensão e frequência',E.V+' V · 60 Hz'],['Estágios',E.n+' × '+capNum(E.step,E.step%1?1:0)+' kvar'],['Corrente do banco',capNum(E.In,0)+' A'],['Curto-circuito',E.icc+' kA'],['Grau de proteção',I.ip],['Normas de referência','ABNT NBR IEC 61439 (painéis) e NBR IEC 60831 (capacitores)']]);
- if(pl.itens){d.livre(80);d.sec('Detalhamento do equipamento');d.tab([{t:'#',w:.45},{t:'Descrição',w:4.4},{t:'Un',w:.6},{t:'Qtd',w:.8,al:'r'},{t:'V. unit.',w:1.3,al:'r'},{t:'Total',w:1.4,al:'r'}],pl.itens.map((x,n)=>[n+1,x.d,x.un,capNum(x.q,x.q%1?1:0),brl(x.u),brl(x.t)]))}
- d.livre(170);d.sec('Investimento');
- const lin=[['Fornecimento do equipamento (painel de banco de capacitores de '+capNum(E.qt,E.qt%1?1:0)+' kvar)',brl(pl.equip)],['Montagem, testes e ensaios em fábrica',brl(pl.mont)]];
- if(R.instOn&&pl.inst>0)lin.push(['Instalação no local',brl(pl.inst)]);
- d.tab([{t:'Descrição',w:6.2},{t:'Valor',w:1.8,al:'r'}],lin);
- d.livre(50);d.pg.rect(d.M,d.y,d.W,30,[238,243,255],[205,212,225],.6);d.pg.text('VALOR TOTAL',d.M+10,d.y+20,10,{b:1});d.pg.text(brl(pl.total),PW-d.M-10,d.y+21,14,{b:1,al:'r',c:AZ});d.y+=44;
- d.sec('Condições comerciais');d.y+=2;
- const cond=[['Prazo de entrega',I.prazo||'A combinar'],['Validade da proposta',I.valido?fd(I.valido):fd(addDias(hoje(),15))],['Condição de pagamento',I.pag||'A combinar']];if(I.gar)cond.push(['Garantia',I.gar]);if(!R.instOn)cond.push(['Instalação','Por conta do contratante. Esta proposta contempla apenas o fornecimento.']);if(I.obsP)cond.push(['Observações',I.obsP]);
- d.kv(cond);
- d.livre(110);d.par('Ficamos à disposição para esclarecimentos. Agradecemos a oportunidade de apresentar esta proposta.');
- d.assin([{nome:P.resp||'Euclides Neto',papel:'Responsável técnico - '+(P.crea||'')+' - '+P.razao},{nome:String(c.nome).slice(0,34),papel:'Cliente - aceite e assinatura',linha:'Data: ____/____/______'}]);
- const sig=String(c.nome).replace(/[^A-Za-z0-9]/g,'').slice(0,8).toUpperCase()||'CLI';
- entregaPdf(d.fim(),I.num+'_'+sig+'_Proposta-banco-capacitores-'+E.qt+'kvar.pdf')}
 const getC0=id=>S.clientes.find(x=>x.id===id);
+
+// ===== PAINÉIS: gabinetes padrão de mercado + aba Orçamento (proposta padrão com capa) =====
+// medidas em mm: [altura, largura, profundidade]. Linhas padrão de mercado (Brum, Semar, Legrand, Stack e similares).
+// Cada fabricante tem pequenas variações: confira o código no catálogo dele e cadastre a medida exata em "Gabinetes".
+const GAB_AUTO=[[1600,600,400],[1800,600,400],[2000,600,400],[2000,600,500],[1800,800,400],[2000,800,400],[2000,800,500],[2000,800,600],[2000,1000,500],[2000,1000,600],[2000,1200,600],[2000,800,800],[2000,1000,800],[2000,1200,800],[2200,800,600],[2200,1000,600]];
+const GAB_COM=[[300,200,150],[300,300,175],[400,300,175],[400,300,250],[400,400,250],[500,400,175],[500,400,250],[500,500,250],[600,400,175],[600,400,250],[600,500,250],[600,600,250],[700,500,250],[800,400,250],[800,600,175],[800,600,250],[800,800,250],[1000,600,250],[1000,800,250],[1000,800,400],[1200,800,250],[1200,800,400],[1200,1000,400]];
+const GAB_T={auto:'Painel autoportante',com:'Quadro de comando de sobrepor'};
+function gabLista(){const p=PN(),L=[];GAB_AUTO.forEach(x=>L.push({t:'auto',A:x[0],L:x[1],P:x[2]}));GAB_COM.forEach(x=>L.push({t:'com',A:x[0],L:x[1],P:x[2]}));(p.gabx||[]).forEach(x=>{if(x&&x.A>0&&x.L>0&&x.P>0)L.push({t:x.t==='auto'?'auto':'com',A:+x.A,L:+x.L,P:+x.P,x:1})});L.forEach(g=>{g.id=g.t+'_'+g.A+'x'+g.L+'x'+g.P});return L}
+const gabNome=g=>GAB_T[g.t]+' '+g.A+' × '+g.L+' × '+g.P+' mm';
+function gabDesc(r,ip){const g=r.g,col=r.cols>1;return (g?GAB_T[g.t]:'Painel sob medida')+', em chapa de aço, '+ip+', com pintura, porta e placa de montagem, '+(col?r.cols+' colunas de ':'')+r.A+' × '+(col?r.L/r.cols:r.L)+' × '+r.P+' mm (altura × largura × profundidade)'+(col?' cada':'')+(g?'':'. Medida fora do padrão: sob consulta ao fabricante')}
+function gabChave(r){return 'gab_'+(r.g?'':'sm_')+r.A+'x'+(r.cols>1?r.L/r.cols:r.L)+'x'+r.P}
+// escolhe o menor gabinete padrão em que cabe tudo (fit(largura,altura) devolve 0 se não couber)
+function gabResolve(i,fit,Pm){const lst=gabLista(),sel=i.gab&&lst.find(g=>g.id===i.gab);
+ if(sel)return{L:sel.L,A:sel.A,P:sel.P,g:sel,cols:1,auto:false,esp:false};
+ if(+i.L&&+i.A){const P=+i.P||Pm,m=lst.find(g=>g.L===+i.L&&g.A===+i.A&&g.P===P);return{L:+i.L,A:+i.A,P,g:m||null,cols:1,auto:false,esp:false}}
+ let b=null;lst.forEach(g=>{if(g.P<Pm)return;if(fit(g.L,g.A)){const v=g.L*g.A*g.P;if(!b||v<b.v)b={g,v}}});
+ if(b)return{L:b.g.L,A:b.g.A,P:b.g.P,g:b.g,cols:1,auto:true,esp:false};
+ for(let n=2;n<=5;n++){let c=null;lst.forEach(g=>{if(g.t!=='auto'||g.P<Pm)return;if(fit(g.L*n,g.A)){const v=g.L*g.A*g.P;if(!c||v<c.v)c={g,v}}});if(c)return{L:c.g.L*n,A:c.g.A,P:c.g.P,g:c.g,cols:n,auto:true,esp:false}}
+ return{L:4000,A:2200,P:+i.P||Pm,g:null,cols:1,auto:true,esp:true}}
+function gabSel(id,pref){const lst=gabLista();return `<select id="${pref}_gab"><option value="">Automático (menor que couber)</option>${['auto','com'].map(t=>`<optgroup label="${GAB_T[t]}">${lst.filter(g=>g.t===t).map(g=>`<option value="${g.id}" ${id===g.id?'selected':''}>${g.A} × ${g.L} × ${g.P}${g.x?' (cadastrado)':''}</option>`).join('')}</optgroup>`).join('')}</select>`}
+function gabAdd(){const t=$('#gx_t').value,A=+$('#gx_A').value,L=+$('#gx_L').value,P=+$('#gx_P').value;if(!(A>0&&L>0&&P>0))return toast('Informe altura, largura e profundidade.');const p=PN();p.gabx=p.gabx||[];if(!p.gabx.some(x=>x.t===t&&x.A===A&&x.L===L&&x.P===P))p.gabx.push({t,A,L,P});save();const y=scrollY;render();scrollTo(0,y);toast('Medida cadastrada.')}
+function gabDel(k){PN().gabx.splice(k,1);save();const y=scrollY;render();scrollTo(0,y)}
+function gabCard(){const x=PN().gabx||[];return `<div class="card"><details><summary class="sec" style="cursor:pointer"><i></i>Gabinetes padrão e medidas cadastradas</summary><p class="hint">O cálculo escolhe sozinho o menor gabinete padrão em que cabe tudo. Se não couber em um, monta em colunas lado a lado. Medidas em altura × largura × profundidade (mm). Linha padrão de mercado; confira o código exato no catálogo do fabricante (Brum, Semar, Legrand, Stack) e cadastre a medida se for diferente.</p>
+ <div class="hint"><b>Autoportante:</b> ${GAB_AUTO.map(g=>g.join('×')).join(' · ')}</div><div class="hint" style="margin-top:6px"><b>Comando de sobrepor:</b> ${GAB_COM.map(g=>g.join('×')).join(' · ')}</div>
+ ${x.length?`<div style="margin-top:8px"><b style="font-size:13px">Cadastradas por você</b>${x.map((g,k)=>`<div class="fl" style="align-items:center;border-top:1px solid var(--bd);padding:6px 0"><span style="flex:1">${GAB_T[g.t==='auto'?'auto':'com']} ${g.A} × ${g.L} × ${g.P} mm</span><span class="pill" onclick="gabDel(${k})">✕</span></div>`).join('')}</div>`:''}
+ <div class="fl" style="margin-top:8px;align-items:flex-end"><div style="flex:1.4"><label>Tipo</label><select id="gx_t"><option value="auto">Autoportante</option><option value="com">Comando de sobrepor</option></select></div><div style="flex:1"><label>Altura</label><input id="gx_A" inputmode="numeric"></div><div style="flex:1"><label>Largura</label><input id="gx_L" inputmode="numeric"></div><div style="flex:1"><label>Fundo</label><input id="gx_P" inputmode="numeric"></div></div><button class="b s" style="margin-top:8px" onclick="gabAdd()">+ Cadastrar medida</button></details></div>`}
+
+/* ===== ORÇAMENTO DA PAINÉIS ===== */
+const PO_ESC={forn:['Fornecimento do painel (já inclui a montagem)','Fornecimento'],mm:['Material e montagem','Material e montagem'],mmi:['Material, montagem e instalação','Material, montagem e instalação']};
+const PO_ST={rascunho:['Rascunho','w'],enviada:['Enviada','b'],aprovada:['Aprovada','g'],recusada:['Não aprovada','r']};
+const PO_ABERT='Prezado(a) {cliente},\n\nA Painéis Automáticos, empresa do Grupo AKS, agradece a oportunidade e apresenta a sua proposta orçamentária para {servico}.\n\nOs painéis são montados conforme a norma ABNT NBR IEC 61439, com componentes de fabricantes reconhecidos, ensaios de rotina antes da entrega e acompanhamento do engenheiro responsável.';
+const PO_FECHO='Estamos à disposição para esclarecer qualquer ponto desta proposta e para ajustar o escopo à necessidade da sua instalação.\n\nAtenciosamente,';
+const PO_COND=[['Prazo de entrega','{prazo}'],['Condições de pagamento','{pagamento}'],['Validade da proposta','Esta proposta é válida até {valido}.'],['Garantia','{garantia}'],['Impostos e frete','Os valores incluem os impostos incidentes sobre o fornecimento. O frete é por conta do contratante, salvo se indicado no escopo.'],['Responsabilidades','Alimentação elétrica, acesso ao local, obras civis e demais serviços não descritos no escopo são de responsabilidade do contratante. Alterações de escopo serão objeto de nova proposta.'],['Documentação','Acompanham o fornecimento o diagrama unifilar, os relatórios dos ensaios de rotina e a ART do responsável técnico.']];
+function poL(){const p=PN();if(!p.o)p.o=[];return p.o}
+const getPO=id=>poL().find(x=>x.id===id);
+const poTot=o=>{const eq=+o.vEq||0,mo=+o.vMo||0,ins=+o.vIn||0;return R2(o.esc==='forn'?eq+mo:o.esc==='mm'?eq+mo:eq+mo+ins)};
+function poLin(o){const eq=+o.vEq||0,mo=+o.vMo||0,ins=+o.vIn||0;
+ if(o.esc==='mmi')return[['Material',eq],['Montagem, testes e ensaios',mo],['Instalação no local',ins]];
+ if(o.esc==='mm')return[['Material',eq],['Montagem, testes e ensaios',mo]];
+ return[['Fornecimento do painel montado, testado e ensaiado',R2(eq+mo)]]}
+function poNum(cliId){const c=cli(cliId),d=soDig(c.cnpj).slice(0,3).padEnd(3,'0'),re=new RegExp('^PNL-'+d+'-(\\d{3})$');let m=0;poL().forEach(o=>{const x=re.exec(o.num||'');if(x)m=Math.max(m,+x[1])});return 'PNL-'+d+'-'+String(m+1).padStart(3,'0')}
+const poArq=o=>{const c=cli(o.cli),sig=String(c.nome).replace(/[^A-Za-z0-9]/g,'').slice(0,8).toUpperCase()||'CLI';return o.num+'_'+sig+'_Proposta-orcamentaria.pdf'};
+// cria o rascunho a partir de uma calculadora: itens + totais
+function poDe(kind,R,I){const eqC=R.mat+R.perdaV+R.frete,f=R.custo>0?eqC/R.custo:1,vr=R2(R.venda),eq=R2(R.venda*f),mo=R2(vr-eq);
+ const esc=kind==='bc'?bcEscopo(R):pqEscopo(R,I),titulo=kind==='bc'?'painel de banco de capacitores de '+capNum(R.eng.qt,R.eng.qt%1?1:0)+' kvar, '+R.eng.V+' V':'painel elétrico (QGBT) de '+I.in+' A, '+I.v+' V';
+ const o={id:uid(),num:'',cli:'',ac:'',tipo:kind,titulo,esc:'mmi',escopo:esc,itens:R.it.map(x=>({d:x.d,q:Math.round(x.q*100)/100,u:x.un})),vEq:eq,vMo:mo,vIn:'',prazo:'',valido:addDias(hoje(),15),pag:'',gar:'',obs:'',abert:'',criada:hoje(),status:'rascunho',fonte:{kind,nome:I.nome||''},ts:new Date().toISOString()};return o}
+function poEnvia(kind){const I=kind==='bc'?bcLe():pqLe(),R=kind==='bc'?bcCalc(I):pqCalc(I);if(kind==='qp')I.sec=I.sec||[];
+ if(R.err.length)return toast('Ajuste o cálculo antes de enviar.');
+ if(R.semP>0)return toast('Faltam '+R.semP+' preços de material. Preencha na lista antes de enviar ao orçamento.');
+ if(!(R.venda>0))return toast('Informe valor da hora, margem e impostos nos parâmetros.');
+ const o=poDe(kind,R,I);poL().push(o);save();UI.pof=o.id;S.tab='po';S.det=null;save();render();window.scrollTo(0,0);toast('Enviado ao orçamento. Escolha o cliente e complete.')}
+function pqEscopo(R,I){const L=[];
+ L.push('Quadro elétrico em chapa de aço com pintura, grau de proteção '+I.ip+', porta e placa de montagem, nas dimensões aproximadas de '+R.dim.A+' × '+R.dim.L+' × '+R.dim.P+' mm (altura × largura × profundidade)'+(R.dim.cols>1?', em '+R.dim.cols+' colunas':''));
+ L.push('Disjuntor geral '+(I.tipo==='acb'?'aberto':'em caixa moldada')+' de '+I.in+' A, '+I.icc+' kA, '+I.v+' V, 60 Hz');
+ I.sec.forEach(s=>L.push(s.q+' × disjuntor '+(s.t==='din'?'DIN':'em caixa moldada')+' de '+s.in+' A para os circuitos secundários'));
+ L.push('Barramentos de cobre principal ('+R.bar.main.lbl+' mm) e de distribuição ('+R.bar.dist.lbl+' mm), com barra de neutro, barra de terra, suportes isoladores e isolação termocontrátil');
+ if(R.tc)L.push('Multimedidor digital de grandezas elétricas com TCs de '+R.tc+'/5 A');
+ L.push('Dispositivo de proteção contra surtos (DPS), sinalização de presença de fase, ventilação quando aplicável, cabos, canaletas, terminais, identificação e acessórios de montagem');
+ L.push('Montagem, testes e ensaios de rotina em fábrica, com diagrama unifilar');
+ return L}
+function poF(){return UI.pof}
+function poNovo(){const o={id:uid(),num:'',cli:'',ac:'',tipo:'livre',titulo:'',esc:'forn',escopo:[],itens:[],vEq:'',vMo:'',vIn:'',prazo:'',valido:addDias(hoje(),15),pag:'',gar:'',obs:'',abert:'',criada:hoje(),status:'rascunho',ts:new Date().toISOString()};poL().push(o);UI.pof=o.id;save();render();window.scrollTo(0,0)}
+function poLe(){const o=getPO(UI.pof);if(!o)return null;const v=id=>{const e=$('#'+id);return e?e.value:undefined};
+ [['cli','po_cli'],['ac','po_ac'],['titulo','po_tit'],['esc','po_esc'],['prazo','po_prazo'],['valido','po_val'],['pag','po_pag'],['gar','po_gar'],['obs','po_obs'],['abert','po_ab']].forEach(([f,id])=>{const x=v(id);if(x!==undefined)o[f]=x});
+ [['vEq','po_veq'],['vMo','po_vmo'],['vIn','po_vin']].forEach(([f,id])=>{const x=v(id);if(x!==undefined)o[f]=x===''?'':R2(num(brNum(x)))});
+ const es=v('po_escopo');if(es!==undefined)o.escopo=es.split('\n').map(s=>s.trim()).filter(Boolean);
+ o.itens.forEach((it,n)=>{const d=v('po_id'+n),q=v('po_iq'+n),u=v('po_iu'+n);if(d!==undefined)it.d=d;if(q!==undefined)it.q=num(brNum(q));if(u!==undefined)it.u=u});return o}
+function poSalva(volta){const o=poLe();if(!o)return;if(!o.cli||!getC0(o.cli))return toast('Escolha o cliente.');if(!String(o.titulo).trim())return toast('Diga o que é o painel.');
+ if(!o.num)o.num=poNum(o.cli);o.itens=o.itens.filter(i=>String(i.d).trim());if(o.ass){delete o.ass}o.ts=new Date().toISOString();save();toast('Proposta '+o.num+' salva.');if(volta){UI.pof=null;UI.pod=o.id}render();window.scrollTo(0,0)}
+function poItemAdd(){poLe();getPO(UI.pof).itens.push({d:'',q:1,u:'un'});const y=scrollY;render();scrollTo(0,y)}
+function poItemDel(n){poLe();getPO(UI.pof).itens.splice(n,1);const y=scrollY;render();scrollTo(0,y)}
+function poRe(){poLe();save();const y=scrollY;render();scrollTo(0,y)}
+function poTotTela(){const o=poLe();if(!o)return;const e=$('#po_tot');if(e)e.textContent=brl(poTot(o))}
+function poAbre(id){UI.pod=id;UI.pof=null;render();window.scrollTo(0,0)}
+function poEdita(id){UI.pof=id;UI.pod=null;render();window.scrollTo(0,0)}
+function poExclui(id){if(!confirm('Excluir esta proposta?'))return;const k=poL().findIndex(x=>x.id===id);if(k>=0)poL().splice(k,1);UI.pod=null;UI.pof=null;save();render()}
+function poStatus(id,s){const o=getPO(id);o.status=s;save();render()}
+function poSolta(){if(!UI.pof)return;const o=getPO(UI.pof);if(o&&!o.cli&&!o.num&&!o.titulo&&!(o.itens||[]).length&&!(+o.vEq)){const k=poL().findIndex(x=>x.id===o.id);if(k>=0)poL().splice(k,1)}UI.pof=null;save();render()}
+function vPO(){
+ if(UI.pof&&getPO(UI.pof))return vPOForm(getPO(UI.pof));
+ if(UI.pod&&getPO(UI.pod))return vPODet(getPO(UI.pod));
+ const L=poL().slice().sort((a,b)=>String(b.ts)<String(a.ts)?-1:1),P=painInfo();
+ MAIN(`<div class="card"><div class="sec"><i></i>Orçamentos da Painéis</div><p class="hint">Calcule o painel em <b>Banco</b> ou <b>Quadros</b> e toque em “Enviar para o orçamento”. Aqui você escolhe o cliente, o escopo e gera a proposta com capa.</p><button class="b" onclick="poNovo()">+ Nova proposta (em branco)</button></div>
+ ${L.length?`<div class="card">${L.map(o=>{const c=o.cli&&getC0(o.cli)?getC0(o.cli).nome:'(sem cliente)',st=PO_ST[o.status||'rascunho'];return `<div class="emp" onclick="${o.cli&&o.num?`poAbre('${o.id}')`:`poEdita('${o.id}')`}" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(c)}</b><div class="hint">${esc(o.num||'sem número')} · ${esc(o.titulo||'sem título')}</div><div class="hint">${brl(poTot(o))}</div><span class="chip ${st[1]}">${st[0]}</span>${anPill(o)}</div><span style="color:var(--mut)">›</span></div>`}).join('')}</div>`:'<div class="card"><p class="hint">Nenhuma proposta ainda.</p></div>'}
+ ${gabCard()}
+ <div class="card"><details><summary class="sec" style="cursor:pointer"><i></i>Dados da Painéis (aparecem na proposta)</summary><p class="hint">Preencha uma vez. O PDF usa o logo da Painéis e estes dados.</p>${[['razao','Razão social'],['cnpj','CNPJ'],['end','Endereço'],['cidade','Cidade/UF'],['tel','Telefone'],['email','E-mail'],['resp','Responsável técnico'],['crea','CREA do responsável']].map(([f,l])=>`<label>${l}</label><input value="${esc(P[f]||'')}" onchange="painSet('${f}',this.value)">`).join('')}</details></div>
+ <div class="card"><details><summary class="sec" style="cursor:pointer"><i></i>Capa da proposta</summary><p class="hint">Estilo da capa do PDF.</p><div class="fl">${[['E','E · prancha técnica'],['C','C · foto grande'],['A','A · azul escuro'],['B','B · branca'],['D','D · minimalista'],['F','F · degraus']].map(([e,t])=>`<span class="pill ${(S.cfg.lab.painCapa||'E')===e?'on':''}" onclick="S.cfg.lab.painCapa='${e}';save();render()">${t}</span>`).join('')}</div><div class="hint" style="margin-top:10px">📷 Foto da capa (opcional)</div><div class="fl" style="margin:6px 0"><label class="b s" style="display:inline-block;margin:0;cursor:pointer;padding:8px 12px">${S.cfg.lab.capa_pain?'Trocar foto':'Enviar foto'}<input type="file" accept="image/*" style="display:none" onchange="imgUp(this,'capa_pain')"></label>${S.cfg.lab.capa_pain?'<button class="b s" onclick="S.cfg.lab.capa_pain=\'\';save();render()">Tirar foto</button>':''}</div></details></div>`)}
+function vPOForm(o){const c=o.cli&&getC0(o.cli);
+ const t=(id,l,v,ph)=>`<div style="flex:1;min-width:120px"><label>${l}</label><input id="${id}" inputmode="decimal" value="${esc(v===''||v===undefined?'':String(v).replace('.',','))}" placeholder="${ph||''}" oninput="poTotTela()"></div>`;
+ MAIN(`<div class="card"><div class="fl" style="margin-bottom:6px"><span class="pill" onclick="poSolta()">‹ Propostas</span>${o.fonte?`<span class="chip b">veio de ${o.fonte.kind==='bc'?'Banco':'Quadros'}${o.fonte.nome?' · '+esc(o.fonte.nome):''}</span>`:''}</div><div class="sec"><i></i>Proposta orçamentária</div>
+ <label>Cliente</label><div class="fl" style="flex-wrap:nowrap"><select id="po_cli" style="flex:1"><option value="">— escolha o cliente —</option>${S.clientes.map(x=>`<option value="${x.id}"${x.id===o.cli?' selected':''}>${esc(x.nome)}</option>`).join('')}</select><button class="b s" onclick="poLe();editCli('','o')">+ Novo</button></div>
+ <label>Aos cuidados de (A/C)</label><input id="po_ac" value="${esc(o.ac)}" placeholder="ex.: Israel">
+ <label>Fornecimento de</label><input id="po_tit" value="${esc(o.titulo)}" placeholder="ex.: painel de banco de capacitores de 120 kvar, 380 V"><div class="hint">Sai na proposta como: “Proposta orçamentária para fornecimento de …”</div>
+ <label style="margin-top:8px">Escopo da proposta</label><select id="po_esc" onchange="poRe()">${Object.keys(PO_ESC).map(k=>`<option value="${k}" ${o.esc===k?'selected':''}>${PO_ESC[k][0]}</option>`).join('')}</select></div>
+ <div class="card"><div class="sec"><i></i>Valores</div><p class="hint">Vieram do cálculo e podem ser ajustados. O cliente vê só os totais, sem preço por item.</p><div class="fl">${t('po_veq',o.esc==='forn'?'Equipamento (R$)':'Material (R$)',o.vEq)}${t('po_vmo','Montagem (R$)',o.vMo)}${o.esc==='mmi'?t('po_vin','Instalação (R$)',o.vIn,'você define'):''}</div>
+ <div class="fl" style="justify-content:space-between;margin-top:10px"><b>Valor global</b><b class="big" id="po_tot">${brl(poTot(o))}</b></div>${o.esc==='mmi'&&!(+o.vIn)?'<div class="hint" style="color:#d97706">⚠️ Informe o preço da instalação.</div>':''}</div>
+ <div class="card"><div class="sec"><i></i>Escopo de fornecimento</div><p class="hint">Um item por linha. Aparece em tópicos na proposta.</p><textarea id="po_escopo" rows="8">${esc((o.escopo||[]).join('\n'))}</textarea></div>
+ <div class="card"><div class="sec"><i></i>Lista de material</div><p class="hint">Sai na proposta só com descrição, unidade e quantidade.</p>
+ ${o.itens.map((i,n)=>`<div style="border-top:1px solid var(--bd);padding:6px 0"><textarea id="po_id${n}" rows="2" placeholder="Descrição">${esc(i.d)}</textarea><div class="fl" style="align-items:center;margin-top:4px"><input id="po_iq${n}" inputmode="decimal" value="${esc(String(i.q).replace('.',','))}" style="width:80px"><input id="po_iu${n}" value="${esc(i.u||'un')}" style="width:70px"><span style="flex:1"></span><button class="b d" style="padding:6px 10px" onclick="poItemDel(${n})">×</button></div></div>`).join('')||'<div class="hint">Nenhum item.</div>'}<button class="b s" style="margin-top:8px" onclick="poItemAdd()">+ Item</button></div>
+ <div class="card"><div class="sec"><i></i>Condições</div>
+ <div class="fl"><div style="flex:1"><label>Prazo de entrega</label><input id="po_prazo" value="${esc(o.prazo)}" placeholder="ex.: 20 dias úteis"></div><div style="flex:1"><label>Válida até</label><input type="date" id="po_val" value="${esc(o.valido)}"></div></div>
+ <label>Condição de pagamento</label><select id="po_pag"><option value="">A combinar</option>${KPAG.map(x=>`<option value="${esc(x)}" ${o.pag===x?'selected':''}>${esc(x.slice(0,70))}</option>`).join('')}</select>
+ <label>Garantia</label><input id="po_gar" value="${esc(o.gar)}" placeholder="ex.: 12 meses contra defeitos de fabricação e montagem"><label>Observações (opcional)</label><textarea id="po_obs" rows="2">${esc(o.obs)}</textarea>
+ <label>Texto de abertura <span class="hint">(vazio = padrão)</span></label><textarea id="po_ab" rows="4" placeholder="${esc(PO_ABERT.slice(0,70))}…">${esc(o.abert)}</textarea>
+ <div class="fl" style="margin-top:12px"><button class="b" onclick="poSalva(true)">Salvar</button><button class="b s" onclick="poSolta()">Cancelar</button><button class="b d" onclick="poExclui('${o.id}')">🗑️</button></div></div>`)}
+function vPODet(o){const c=getC0(o.cli)||{nome:'?'},st=PO_ST[o.status||'rascunho'],lin=poLin(o);
+ MAIN(`<div class="card"><div class="fl" style="margin-bottom:8px"><span class="pill" onclick="UI.pod=null;render()">‹ Propostas</span><span class="pill ${st[1]}">${st[0]}</span></div><div class="eyebrow" style="color:var(--mut)">PROPOSTA ORÇAMENTÁRIA</div><h3 style="margin:2px 0 4px">${esc(o.titulo)}</h3><div class="hint">Nº <b>${esc(o.num)}</b> · ${fd(o.criada)} · ${esc(PO_ESC[o.esc||'forn'][1])}</div><div class="hint" style="margin-top:6px">👤 ${esc(c.nome)}${c.cnpj?' · '+esc(c.cnpj):''}${o.ac?'<br>A/C '+esc(o.ac):''}</div></div>
+ ${anCard(o,'pain')}
+ <div class="card"><div class="sec"><i></i>Imprimir e enviar</div><div class="fl"><button class="b" onclick="poPdf('${o.id}','print')">🖨️ Imprimir</button><button class="b s" onclick="poPdf('${o.id}','ver')">👁️ Ver PDF</button></div><div class="fl" style="margin-top:8px"><button class="b" style="background:linear-gradient(135deg,#25d366,#128c7e)" onclick="poEnviar('${o.id}')">📤 Enviar (WhatsApp)</button><button class="b s" onclick="poPdf('${o.id}','baixar')">⬇️ Baixar PDF</button></div></div>
+ <div class="card"><div class="sec"><i></i>Valores</div>${lin.map(l=>`<div class="fl" style="justify-content:space-between"><span>${esc(l[0])}</span><b>${brl(l[1])}</b></div>`).join('')}<div class="fl" style="justify-content:space-between;margin-top:8px"><b>Valor global</b><b class="big">${brl(poTot(o))}</b></div></div>
+ <div class="card"><div class="sec"><i></i>Lista de material · ${o.itens.length} itens</div>${o.itens.map(i=>`<div class="hint" style="padding:3px 0">${capNum(+i.q,i.q%1?1:0)} ${esc(i.u||'un')} · ${esc(i.d)}</div>`).join('')}</div>
+ <div class="card"><div class="fl"><button class="b s" onclick="poStatus('${o.id}','aprovada')">✅ Aprovada</button><button class="b s" onclick="poStatus('${o.id}','recusada')">❌ Não aprovada</button><button class="b s" onclick="poEdita('${o.id}')">✏️ Editar</button><button class="b d" onclick="poExclui('${o.id}')">🗑️</button></div></div>`)}
+async function poPreCapa(){const L=S.cfg.lab,st=L.painCapa||'E',B=KBG[st],lg=L.logo_pain||LOGO_PAIN;UI.kLogoW=B?'':await kLogoW(lg);UI.kLogoGW=B?'':await kLogoW(LOGO_PADRAO);UI.kLogoE=B?await kLogoE(lg,B):'';UI.kLogoG=B?await kLogoE(LOGO_PADRAO,B):''}
+function poSubst(x,o){return String(x||'').replace(/\{prazo\}/g,o.prazo||'A combinar, após a aprovação da proposta.').replace(/\{pagamento\}/g,o.pag||'A combinar.').replace(/\{valido\}/g,o.valido?fd(o.valido):fd(addDias(o.criada||hoje(),15))).replace(/\{garantia\}/g,o.gar||'12 meses, contados da entrega, contra defeitos de fabricação e montagem.')}
+function pdfPO(o){const L=S.cfg.lab,P=painInfo(),c=getC0(o.cli),AZ=[11,61,145],d=Doc('PROPOSTA ORÇAMENTÁRIA',o.num,'Emitida em '+fd(o.enviada||o.criada),'pain'),tit='Fornecimento de '+o.titulo;
+ d.capa({pb2:'ORÇAMENTÁRIA',pb:'PROPOSTA ORÇAMENTÁRIA',estilo:L.painCapa||'E',logoE:UI.kLogoE,logoW:UI.kLogoW,logoGW:UI.kLogoGW,logoG:UI.kLogoG,foto:L.capa_pain,logo:L.logo_pain||LOGO_PAIN,serv:tit,num:o.num,cliente:c.nome,data:fd(o.enviada||o.criada),razao:P.razao,sub:[P.cnpj?'CNPJ '+P.cnpj:'',P.cidade,P.tel,P.email].filter(Boolean).join('  ·  ')});
+ d.pg.rect(d.M,d.y-6,d.W,34,[238,243,255],[205,212,225],.6);d.pg.text('PROPOSTA ORÇAMENTÁRIA PARA FORNECIMENTO DE',d.M+10,d.y+6,7.5,{b:1,c:[110,120,140]});d.pg.text(String(o.titulo).slice(0,70),d.M+10,d.y+20,11.5,{b:1,c:AZ});d.y+=44;
+ d.sec('Dados da contratada');d.kv([['Razão social',P.razao],['CNPJ',P.cnpj],['Endereço',[P.end,P.cidade].filter(Boolean).join(' - ')],['Telefone',P.tel],['E-mail',P.email],['Responsável técnico',(P.resp||'')+(P.crea?' - '+P.crea:'')]].filter(x=>x[1]));
+ d.sec('Dados da contratante');d.kv([['Razão social',c.nome],['CNPJ/CPF',c.cnpj],['A/C',o.ac],['Contato',c.contato&&c.contato!==o.ac?c.contato:''],['Telefone',c.wa],['E-mail',c.email],['Endereço',c.end]].filter(x=>x[1]));d.y+=10;
+ d.nova();
+ kPar(d,(o.abert&&o.abert.trim()||PO_ABERT).replace(/\{cliente\}/g,c.nome).replace(/\{servico\}/g,'o fornecimento de '+o.titulo));d.y+=6;
+ if((o.escopo||[]).length){d.sec('Escopo de fornecimento');d.y+=2;o.escopo.forEach(t=>{const ls=wrapT('• '+t,d.W-6,9.5,false);d.livre(ls.length*12+4);ls.forEach(l=>{d.pg.text(l,d.M+4,d.y,9.5,{});d.y+=12});d.y+=2});d.y+=4}
+ if(o.itens.length){d.livre(80);d.sec('Lista de material');d.tab([{t:'#',w:.5},{t:'Descrição',w:6},{t:'Un',w:.8},{t:'Qtd',w:.9,al:'r'}],o.itens.map((x,n)=>[n+1,x.d,x.u||'un',capNum(+x.q,x.q%1?1:0)]))}
+ d.livre(170);d.sec('Investimento');d.tab([{t:'Descrição',w:6.2},{t:'Valor',w:1.8,al:'r'}],poLin(o).map(l=>[l[0],brl(l[1])]));
+ d.livre(50);d.pg.rect(d.M,d.y,d.W,30,[238,243,255],[205,212,225],.6);d.pg.text('VALOR GLOBAL',d.M+10,d.y+20,10,{b:1});d.pg.text(brl(poTot(o)),PW-d.M-10,d.y+21,14,{b:1,al:'r',c:AZ});d.y+=44;
+ d.nova();d.sec('Condições comerciais');d.y+=4;
+ const cds=PO_COND.map(x=>[x[0],poSubst(x[1],o)]);if(o.esc==='forn')cds.push(['Instalação','Esta proposta contempla o fornecimento do painel montado, testado e ensaiado. A instalação no local não está inclusa.']);else if(o.esc==='mm')cds.push(['Instalação','Esta proposta contempla o material e a montagem do painel. A instalação no local não está inclusa.']);if(o.obs&&o.obs.trim())cds.push(['Observações',o.obs]);
+ cds.forEach((cd,i)=>{d.livre(54);d.pg.text((i+1)+'. '+cd[0].toUpperCase(),d.M,d.y,9.5,{b:1,c:AZ});d.y+=13;kPar(d,cd[1]);d.y+=5});
+ d.livre(110);kPar(d,PO_FECHO);
+ d.assin([{nome:P.resp||'Euclides Neto',papel:'Responsável técnico'+(P.crea?' - '+P.crea:'')+' - '+P.razao},{nome:String(c.nome).slice(0,34),papel:'Cliente - aceite e assinatura',linha:'Data: ____/____/______'}]);
+ return d.fim()}
+async function poPdf(id,modo){preW(modo);const o=getPO(id);if(!o)return;try{await poPreCapa();await entregaPdf(pdfPO(o),poArq(o),modo==='baixar'?'baixar':modo)}catch(e){if(_pw){try{_pw.close()}catch(x){}_pw=null}toast('Não foi possível gerar o PDF aqui.')}}
+async function poEnviar(id){const o=getPO(id),c=getC0(o.cli);if(!o.enviada)o.enviada=hoje();if(o.status==='rascunho')o.status='enviada';save();
+ try{await poPdf(id,'baixar')}catch(e){}
+ const t='Prezado(a) '+(o.ac||c.contato||c.nome)+', segue a proposta '+o.num+' para fornecimento de '+o.titulo+', no valor global de '+brl(poTot(o))+'. Qualquer dúvida, estamos à disposição. Painéis Automáticos - Grupo AKS.';
+ const w=soDig(c.wa||'');window.open('https://wa.me/'+(w?(w.length<=11?'55'+w:w):'')+'?text='+encodeURIComponent(t),'_blank');render()}
 
 function vOS(){const f=UI.fo||'todas',A=S.props.filter(p=>p.status==='aprovada'),P=A.filter(p=>f==='todas'||p.etapa===f).sort((a,b)=>b.os.criada<a.os.criada?-1:1),n=k=>A.filter(p=>k==='todas'||p.etapa===k).length;
   MAIN(`<div class="fl" style="margin-bottom:12px">${[['todas','Todas']].concat(ETAPAS).map(([k,t])=>`<span class="pill ${f===k?'on':''}" onclick="UI.fo='${k}';render()">${t} ${n(k)}</span>`).join('')}</div><div class="card">${P.length?P.map(p=>`<div class="emp" onclick="abre('${p.id}')" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(cli(p.cli).nome)}</b><div class="hint">${p.os.num} · ${qtdTotal(p)} peça(s) · ${brl(total(p))}</div><div style="margin:3px 0">${chipSt(p)}${p.os.conf&&p.os.conf.div?'<span class="chip r">divergência</span>':''}${p.os.termo?'':(p.etapa!=='os'?'<span class="chip w">sem assinatura</span>':'')}</div><div style="font-size:13px">${esc(proxAcao(p).t)}</div></div><span style="color:var(--mut)">›</span></div>`).join(''):'<p class="hint">Nenhuma OS aqui. A OS nasce quando você marca a proposta como aprovada.</p>'}</div>`)}
