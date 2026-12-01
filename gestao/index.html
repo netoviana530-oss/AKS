@@ -1295,7 +1295,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=95;
+const APPV=96;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
@@ -1560,17 +1560,17 @@ const kRel=k=>{const o=kOb(k);return o.rel||(o.rel={tit:'',desc:'',data:'',concl
 function vRel(){
   if(UI.rk&&getK(UI.rk))return vRelObra(getK(UI.rk));UI.rk=null;const O=OBK();
   const AV=AVK();
-  MAIN(`<div class="card"><div class="sec"><i></i>Relatórios pós-manutenção</div><div class="hint">Use direto, <b>sem orçamento nem obra</b>, ou escolha uma obra aprovada abaixo. Em qualquer caso você abre o relatório de subestação, o de SPDA ou registra o serviço com fotos de antes, durante e depois.</div><button class="b" style="margin-top:8px" onclick="relAvForm()">➕ Novo relatório avulso</button></div>
+  MAIN(`<div class="card"><div class="sec"><i></i>Relatórios pós-manutenção</div><div class="hint">Use direto, <b>sem orçamento nem obra</b>, ou escolha uma obra aprovada abaixo. Em qualquer caso você abre o relatório de subestação, o de SPDA ou registra o serviço com fotos de antes, durante e depois.</div><div class="fl" style="margin-top:8px"><button class="b" onclick="relAvForm('spda')">⚡ Novo relatório de SPDA</button><button class="b s" onclick="relAvForm('sub')">🏭 Novo de subestação</button></div><button class="b s" style="margin-top:8px" onclick="relAvForm()">➕ Novo relatório avulso (serviços com fotos)</button></div>
   ${AV.length?`<div class="card"><div class="sec"><i></i>Avulsos (sem orçamento)</div>${AV.map(relItem).join('')}</div>`:''}
   <div class="card"><div class="sec"><i></i>Obras aprovadas</div>${O.length?O.map(relItem).join(''):'<div class="hint">Nenhuma obra aprovada ainda.</div>'}</div>`)}
 const relItem=k=>{const s=relSt(k.id),t=[s.sub?'🏭 Subestação':'',s.spda?'⚡ SPDA':'',s.fotos?'📸 '+s.fotos+' foto(s)':''].filter(Boolean);return`<div class="emp" style="cursor:pointer" onclick="UI.rk='${k.id}';render();window.scrollTo(0,0)"><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(k.serv)}</b><div class="hint">${esc(k.num)} · ${esc(kcl(k).nome||'sem cliente')}</div><div class="hint">${t.length?t.join(' · '):'Nenhum relatório iniciado'}</div></div>${obTag(k)}</div>`};
-function relAvForm(){$('#ovl').innerHTML=`<div class="ovl"><div class="sheet"><h3 style="margin-top:0">Novo relatório avulso</h3><div class="hint">Sem orçamento e sem obra. Só o relatório.</div>
+function relAvForm(tp){UI.ratp=tp||'';$('#ovl').innerHTML=`<div class="ovl"><div class="sheet"><h3 style="margin-top:0">Novo relatório ${tp==='spda'?'de SPDA':tp==='sub'?'de subestação':'avulso'}</h3><div class="hint">Sem orçamento e sem obra. Só o relatório.</div>
   <label>Cliente cadastrado</label><select id="ra_c"><option value="">— digitar outro nome abaixo —</option>${S.clientes.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>
   <label>Ou nome do cliente</label><input id="ra_n" placeholder="Ex.: Condomínio Solar">
   <label>Serviço / título</label><input id="ra_s" placeholder="Ex.: Manutenção da subestação 15 kV"><label>Local</label><input id="ra_l">
   <div class="fl" style="margin-top:12px"><button class="b" onclick="relAvOk()">Criar</button><button class="b s" onclick="closeO()">Cancelar</button></div></div></div>`}
 function relAvOk(){const c=$('#ra_c').value,n=$('#ra_n').value.trim(),s=$('#ra_s').value.trim();if(!c&&!n)return toast('Escolha ou digite o cliente.');if(!s)return toast('Informe o serviço.');
-  let m=0;AVK().forEach(k=>{const x=/^AV-(\d+)$/.exec(k.num||'');if(x)m=Math.max(m,+x[1])});const k={id:uid(),num:'AV-'+String(m+1).padStart(3,'0'),cli:c,cnome:c?'':n,serv:s,itens:[],criada:hoje(),status:'avulso',hist:[]};kOb(k).local=$('#ra_l').value.trim();KP().push(k);log(k,'Relatório avulso criado');closeO();UI.rk=k.id;save();render();window.scrollTo(0,0)}
+  let m=0;AVK().forEach(k=>{const x=/^AV-(\d+)$/.exec(k.num||'');if(x)m=Math.max(m,+x[1])});const k={id:uid(),num:'AV-'+String(m+1).padStart(3,'0'),cli:c,cnome:c?'':n,serv:s,itens:[],criada:hoje(),status:'avulso',hist:[]};kOb(k).local=$('#ra_l').value.trim();KP().push(k);log(k,'Relatório avulso criado');closeO();UI.rk=k.id;save();const tp=UI.ratp;UI.ratp='';if(tp==='spda'||tp==='sub')return relAbre(k.id,tp);render();window.scrollTo(0,0)}
 function relAbre(id,tipo){const k=getK(id),c=kcl(k),o=kOb(k),L=LAB();
   try{if(tipo==='sub')localStorage.setItem('aks_sub_in',JSON.stringify({obra:id,cliente:c.nome||'',endereco:o.local||c.end||'',os:k.num,unidade:k.serv,data:hoje()}));
   else localStorage.setItem('aks_spda_in',JSON.stringify({obra:id,numero:k.num,edificacao:k.serv,empresa:{nome:KVAR_RAZAO(),crea:'CREA-PA 17184-D',resp:'Eng. Eletricista Euclides Neto',contato:[L.tel,L.email].filter(Boolean).join(' · '),endereco:L.cidade||''},cliente:{nome:c.nome||'',cnpj:c.cnpj||'',endereco:o.local||c.end||'',contato:c.contato||''}}))}catch(e){}
