@@ -103,7 +103,7 @@ canvas#sg{width:100%;height:210px;border:2px dashed #9aa7bd;border-radius:14px;b
 .big{font-size:22px;font-weight:800}
 a.b{color:#fff!important;text-decoration:none!important;display:inline-block;text-align:center}
 header{padding-top:calc(14px + env(safe-area-inset-top))!important}
-nav button{font-size:10.5px;color:var(--c,#475569);background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.25)}nav button svg{stroke-width:2}nav button.on{color:#fff;background:var(--c,#1d63e0);border-color:var(--c,#1d63e0);box-shadow:0 4px 12px rgba(7,22,51,.22)}
+nav button{font-size:10.5px;color:var(--c,#475569);background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.25)}nav button .ne{font-size:21px;line-height:22px;height:22px}nav button.on{color:#fff;background:var(--c,#1d63e0);border-color:var(--c,#1d63e0);box-shadow:0 4px 12px rgba(7,22,51,.22)}
 nav{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
 .pill{max-width:100%;white-space:normal;text-align:left;box-sizing:border-box}
 html,body{overflow-x:hidden}
@@ -613,11 +613,12 @@ const ICONS={bc:'<path d="M6 3v18M10 3v18M14 12h6M2 12h4"/>',ret:'<path d="M3 7l
 const UI={};
 function head(){const L=LAB();$('#hcomp').style.display='none';{const ok=S.sync&&S.sync.cod&&SYS.ok&&!/^Sem conex/.test(SYS.msg),h=$('#hsub');h.innerHTML=S.sync&&S.sync.cod?(ok?'<span style="color:#22c55e;font-size:15px">●</span> <span style="color:#bbf7d0;font-weight:600">Sincronizado com a equipe</span>':'<span style="color:#facc15">●</span> Conectando à equipe…'):'○ Sem sincronizar'};const i=$('#hlogo');i.src=LOGO_PADRAO;i.style.display=''}
 const NAVC={hoje:'#1d63e0',emp:'#1d63e0',grp:'#0f766e',po:'#7c3aed',orc:'#7c3aed',kp:'#7c3aed',os:'#d97706',ob:'#d97706',rel:'#0891b2',fis:'#0e7490',ret:'#e11d48',fin:'#16a34a',cfg:'#475569',kpr:'#c026d3',cap:'#ea580c',qp:'#4f46e5',bc:'#0d9488'};
+const NAVE={hoje:'🏠',emp:'🏢',grp:'📊',po:'📄',orc:'📄',kp:'📄',os:'🛠️',ob:'🏗️',rel:'📋',fis:'🧾',ret:'📦',fin:'💰',cfg:'⚙️',kpr:'🏷️',cap:'🔋',qp:'🔌',bc:'⚡'};
 function nav(){const home=S.tab==='emp'||S.tab==='grp',lab=S.emp==='lab';
   const t=home?[['emp','Empresas'],['grp','Resumo do grupo']]:lab&&eqMode()?[['os','Ordens de serviço'],['ret','Retirada']]:lab?[['hoje','Hoje'],['orc','Orçam.'],['os','OS'],['fis','Fiscal'],['ret','Retirada'],['fin','Caixa'],['cfg','Ajustes']]:S.emp==='kvar'?(kvEq()?[['ob','Obras'],['rel','Relatórios']]:[['hoje','Início'],['kp','Propostas'],['ob','Obras'],['rel','Relatórios'],['kpr','Preços'],['fin','Caixa']]):S.emp==='pain'?[['hoje','Início'],['po','Orçam.'],['cap','Capac.'],['qp','Quadros'],['bc','Banco'],['fin','Caixa']]:[['hoje','Início'],['fin','Caixa']];
   const IC={emp:ICONS.os,grp:ICONS.fin};
   $('#nav').innerHTML=t.map(([k,n])=>{const ic=ICONS[k]&&!home?ICONS[k]:IC[k]||ICONS[k];const on=S.tab===k&&!S.det&&!UI.form;const oc=k==='emp'?'voltaEmpresas()':`go('${k}')`;
-  return `<button class="${on?'on':''}" style="--c:${NAVC[k]||'#1d63e0'}" onclick="${oc}"><svg viewBox="0 0 24 24">${ic}</svg>${n}</button>`}).join('')}
+  return `<button class="${on?'on':''}" style="--c:${NAVC[k]||'#1d63e0'}" onclick="${oc}"><span class="ne">${NAVE[k]||'•'}</span>${n}</button>`}).join('')}
 function go(k){if((k==='fin'||k==='grp'||k==='kpr'||k==='qp'||k==='bc'||k==='po')&&!admOk())return pedeAdm(()=>go(k));S.tab=k;S.det=null;UI.form=null;UI.kf=null;UI.kd=null;UI.kcm=false;UI.kcE=null;UI.kpm=false;UI.ob=null;UI.ok=null;UI.rk=null;UI.capR=null;UI.pof=null;UI.pod=null;save();render();window.scrollTo(0,0)}
 function abre(id){S.det=id;UI.form=null;render();window.scrollTo(0,0)}
 function escolheEmpresa(){S.tab='emp';S.det=null;UI.form=null;render()}
@@ -1289,7 +1290,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=88;
+const APPV=89;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
