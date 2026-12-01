@@ -210,6 +210,19 @@ select[data-nc="1"]{border-color:var(--bad);background:var(--bad-tint);color:var
   .print-cover .pc-verdict{margin-top:14mm;border:2px solid #000;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
   .print-foot{position:fixed;bottom:4mm;left:0;right:0;font-size:8.5px;color:#666;text-align:center;border-top:.5px solid #ccc;padding-top:2px}
   .pilltab{display:none}
+  #list-continuidade,.certthumb,#tab-continuidade>.card{display:none !important}
+  #printCont{display:block}.pcresumo{margin-bottom:6mm}
+  .pcpar{border:2px solid;padding:7px 10px;font-weight:700;font-size:12.5px;text-align:center;margin-bottom:6px}
+  .pcresumo p{margin:4px 0;font-size:10.5px}.pcresumo ul{margin:2px 0 6px 16px;padding:0;font-size:10.5px}
+  .pcres{width:100%;border-collapse:collapse;margin-top:6px;font-size:10px}.pcres th,.pcres td{border:1px solid #888;padding:3px 5px;text-align:left}.pcres th{background:#eee !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pcmed{border:1px solid #666;margin-bottom:7mm;break-inside:avoid;page-break-inside:avoid}
+  .pcmh{display:flex;justify-content:space-between;background:#232833 !important;color:#fff;padding:4px 8px;font-weight:700;font-size:10.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pcmt{width:100%;border-collapse:collapse;font-size:10.5px}.pcmt td{border-bottom:1px solid #ccc;padding:4px 8px;vertical-align:top}.pcmt td+td{border-left:1px solid #ccc}.pcmt .mut{color:#666}
+  .pcphs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px}
+  .pcph{border:1px solid #bbb;text-align:center}.pcl{font-size:8.5px;background:#eee !important;padding:2px;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pcph img{width:100%;height:62mm;object-fit:cover;display:block}.pcno{height:62mm;display:flex;align-items:center;justify-content:center;color:#999;font-size:9px}
+  #printCert{display:block}.pcertt{page-break-before:always;font-weight:700;font-size:14px;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:8px}
+  .pcert{break-inside:avoid;page-break-after:always;border:1px solid #666}.pcert:last-child{page-break-after:auto}.pcert img{width:100%;max-height:235mm;object-fit:contain;display:block}
 }
 </style>
 </head>
@@ -274,7 +287,7 @@ function novo(){return {
   captores:[], descidas:[],
   aterramento:{tipo:"",hastes:"",caixas:"",conexoes:"",solda:"",obs:"",foto:"",
     r_valor:"",r_unid:"Ω",r_metodo:"",r_instr:"",r_temp:"",r_umid:"",r_alvo:"10"},
-  config:{contUnid:"Ω",contLimite:"1"},
+  config:{contUnid:"Ω",contLimite:"1",situacaoNorma:""},
   continuidade:[], instrumentos:[], fotos:[], ncManuais:[],
   parecer:{situacao:"",texto:"",recomendacoes:"",responsavel:"",crea:"",art:"",dataEmissao:hoje()}
 };}
@@ -514,6 +527,12 @@ function panelDin(kind){
   return `<section class="panel" id="tab-${kind}">
     ${panelHead(meta.n,meta.t,meta.s)}
     ${settings}
+    ${kind==="continuidade"?`<div class="card"><h3 class="steel">Situação do sistema perante a norma</h3>
+      <div class="grid"><div class="span2"><label>O sistema encontra-se</label><select data-path="config.situacaoNorma"><option value="">Selecionar…</option><option value="nova">Na NBR 5419:2026 (nova norma)</option><option value="antiga">Na norma antiga (anterior a 2026)</option></select></div></div>
+      <div id="normaParecer" style="margin-top:8px"></div></div>
+      <datalist id="dl-pts"></datalist><datalist id="dl-op"></datalist><datalist id="dl-instr"></datalist>`:""}
+    ${kind==="continuidade"?`<div class="print-only" id="printCont"></div>`:""}
+    ${kind==="instrumentos"?`<div class="print-only" id="printCert"></div>`:""}
     <div id="list-${kind}"></div>
     <button class="addbtn" onclick="addItem('${kind}')">+ Adicionar ${addLabel}</button>
   </section>`;
@@ -533,8 +552,8 @@ function photoField(path){
 function itemDefaults(kind){return {
   captores:{tipo:"",local:"",condicao:"",corrosao:"",fixacao:"",obs:"",foto:""},
   descidas:{material:"",secao:"",local:"",condicao:"",conexoes:"",corrosao:"",obs:"",foto:""},
-  continuidade:{a:"",b:"",trecho:"",valor:"",unid:(R.config&&R.config.contUnid)||"Ω",limite:(R.config&&R.config.contLimite!=null)?R.config.contLimite:"1",instr:"",obs:""},
-  instrumentos:{nome:"",modelo:"",serie:"",calib:"",validade:""},
+  continuidade:{a:"",b:"",trecho:"Captação",data:hoje(),operador:"",temp:"",umid:"",fotoOp:"",fotoSis:"",fotoDisp:"",valor:"",unid:(R.config&&R.config.contUnid)||"Ω",limite:(R.config&&R.config.contLimite!=null)?R.config.contLimite:"1",instr:"",obs:""},
+  instrumentos:{nome:"",modelo:"",serie:"",calib:"",validade:"",certImg:""},
   fotos:{legenda:"",img:""},
   ncManuais:{descricao:"",local:"",severidade:"Média",acao:""},
 }[kind];}
@@ -549,6 +568,77 @@ function renderList(kind){
   const arr=R[kind];
   if(!arr.length){el.innerHTML=`<div class="card" style="text-align:center;color:var(--muted)">Nenhum item. Toque em “Adicionar”.</div>`;return;}
   el.innerHTML=arr.map((it,i)=>renderItem(kind,it,i)).join("");
+  if(kind==="continuidade")fillLists();
+}
+function fillLists(){
+  const u=a=>[...new Set(a.map(x=>String(x||"").trim()).filter(Boolean))];
+  const set=(id,l)=>{const d=document.getElementById(id);if(d)d.innerHTML=l.map(v=>`<option value="${esc(v)}">`).join("");};
+  set("dl-pts",u(R.continuidade.flatMap(x=>[x.a,x.b])));set("dl-op",u(R.continuidade.map(x=>x.operador)));
+  set("dl-instr",u(R.instrumentos.map(instrLabel)));
+}
+const instrLabel=x=>[x.nome,x.modelo,x.serie?"s/n "+x.serie:""].filter(Boolean).join(" · ");
+function instrDe(it){const t=String(it.instr||"").trim().toLowerCase();if(!t)return null;return R.instrumentos.find(x=>instrLabel(x).toLowerCase()===t)||R.instrumentos.find(x=>x.nome&&t.includes(String(x.nome).toLowerCase()))||null;}
+function toOhm(v,u){return v*(u==="µΩ"?1e-6:u==="mΩ"?1e-3:1);}
+/* avisos de registro de cada medição */
+function contAvisosL(it){
+  const a=[];
+  if(num(it.valor)==null)return a;
+  if(!String(it.a||"").trim()||!String(it.b||"").trim())a.push("pontos A e B não informados");
+  if(num(it.temp)==null)a.push("falta a temperatura");
+  if(num(it.umid)==null)a.push("falta a umidade relativa");
+  if(!String(it.operador||"").trim())a.push("falta o operador");
+  if(!it.fotoOp)a.push("falta a foto do operador");
+  if(!it.fotoSis)a.push("falta a foto do sistema com os cabos esticados");
+  const ins=instrDe(it);
+  if(!String(it.instr||"").trim())a.push("instrumento não informado");
+  else if(!ins)a.push("instrumento não está cadastrado na aba 07 (sem calibração vinculada)");
+  else{
+    if(!ins.validade)a.push("instrumento sem validade de calibração");
+    else if(it.data&&ins.validade<it.data)a.push("calibração do instrumento VENCIDA na data da medição ("+fmtData(ins.validade)+")");
+    if(!ins.certImg)a.push("falta o certificado de calibração do instrumento");
+  }
+  const l=num(it.limite);if(l!=null&&toOhm(l,it.unid)>1+1e-9)a.push("limite acima de 1 Ω, que é o da norma");
+  return a;
+}
+function contAvisos(it){const a=contAvisosL(it);return a.length?`<ul class="hint" style="margin:6px 0 0 16px;padding:0;color:#B7791F">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:(num(it.valor)!=null?`<div class="hint" style="color:#2C7A4B">✓ registro completo</div>`:"");}
+
+/* parecer automático pela NBR 5419 (regras determinísticas, sem IA generativa) */
+function parecerNorma(){
+  const M=R.continuidade.filter(x=>num(x.valor)!=null),bad=M.filter(isNCcont),sit=(R.config||{}).situacaoNorma||"";
+  const adq=R.adequacao||{},ADQ={descidasMin:"Número mínimo de descidas (≥ 2)",espacamento:"Espaçamento entre descidas conforme o NP",distribuicao:"Distribuição das descidas no perímetro",anel:"Eletrodo de aterramento em anel (arranjo B)",conexaoEnsaio:"Conexões de ensaio (~1,5 m)",captacao:"Cobertura da captação",equipotencial:"Equipotencialização / DPS"};
+  const naoAt=Object.keys(ADQ).filter(k=>adq[k]==="Não atende").map(k=>ADQ[k]);
+  const regs=[];R.continuidade.forEach((x,i)=>{const av=contAvisosL(x);if(av.length)regs.push(`Medição ${String(i+1).padStart(2,"0")} (${x.a||"A"} → ${x.b||"B"}): ${av.join("; ")}`);});
+  // ordem de grandeza por subsistema
+  const ordem=[];const g={};M.forEach(x=>{const o=toOhm(num(x.valor),x.unid);if(o>0)(g[x.trecho||"—"]=g[x.trecho||"—"]||[]).push(o)});
+  Object.keys(g).forEach(k=>{const a=g[k];if(a.length>1&&Math.max(...a)/Math.min(...a)>10)ordem.push(k)});
+  let nivel="na",titulo="",linhas=[],req=[];
+  if(!sit){return {nivel:"na",titulo:"Selecione se o sistema está na norma nova ou na antiga.",linhas:[],req:[],regs,ordem}}
+  if(!M.length){return {nivel:"na",titulo:"Sem medições de continuidade lançadas.",linhas:["Lance os valores medidos para o parecer automático."],req:[],regs,ordem}}
+  const okN=M.length-bad.length;
+  if(sit==="nova"){
+    if(bad.length||naoAt.length){nivel="bad";titulo="NÃO ATENDE à NBR 5419:2026";
+      if(bad.length)linhas.push(`${bad.length} de ${M.length} medições de continuidade ficaram acima do limite: ${bad.map(x=>`${x.a||"A"} → ${x.b||"B"} (${x.valor} ${x.unid})`).join("; ")}.`);
+      naoAt.forEach(x=>linhas.push("Adequação marcada como “Não atende”: "+x+"."));
+      req.push("Corrigir as conexões/condutores dos trechos acima do limite e repetir a medição.");}
+    else{nivel=(regs.length||ordem.length)?"warn":"ok";titulo=(regs.length||ordem.length)?"Atende nos valores medidos, com pendências de registro":"ATENDE à NBR 5419:2026 nas medições de continuidade";
+      linhas.push(`${okN} de ${M.length} medições de continuidade dentro do critério (≤ 1 Ω, ensaio a 4 fios com corrente ≥ 1 A, NBR 5419-3:2026, Anexo F).`);}
+  }else{
+    nivel="warn";titulo="Sistema na NORMA ANTIGA — adequação necessária para atender à NBR 5419:2026";
+    linhas.push(`${okN} de ${M.length} medições de continuidade estão dentro de 1 Ω${bad.length?"; "+bad.length+" estão acima":""}. A continuidade medida não basta para declarar atendimento: o projeto precisa seguir a norma vigente.`);
+    if(R.instalacao.normaOrigem)linhas.push("Edição de origem informada: "+R.instalacao.normaOrigem+".");
+    naoAt.forEach(x=>req.push(x+" — adequar."));
+    if(bad.length)req.push("Corrigir os trechos de continuidade acima do limite e repetir a medição.");
+    ["Nível de proteção (NP) definido por gerenciamento de risco, conforme a NBR 5419-2","Mínimo de 2 descidas e espaçamento conforme o NP","Eletrodo de aterramento (anel/arranjo B ou equivalente) com continuidade verificada","Conexões de ensaio e equipotencialização com DPS","Medição de continuidade a 4 fios, corrente ≥ 1 A, com instrumento calibrado"].forEach(x=>{if(!req.some(r=>r.startsWith(x.slice(0,20))))req.push(x+" (conferir).")});
+  }
+  if(ordem.length)linhas.push("Atenção: valores do mesmo subsistema com ordens de grandeza muito diferentes ("+ordem.join(", ")+"). A norma pede trechos semelhantes na mesma ordem de grandeza; reveja as medições.");
+  return {nivel,titulo,linhas,req,regs,ordem};
+}
+function renderNormaParecer(){
+  const el=document.getElementById("normaParecer");if(!el)return;const P=parecerNorma(),c={ok:"#2C7A4B",warn:"#B7791F",bad:"#B23A2E",na:"#5A6472"}[P.nivel];
+  el.innerHTML=`<div style="border:1.5px solid ${c};border-radius:8px;padding:10px 12px"><b style="color:${c}">${esc(P.titulo)}</b>
+    ${P.linhas.map(x=>`<p class="hint" style="margin:6px 0 0">${esc(x)}</p>`).join("")}
+    ${P.req.length?`<p class="hint" style="margin:8px 0 2px"><b>O que é preciso para atender:</b></p><ul class="hint" style="margin:0 0 0 16px;padding:0">${P.req.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    ${P.regs.length?`<p class="hint" style="margin:8px 0 2px"><b>Pendências de registro:</b></p><ul class="hint" style="margin:0 0 0 16px;padding:0;color:#B7791F">${P.regs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`;
 }
 
 function wrap(label,control){return `<div><label>${label}</label>${control}</div>`;}
@@ -587,22 +677,32 @@ function renderItem(kind,it,i){
       <select class="unit" data-list="${kind}" data-i="${i}" data-f="unid">${["µΩ","mΩ","Ω"].map(u=>`<option ${u===it.unid?"selected":""}>${u}</option>`).join("")}</select></div>`;
     const readL=`<div class="readout"><input type="number" step="0.001" data-list="${kind}" data-i="${i}" data-f="limite" value="${esc(it.limite)}" placeholder="—">
       <span class="unit">${esc(it.unid||"mΩ")}</span></div>`;
+    const av=contAvisos(it);
     body=`<div class="grid">
-      <div class="span2">${wrap("Trecho / subsistema",ctlSel(kind,i,"trecho",["Captação","Descida","Aterramento","Equipotencialização","Armadura estrutural (natural)","Outro"],it.trecho))}</div>
-      ${wrap("Ponto A",ctlInput(kind,i,"a",it.a,"Ex.: captor cumeeira"))}
-      ${wrap("Ponto B",ctlInput(kind,i,"b",it.b,"Ex.: barramento de terra"))}
-      ${wrap("Valor medido",readV)}
+      <div class="span2">${wrap("Subsistema",ctlSel(kind,i,"trecho",["Captação","Descida","Aterramento","Equipotencialização","Armadura estrutural (natural)","Outro"],it.trecho))}</div>
+      <div class="span2"><p class="hint" style="margin:0">Escreva os dois pontos entre os quais a continuidade foi medida, do jeito que você quiser. Ex.: <b>Grade da ala direita</b> → <b>Grade da ala esquerda</b>.</p></div>
+      ${wrap("Do ponto (A)",`<input list="dl-pts" data-list="${kind}" data-i="${i}" data-f="a" value="${esc(it.a)}" placeholder="Ex.: grade da ala direita">`)}
+      ${wrap("Até o ponto (B)",`<input list="dl-pts" data-list="${kind}" data-i="${i}" data-f="b" value="${esc(it.b)}" placeholder="Ex.: grade da ala esquerda">`)}
+      ${wrap("Resistência de continuidade medida",readV)}
       ${wrap("Limite (mesma unidade)",readL)}
-      ${wrap("Instrumento",ctlInput(kind,i,"instr",it.instr,"Micro-ohmímetro"))}
-      ${wrap("Resultado",`<div style="padding-top:6px">${contFlag(it)}</div>`)}
-      <div class="span2">${wrap("Observações",ctlArea(kind,i,"obs",it.obs,"Detalhes…"))}</div></div>`;
+      ${wrap("Data da medição",ctlInput(kind,i,"data",it.data,"","date"))}
+      ${wrap("Operador",`<input list="dl-op" data-list="${kind}" data-i="${i}" data-f="operador" value="${esc(it.operador)}" placeholder="Nome de quem mediu">`)}
+      ${wrap("Temperatura ambiente (°C)",ctlInput(kind,i,"temp",it.temp,"Ex.: 32","number","0.1"))}
+      ${wrap("Umidade relativa (%)",ctlInput(kind,i,"umid",it.umid,"Ex.: 78","number","1"))}
+      <div class="span2">${wrap("Instrumento (da aba 07)",`<input list="dl-instr" data-list="${kind}" data-i="${i}" data-f="instr" value="${esc(it.instr)}" placeholder="Escolha ou digite o instrumento">`)}</div>
+      <div class="span2">${wrap("Resultado desta medição",`<div style="padding-top:6px">${contFlag(it)}</div><div id="av-${i}">${av}</div>`)}</div>
+      <div class="span2">${wrap("Observações",ctlArea(kind,i,"obs",it.obs,"Detalhes…"))}</div>
+      <div class="span2">${itemPhoto(kind,i,it.fotoOp,"fotoOp","Foto do operador medindo")}</div>
+      <div class="span2">${itemPhoto(kind,i,it.fotoSis,"fotoSis","Foto do sistema (cabos esticados e pontos de medição)")}</div>
+      <div class="span2">${itemPhoto(kind,i,it.fotoDisp,"fotoDisp","Foto do display do instrumento (valor medido)")}</div></div>`;
   }else if(kind==="instrumentos"){
     body=`<div class="grid">
       ${wrap("Instrumento",ctlInput(kind,i,"nome",it.nome,"Ex.: micro-ohmímetro"))}
       ${wrap("Modelo / fabricante",ctlInput(kind,i,"modelo",it.modelo))}
       ${wrap("Nº de série",ctlInput(kind,i,"serie",it.serie))}
       ${wrap("Certificado de calibração",ctlInput(kind,i,"calib",it.calib,"Nº"))}
-      ${wrap("Validade da calibração",ctlInput(kind,i,"validade",it.validade,"","date"))}</div>`;
+      ${wrap("Validade da calibração",ctlInput(kind,i,"validade",it.validade,"","date"))}
+      <div class="span2">${itemPhoto(kind,i,it.certImg,"certImg","Foto/scan do certificado de calibração","certthumb")}</div></div>`;
   }else if(kind==="fotos"){
     body=`<div class="grid"><div class="span2">${itemPhoto(kind,i,it.img,"img")}</div>
       <div class="span2">${wrap("Legenda",ctlInput(kind,i,"legenda",it.legenda,"Descrição da foto"))}</div></div>`;
@@ -611,12 +711,12 @@ function renderItem(kind,it,i){
 }
 
 /* fotos de item */
-function itemPhoto(kind,i,val,field){
-  const id=`ph-${kind}-${i}`;
-  return `<label>Foto</label>
+function itemPhoto(kind,i,val,field,lab,cls){
+  const id=`ph-${kind}-${i}-${field}`;
+  return `<label>${lab||"Foto"}</label>
     <label class="photobox">${val?"Trocar foto":"Selecionar foto"}
       <input type="file" accept="image/*" onchange="setItemPhoto('${kind}',${i},'${field}',this)"></label>
-    <div class="thumbwrap" id="${id}" ${val?"":'style="display:none"'}>
+    <div class="thumbwrap ${cls||""}" id="${id}" ${val?"":'style="display:none"'}>
       ${val?`<img src="${val}"><button class="iconbtn" onclick="clearItemPhoto('${kind}',${i},'${field}')">✕</button>`:""}</div>`;
 }
 
@@ -703,6 +803,8 @@ function computeStatus(){
       `<div class="nc-row"><span class="src">${x.src}</span><div class="txt"><b>${esc(x.label)}</b>${esc(x.det)}</div></div>`).join("")
       : `<div class="nc-empty">✓ Nenhuma não conformidade detectada automaticamente nos itens preenchidos.</div>`;
   }
+  renderNormaParecer();
+  document.querySelectorAll('[id^="av-"]').forEach(e=>{const i=+e.id.slice(3);if(R.continuidade[i])e.innerHTML=contAvisos(R.continuidade[i]);});
   fillPrint(nc);
 }
 
@@ -710,11 +812,11 @@ function computeStatus(){
 function resize(file,cb){
   const rd=new FileReader();
   rd.onload=e=>{const img=new Image();img.onload=()=>{
-    const max=1400;let w=img.width,h=img.height;
+    const max=1200;let w=img.width,h=img.height;
     if(w>h&&w>max){h=Math.round(h*max/w);w=max;}else if(h>=w&&h>max){w=Math.round(w*max/h);h=max;}
     const c=document.createElement("canvas");c.width=w;c.height=h;
     c.getContext("2d").drawImage(img,0,0,w,h);
-    try{cb(c.toDataURL("image/jpeg",0.72));}catch(_){cb(e.target.result);}
+    try{cb(c.toDataURL("image/jpeg",0.7));}catch(_){cb(e.target.result);}
   };img.onerror=()=>cb(e.target.result);img.src=e.target.result;};
   rd.readAsDataURL(file);
 }
@@ -764,7 +866,7 @@ function autosaveDeb(){clearTimeout(saveT);saveT=setTimeout(autosave,400);}
 /* ---------------- persistência ---------------- */
 const OBRA=new URLSearchParams(location.search).get("obra")||"",DKEY="spda_draft"+(OBRA?"_"+OBRA:"");
 function autosave(){try{localStorage.setItem(DKEY,JSON.stringify(R));
-  if(OBRA){const m=JSON.parse(localStorage.getItem("aks_spda_done")||"{}");m[OBRA]={cliente:(R.cliente&&R.cliente.nome)||"",at:new Date().toISOString(),fotos:(R.fotos||[]).length};localStorage.setItem("aks_spda_done",JSON.stringify(m));}}catch(_){}}
+  if(OBRA){const m=JSON.parse(localStorage.getItem("aks_spda_done")||"{}");m[OBRA]={cliente:(R.cliente&&R.cliente.nome)||"",at:new Date().toISOString(),fotos:(R.fotos||[]).length};localStorage.setItem("aks_spda_done",JSON.stringify(m));}}catch(_){toast("Memória do aparelho cheia: toque em Salvar para guardar o arquivo e não perder as fotos.");}}
 function loadDraft(){try{const s=localStorage.getItem(DKEY);if(s)return JSON.parse(s);}catch(_){}return null;}
 
 function hydrate(){
@@ -900,8 +1002,35 @@ function fillPrint(nc){
       <div class="f"><b>CREA / ART</b><span>${esc(p.crea||e.crea||"—")}${p.art?" · ART "+esc(p.art):""}</span></div>
     </div>
     <div class="pc-verdict">${esc(sit)}${nc.length?`  ·  ${nc.length} não conformidade(s)`:""}</div>`;
+  printContinuidade();printCert();
   document.getElementById("printFoot").innerHTML=
     `${esc(e.nome||"")} · ${esc(m.numero||"")} · Emitido em ${fmtData(p.dataEmissao)} · Relatório de inspeção de SPDA conforme ABNT NBR 5419`;
+}
+
+/* impressão A4: medições de continuidade e certificados */
+function printContinuidade(){
+  const el=document.getElementById("printCont");if(!el)return;
+  const M=R.continuidade;if(!M.length){el.innerHTML="";return;}
+  const P=parecerNorma(),c={ok:"#1b6b3e",warn:"#8a5a00",bad:"#a12a20",na:"#444"}[P.nivel];
+  const res=it=>{const v=num(it.valor),l=num(it.limite);return v==null?"—":l==null?"medido":(v>l?"NÃO CONFORME":"CONFORME");};
+  const rows=M.map((it,i)=>`<tr><td>${String(i+1).padStart(2,"0")}</td><td>${esc(it.trecho||"")}</td><td>${esc(it.a||"—")} → ${esc(it.b||"—")}</td><td>${esc(it.valor||"—")} ${esc(it.unid||"")}</td><td>${esc(it.limite||"—")} ${esc(it.unid||"")}</td><td><b>${res(it)}</b></td></tr>`).join("");
+  const cards=M.map((it,i)=>{const ins=instrDe(it);
+    const ph=(src,l)=>`<div class="pcph"><div class="pcl">${l}</div>${src?`<img src="${src}">`:`<div class="pcno">sem foto</div>`}</div>`;
+    return `<div class="pcmed"><div class="pcmh"><span>MEDIÇÃO ${String(i+1).padStart(2,"0")} · ${esc(it.trecho||"")}</span><span>${res(it)}</span></div>
+      <table class="pcmt"><tr><td><b>Do ponto</b> ${esc(it.a||"—")}</td><td><b>Até o ponto</b> ${esc(it.b||"—")}</td></tr>
+      <tr><td><b>Resistência medida</b> ${esc(it.valor||"—")} ${esc(it.unid||"")} <span class="mut">(limite ${esc(it.limite||"—")} ${esc(it.unid||"")})</span></td><td><b>Data</b> ${fmtData(it.data)}</td></tr>
+      <tr><td><b>Temperatura</b> ${it.temp!==""&&it.temp!=null?esc(it.temp)+" °C":"—"} · <b>Umidade relativa</b> ${it.umid!==""&&it.umid!=null?esc(it.umid)+" %":"—"}</td><td><b>Operador</b> ${esc(it.operador||"—")}</td></tr>
+      <tr><td colspan="2"><b>Instrumento</b> ${esc(it.instr||"—")}${ins?` · certificado ${esc(ins.calib||"—")} · validade ${fmtData(ins.validade)}`:""}</td></tr>
+      ${it.obs?`<tr><td colspan="2"><b>Obs.</b> ${esc(it.obs)}</td></tr>`:""}</table>
+      <div class="pcphs">${ph(it.fotoOp,"Operador")}${ph(it.fotoSis,"Sistema · cabos esticados")}${ph(it.fotoDisp,"Display do instrumento")}</div></div>`;}).join("");
+  el.innerHTML=`<div class="pcresumo"><div class="pcpar" style="border-color:${c};color:${c}">${esc(P.titulo)}</div>
+    ${P.linhas.map(x=>`<p>${esc(x)}</p>`).join("")}${P.req.length?`<p><b>Para atender à norma:</b></p><ul>${P.req.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    <table class="pcres"><thead><tr><th>Nº</th><th>Subsistema</th><th>Trecho medido</th><th>Medido</th><th>Limite</th><th>Resultado</th></tr></thead><tbody>${rows}</tbody></table></div>${cards}`;
+}
+function printCert(){
+  const el=document.getElementById("printCert");if(!el)return;
+  const L=R.instrumentos.filter(x=>x.certImg);
+  el.innerHTML=L.length?`<div class="pcertt">ANEXO — CERTIFICADOS DE CALIBRAÇÃO</div>`+L.map(x=>`<div class="pcert"><div class="pcmh"><span>${esc(instrLabel(x)||"Instrumento")}</span><span>Cert. ${esc(x.calib||"—")} · validade ${fmtData(x.validade)}</span></div><img src="${x.certImg}"></div>`).join(""):"";
 }
 
 /* ---------------- init ---------------- */
