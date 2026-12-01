@@ -102,6 +102,7 @@ textarea.mono{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:150
 canvas#sg{width:100%;height:210px;border:2px dashed #9aa7bd;border-radius:14px;background:#fff;touch-action:none;display:block}
 .big{font-size:22px;font-weight:800}
 a.b{color:#fff!important;text-decoration:none!important;display:inline-block;text-align:center}
+#hrec .hb{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}#hrec .hb.al{background:#fbbf24;color:#451a03;box-shadow:0 0 0 3px rgba(251,191,36,.35);animation:aksPul 1.2s infinite}@keyframes aksPul{0%,100%{box-shadow:0 0 0 2px rgba(251,191,36,.3)}50%{box-shadow:0 0 0 7px rgba(251,191,36,.55)}}#hrec .hb.q{background:rgba(255,255,255,.18);color:#fff;font-weight:600}
 header{padding-top:calc(14px + env(safe-area-inset-top))!important}
 nav button{font-size:10.5px;color:var(--c,#475569);background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.25)}nav button .ne{font-size:21px;line-height:22px;height:22px}nav button.on{color:#fff;background:var(--c,#1d63e0);border-color:var(--c,#1d63e0);box-shadow:0 4px 12px rgba(7,22,51,.22)}
 nav{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
@@ -110,7 +111,7 @@ html,body{overflow-x:hidden}
 </style>
 </head>
 <body>
-<header><img id="hlogo" alt="" style="display:none"><div style="min-width:0"><h1>Gestão AKS</h1><small id="hsub"></small></div><div class="hcomp" id="hcomp" onclick="escolheEmpresa()" style="cursor:pointer"></div></header>
+<header><img id="hlogo" alt="" style="display:none"><div style="min-width:0"><h1>Gestão AKS</h1><small id="hsub"></small></div><div id="hrec" style="margin-left:auto;flex:none"></div><div class="hcomp" id="hcomp" onclick="escolheEmpresa()" style="cursor:pointer"></div></header>
 <nav id="nav"></nav>
 <main id="main"></main>
 <div id="ovl"></div>
@@ -611,7 +612,7 @@ async function pdf(id,tipo,modo){const p=getP(id);if(!p)return;preW(modo);
 /* ===== TELAS ===== */
 const ICONS={bc:'<path d="M6 3v18M10 3v18M14 12h6M2 12h4"/>',ret:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',qp:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/>',cap:'<path d="M4 12h6M14 12h6M10 5v14M14 5v14"/>',kpr:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/>',kp:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',hoje:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',orc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',os:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/>',fis:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',fin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 1.9 0 2.6 5 1.4 5 4 0 1.1-1.1 1.9-2.5 1.9-1.1 0-2.1-.5-2.7-1.3M12 6.5V8m0 8v1.5"/>',cfg:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 const UI={};
-function head(){const L=LAB();$('#hcomp').style.display='none';{const ok=S.sync&&S.sync.cod&&SYS.ok&&!/^Sem conex/.test(SYS.msg),h=$('#hsub');h.innerHTML=S.sync&&S.sync.cod?(ok?'<span style="color:#22c55e;font-size:15px">●</span> <span style="color:#bbf7d0;font-weight:600">Sincronizado com a equipe</span>':'<span style="color:#facc15">●</span> Conectando à equipe…'):'○ Sem sincronizar'};const i=$('#hlogo');i.src=LOGO_PADRAO;i.style.display=''}
+function head(){const L=LAB();try{recHead()}catch(e){}$('#hcomp').style.display='none';{const ok=S.sync&&S.sync.cod&&SYS.ok&&!/^Sem conex/.test(SYS.msg),h=$('#hsub');h.innerHTML=S.sync&&S.sync.cod?(ok?'<span style="color:#22c55e;font-size:15px">●</span> <span style="color:#bbf7d0;font-weight:600">Sincronizado com a equipe</span>':'<span style="color:#facc15">●</span> Conectando à equipe…'):'○ Sem sincronizar'};const i=$('#hlogo');i.src=LOGO_PADRAO;i.style.display=''}
 const NAVC={cm:'#0d9488',oe:'#f59e0b',rl:'#0284c7',hoje:'#1d63e0',emp:'#1d63e0',grp:'#0f766e',po:'#7c3aed',orc:'#7c3aed',kp:'#7c3aed',os:'#d97706',ob:'#d97706',rel:'#0891b2',fis:'#0e7490',ret:'#e11d48',fin:'#16a34a',cfg:'#475569',kpr:'#c026d3',cap:'#ea580c',qp:'#4f46e5',bc:'#0d9488'};
 const HOMET=()=>['emp','grp','oe','rl'].includes(S.tab);
 const NAVE={oe:'📝',rl:'🗂️',hoje:'🏠',emp:'🏢',grp:'📊',po:'📄',orc:'📄',kp:'📄',os:'🛠️',ob:'🏗️',rel:'📋',fis:'🧾',ret:'📦',fin:'💰',cfg:'⚙️',kpr:'🏷️',cap:'🔋',qp:'🔌',cm:'🎛️',bc:'⚡'};
@@ -1294,7 +1295,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=94;
+const APPV=95;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
@@ -2448,6 +2449,10 @@ function recEnvia(){const t=(($('#rc_txt')||{}).value||'').trim(),para=($('#rc_p
  if(zap){if(p&&soDig(p.wa||'').length>=10)window.open(waLink(p.wa,'🟡 *RECADO para '+para+'*\n\nDe: '+eu+'\n\n'+t+'\n\nAbra a Gestão AKS:\n'+AN_URL),'_blank');else toast('Cadastre o WhatsApp de '+para+' em "E-mails do administrativo" (dentro de uma proposta).')}}
 function recLi(id){const r=RC().find(x=>x.id===id);if(!r)return;r.lido=true;r.lidoEm=new Date().toISOString();save();render();recAbre()}
 function recResp(id){const r=RC().find(x=>x.id===id);if(!r)return;recLi(id);setTimeout(()=>{recAbre();const s=$('#rc_para');if(s)s.value=r.de;const t=$('#rc_txt');if(t)t.focus()},50)}
+
+function recHead(){const e=$('#hrec');if(!e)return;const L=recNaoLidos();
+ if(!L.length){e.innerHTML=`<span class="hb q" onclick="recAbre()">💬 Recados</span>`;return}
+ const u=L[0];e.innerHTML=`<span class="hb al" onclick="recAbre()">🚨 Recado · ${esc(u.para)}${L.length>1?' ('+L.length+')':''}</span>`}
 
 // ===== PAINÉIS: quadro de comando de motores/bombas (calcula componentes, gabinete e preço) =====
 const CM_CV=[0.25,0.33,0.5,0.75,1,1.5,2,3,4,5,6,7.5,10,12.5,15,20,25,30,40,50,60,75,100];
