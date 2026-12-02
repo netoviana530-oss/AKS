@@ -354,6 +354,62 @@ function nfAbre(id){const p=getP(id);copia(nfTexto(p));toast('Dados da nota copi
 const b64b=u=>Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0));
 function jpgDe(src){try{if(!src||!/^data:image\/jpe?g/.test(src))return null;const b=b64b(src),i=jpgInfo(b);return i&&i.c===3?{b,w:i.w,h:i.h}:null}catch(e){return null}}
 
+
+/* desenho técnico em linha: QGBT, quadro de comando, painel autoportante, banco de capacitores e caixa de comando (capa da Painéis) */
+function desPain(p,X0,base,s,C,A){
+  const X=x=>X0+x*s,Y=y=>base-y*s,LW=lw=>lw*Math.max(.7,s);
+  const R=(x,y,w,h,lw,c)=>p.rect(X(x),Y(y+h),w*s,h*s,null,c||C,LW(lw||1.1));          // y = base do retângulo, sobe
+  const L=(x1,y1,x2,y2,lw,c)=>p.line(X(x1),Y(y1),X(x2),Y(y2),c||C,LW(lw||.8));
+  const D=(x1,y1,x2,y2,c)=>{const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/5));for(let i=0;i<n;i+=2){L(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n,x1+(x2-x1)*Math.min(n,i+1)/n,y1+(y2-y1)*Math.min(n,i+1)/n,.5,c||A)}};
+  const O=(cx,cy,r,lw,c)=>{let a=0,px=cx+r,py=cy;for(let i=1;i<=20;i++){a=i*Math.PI/10;const nx=cx+r*Math.cos(a),ny=cy+r*Math.sin(a);L(px,py,nx,ny,lw||.8,c);px=nx;py=ny}};
+  const hatch=(x,y,w,h)=>{for(let i=3;i<h;i+=5)L(x+w,y+i,x+w-Math.min(w,5),y+i-Math.min(w,5)+2,.35,A)};
+  const louv=(x,y,w,n,gap)=>{for(let i=0;i<n;i++)L(x,y+i*gap,x+w,y+i*gap,.6)};
+  const cota=(x1,x2,y,t)=>{D(x1,y,x2,y);L(x1,y-4,x1,y+4,.6);L(x2,y-4,x2,y+4,.6);p.text(t,X((x1+x2)/2)-String(t).length*2.1,Y(y)-3,6.5,{c:A})};
+  const cotaV=(x,y1,y2,t)=>{D(x,y1,x,y2);L(x-4,y1,x+4,y1,.6);L(x-4,y2,x+4,y2,.6);p.text(t,X(x)+4,Y((y1+y2)/2),6.5,{c:A})};
+  const door=(x,y,w,h,hx)=>{R(x,y,w,h,1);R(x+3,y+3,w-6,h-6,.5);O(x+(hx||w-9),y+h/2,2.2,.8);L(x+(hx||w-9),y+h/2-9,x+(hx||w-9),y+h/2+9,1.4)};
+  const base0=12;
+  // chão tracejado
+  D(-22,0,603,0);
+  // 1) QGBT autoportante  (x 0..92, h 205)
+  {const x=0,w=92,h=205;R(x,0,w,base0,1);R(x,base0,w,h-base0,1.5);hatch(x+w,base0,0,h-base0);
+   door(x+5,base0+5,w-10,70,w-22);door(x+5,base0+78,w-10,62,w-22);
+   // medidores
+   [[24,base0+120],[46,base0+120],[68,base0+120]].forEach(([cx,cy])=>{O(cx,cy,8,.9);L(cx,cy,cx+4,cy+4,.8);O(cx,cy,4.5,.5)});
+   // chaves / disjuntores abertos
+   R(x+14,base0+88,64,10,.7);for(let i=0;i<4;i++){R(x+18+i*15,base0+90,8,6,.6);}
+   R(x+14,base0+104,64,6,.5);
+   louv(x+10,base0+148,w-20,6,4);R(x+10,base0+146,w-20,26,.7);
+   L(x+w/2,base0+175,x+w/2,h-8,.5);
+   cota(x,x+w,-22,'800'); cotaV(x-18,0,h,'2000')}
+  // 2) Quadro de comando sobre pedestal (x 128..196)
+  {const x=128,w=68,h=96,py=62;L(x+6,0,x+6,py,1.2);L(x+w-6,0,x+w-6,py,1.2);L(x+6,py*.5,x+w-6,py*.5,.6);L(x,0,x+12,0,1.2);L(x+w-12,0,x+w,0,1.2);
+   R(x,py,w,h,1.5);R(x+4,py+4,w-8,h-8,.6);hatch(x+w,py,0,h);
+   [[16,py+h-20,'#'],[30,py+h-20],[44,py+h-20]].forEach(a=>{O(x+a[0],a[1],4.2,.9);O(x+a[0],a[1],1.8,.5)});
+   O(x+w-16,py+h-20,5.5,.9);L(x+w-16,py+h-20,x+w-12,py+h-16,1);
+   R(x+10,py+h-52,w-20,14,.6);L(x+14,py+h-47,x+w-14,py+h-47,.4);L(x+14,py+h-43,x+w-24,py+h-43,.4);
+   [[18],[34],[50]].forEach(a=>{O(x+a[0],py+22,4.6,.9)});R(x+w-26,py+16,14,12,.8);L(x+w-24,py+22,x+w-14,py+22,1);
+   cota(x,x+w,-22,'600');cotaV(x+w+14,py,py+h,'800')}
+  // 3) Painel autoportante 3 colunas (x 232..382)
+  {const x=232,w=150,h=205,cw=w/3;R(x,0,w,base0,1);R(x,base0,w,h-base0,1.5);hatch(x+w,base0,0,h-base0);
+   R(x+4,h-40,w-8,32,.7);louv(x+8,h-36,w-16,6,4.6);
+   for(let i=0;i<3;i++){const cx=x+i*cw;if(i)L(cx,base0,cx,h-42,1);door(cx+4,base0+4,cw-8,h-base0-52,cw-16);
+     // brasão: janelinha de instrumento
+     R(cx+9,h-96,cw-24,24,.6);O(cx+cw/2-4,h-84,6,.7);L(cx+cw/2-4,h-84,cx+cw/2-1,h-81,.8);
+     R(cx+9,h-130,cw-24,14,.5);for(let k=0;k<3;k++)O(cx+16+k*12,h-123,3,.6)}
+   cota(x,x+w,-22,'1800')}
+  // 4) Banco de capacitores (x 418..516)
+  {const x=418,w=98,h=185;R(x,0,w,base0,1);R(x,base0,w,h-base0,1.5);hatch(x+w,base0,0,h-base0);
+   door(x+5,base0+5,w-10,h-base0-10,w-20);
+   R(x+14,h-48,w-34,32,.7);R(x+19,h-40,28,12,.5);for(let k=0;k<4;k++)O(x+56+k*9,h-34,3,.6);   // controlador
+   // capacitores (cilindros) visíveis em janela
+   R(x+14,h-130,w-34,70,.7);for(let r=0;r<2;r++)for(let k=0;k<4;k++){const cx=x+19+k*16.5,cy=h-122+r*31;R(cx,cy,11,24,.7);L(cx+2,cy+24,cx+9,cy+24,.5);L(cx+3,cy+27,cx+8,cy+27,.4)}
+   louv(x+12,base0+10,w-30,5,4.5);
+   cota(x,x+w,-22,'800')}
+  // 5) Caixa de comando de parede com porta aberta (x 548..600)
+  {const x=548,w=50,h=70,py=70;R(x,py,w,h,1.4);R(x+4,py+4,w-8,h-8,.6);
+   for(let i=0;i<3;i++)O(x+12+i*13,py+h-14,3.6,.8);R(x+8,py+10,w-16,22,.6);L(x+10,py+22,x+w-10,py+22,.4);L(x+w/2,py,x+w/2,py-30,.6);D(x-8,0,x+w+8,0);
+   L(x+8,py,x+8,py-20,1);L(x+w-8,py,x+w-8,py-20,1)}
+}
 function marca(pg){const C=[226,233,246],cx=PW/2,cy=PH/2+20,k=1.9;const P=(pts,lw)=>{for(let i=0;i<pts.length-1;i++)pg.line(cx+pts[i][0]*k,cy+pts[i][1]*k,cx+pts[i+1][0]*k,cy+pts[i+1][1]*k,C,lw||3)};
   P([[-22,-95],[-22,-40],[-70,45],[-62,60],[62,60],[70,45],[22,-40],[22,-95],[-22,-95]]);P([[-38,-100],[38,-100]]);P([[-52,15],[52,15]],2.2);
   P([[-30,35],[-18,25],[-6,35],[6,25],[18,35],[30,25]],2);
@@ -433,6 +489,17 @@ function Doc(titulo,numero,sub,emp){
   d.capa=function(o){const p=mkPage();p._capa=true;pages.unshift(p);const NV=[8,28,64],AZ2=[11,61,145],BR=[255,255,255],CL=[170,196,238],foto=jpgDe(o.foto),CL0=CL,AM0=AM;
     const logoDraw=(x,y,maxw,h,dark)=>{const lg=jpgDe(dark?(o.logoE||o.logo):(o.logoW||o.logo));let yy=y;if(lg){const ix=imgs.length;imgs.push(lg);const w=Math.min(280,lg.w*84/lg.h),hh=lg.h*w/lg.w;p.img('Im'+ix,(PW-w)/2,y,w,hh);yy=y+hh+10}
 };
+    if(o.estilo==='P'){
+      p.rect(0,0,PW,PH,BR);const GF=[52,62,82],AC=[225,120,30],AZP=[11,61,145];
+      p.rect(0,0,PW,8,AZ);p.rect(PW*.33,0,PW*.33,8,VM);p.rect(PW*.66,0,PW*.34,8,AM);
+      logoDraw(0,44,210,62,false);
+      p.text('PROPOSTA',M+6,238,44,{b:1,c:AZP});p.text(o.pb2||'ORÇAMENTÁRIA',M+6,284,40,{b:1,c:AZP});p.rect(M+6,298,70,5,AM);
+      let y=334;wrapT(o.serv||'',W-20,14,true).slice(0,2).forEach(l=>{p.text(l,M+6,y,14,{b:1,c:TX});y+=19});
+      y+=6;p.text('Nº '+(o.num||''),M+6,y,12,{b:1,c:AZP});y+=19;p.text('Cliente: '+(o.cliente||'').slice(0,60),M+6,y,10.5,{c:CZ});y+=15;p.text('Emitida em '+(o.data||''),M+6,y,10.5,{c:CZ});
+      desPain(p,M+30,700,.76,GF,[150,160,180]);
+      p.text('QGBT  ·  QUADROS DE COMANDO  ·  PAINÉIS  ·  BANCO DE CAPACITORES',M+6,PH-86,8,{b:1,c:GF});
+      p.line(M+6,PH-76,PW-M-6,PH-76,[200,206,218],.6);
+      p.text((o.razao||'').toUpperCase(),M+6,PH-58,9,{b:1,c:AZP});p.text(o.sub||'',M+6,PH-45,8,{c:CZ});return}
     if(o.estilo==='B'){
       const PY=440,PH2=290;p.rect(0,0,PW,PH,BR);
       if(foto){const ix=imgs.length;imgs.push(foto);const sc=Math.max(PW/foto.w,PH2/foto.h),w=foto.w*sc,h=foto.h*sc;p.img('Im'+ix,(PW-w)/2,PY+(PH2-h)/2,w,h);p.rect(0,0,PW,PY,BR);p.rect(0,PY+PH2,PW,PH-PY-PH2,BR)}
@@ -571,9 +638,11 @@ function Doc(titulo,numero,sub,emp){
 function blocoCli(d,p){const c=cli(p.cli);d.sec('Cliente');d.kv([['Razão social',c.nome],['CNPJ/CPF',c.cnpj],['Contato',c.contato],['Telefone',c.wa],['E-mail',c.email],['Redes sociais',c.redes],['Endereço',c.end]])}
 const linhaItens=p=>p.itens.map((i,n)=>[n+1,i.d,num(i.q),i.u||'un',brl(num(i.v)),brl(num(i.q)*num(i.v))]);
 function pdfProposta(p){const d=Doc('PROPOSTA COMERCIAL',p.num,'Emitida em '+fd(p.enviada||p.criada)),L=LAB();d.sec('Dados da contratada');d.kv([['Razão social',L.razao],['CNPJ',L.cnpj||S.cfg.grupo.cnpj],['Endereço',[L.end,L.cidade].filter(Boolean).join(' - ')],['Telefone',L.tel],['E-mail',L.email],['Responsável',[L.resp,L.crea].filter(Boolean).join(' - ')]]);d.y+=8;blocoCli(d,p);d.y+=14;atencaoBox(d);
+  kPar(d,ABERT_PAD.replace('{empresa}',String(L.fantasia||L.razao||'Automattic Lab').toUpperCase()));d.y+=8;
   d.sec('Escopo e valores');d.tab([{t:'#',w:.5},{t:'Descrição',w:5},{t:'Qtd',w:.9,al:'r'},{t:'Un',w:.8},{t:'V. unit.',w:1.5,al:'r'},{t:'Total',w:1.7,al:'r'}],linhaItens(p));
   d.livre(40);d.pg.rect(d.M,d.y,d.W,30,[238,243,255],[205,212,225],.6);d.pg.text('VALOR TOTAL',d.M+10,d.y+20,10,{b:1});d.pg.text(brl(total(p)),PW-d.M-10,d.y+21,14,{b:1,al:'r',c:[11,61,145]});d.y+=44;
   d.sec('Condições');d.kv([['Validade da proposta','até '+fd(p.valido)],['Prazo de execução',p.prazo],['Pagamento',(L.pagDias||15)+' dias após a emissão da nota fiscal'+(L.pix?' - PIX '+L.pix:'')+(L.banco?' - '+L.banco:'')],['Observações',p.obs],['Entregáveis','Relatório técnico de ensaio com resultado (aprovado/reprovado) por item e ART do responsável técnico.']]);
+  d.livre(100);kPar(d,'Atenciosamente,\n\n'+[L.resp,L.crea].filter(Boolean).join('\n'));d.y+=6;
   d.assin([labBloco(),{nome:cli(p.cli).nome.slice(0,34),papel:'Cliente - aceite e assinatura digital',linha:'Data: ____/____/______',linha2:'Assinar digitalmente (gov.br, ClickSign etc.)'}]);if(L.labCapa!=='nenhuma')d.capa({estilo:(UI.lcapa||L.labCapaE||'E'),lab:true,foto:L.fundo,logoE:UI.kLogoL,logoW:UI.kLogoW,logoGW:UI.kLogoGW,logoW:UI.kLogoW,fotoE:UI.kFotoL,logoG:UI.kLogoG,logo:L.logo,serv:(p.itens&&p.itens[0]?'Ensaios elétricos - '+p.itens.length+' item(ns)':'Ensaios elétricos'),num:p.num,cliente:cli(p.cli).nome,data:fd(p.enviada||p.criada),razao:L.razao||L.fantasia});return d.fim()}
 function pdfOS(p){const o=p.os,L=LAB(),d=Doc('ORDEM DE SERVIÇO',o.num,'Proposta '+p.num+' - '+fd(o.criada));blocoCli(d,p);
   d.kv([['Pedido do cliente',p.aprov&&p.aprov.po],['Prazo de execução',p.prazo]]);
@@ -1064,7 +1133,8 @@ const KVAR_RAZAO=()=>S.cfg.lab.kvarRazao||'KVAR AUTOMATIC ENGENHARIA & AUTOMAÇ�
 const KP=()=>S.kp||(S.kp=[]);
 const getK=id=>KP().find(k=>k.id===id);
 const KST={rascunho:['Rascunho','w'],pronta:['Concluída · falta enviar','r'],enviada:['Enviada · em análise','b'],aprovada:['Aprovada','g'],recusada:['Não aprovada','r']};
-const KABERT='Prezados Senhores(a),\nEm atenção à sua solicitação, a KVAR AUTOMATIC, vem apresentar nossos preços e condições comerciais para execução dos serviços conforme segue.\n\nDesde já agradecemos por nos consultar, na realização desta cotação e nos encontramos a inteira disposição para quaisquer esclarecimentos.';
+const ABERT_PAD='Prezados Senhores(a),\nEm atenção à sua solicitação, a {empresa}, vem apresentar nossos preços e condições comerciais para execução dos serviços conforme segue.\n\nDesde já agradecemos por nos consultar, na realização desta cotação e nos encontramos a inteira disposição para quaisquer esclarecimentos.';
+const KABERT=ABERT_PAD.replace('{empresa}','KVAR AUTOMATIC');
 const KFECHO='Atenciosamente,\n\nMary Lucy A. Teixeira\nGerente Operacional\nEng.ª Eletricista.\nCREA – PA 17596';
 
 const KCAT0=[
@@ -1295,7 +1365,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=96;
+const APPV=97;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
@@ -2209,8 +2279,8 @@ function gabCard(){const x=PN().gabx||[];return `<div class="card"><details><sum
 /* ===== ORÇAMENTO DA PAINÉIS ===== */
 const PO_ESC={forn:['Fornecimento do painel (já inclui a montagem)','Fornecimento'],mm:['Material e montagem','Material e montagem'],mmi:['Material, montagem e instalação','Material, montagem e instalação']};
 const PO_ST={rascunho:['Rascunho','w'],enviada:['Enviada · em análise','b'],aprovada:['Aprovada','g'],recusada:['Não aprovada','r']};
-const PO_ABERT='Prezado(a) {cliente},\n\nA Painéis Automáticos, empresa do Grupo AKS, agradece a oportunidade e apresenta a sua proposta orçamentária para {servico}.\n\nOs painéis são montados conforme a norma ABNT NBR IEC 61439, com componentes de fabricantes reconhecidos, ensaios de rotina antes da entrega e acompanhamento do engenheiro responsável.';
-const PO_FECHO='Estamos à disposição para esclarecer qualquer ponto desta proposta e para ajustar o escopo à necessidade da sua instalação.\n\nAtenciosamente,';
+const PO_ABERT=ABERT_PAD.replace('{empresa}','PAINÉIS AUTOMÁTICOS');
+const poFecho=P=>'Atenciosamente,\n\n'+[P.resp,'Eng. Eletricista',P.crea].filter(Boolean).join('\n');
 const PO_COND=[['Prazo de entrega','{prazo}'],['Condições de pagamento','{pagamento}'],['Validade da proposta','Esta proposta é válida até {valido}.'],['Garantia','{garantia}'],['Impostos e frete','Os valores incluem os impostos incidentes sobre o fornecimento. O frete é por conta do contratante, salvo se indicado no escopo.'],['Responsabilidades','Alimentação elétrica, acesso ao local, obras civis e demais serviços não descritos no escopo são de responsabilidade do contratante. Alterações de escopo serão objeto de nova proposta.'],['Documentação','Acompanham o fornecimento o diagrama unifilar, os relatórios dos ensaios de rotina e a ART do responsável técnico.']];
 function poL(){const p=PN();if(!p.o)p.o=[];return p.o}
 const getPO=id=>poL().find(x=>x.id===id);
@@ -2225,7 +2295,7 @@ const poArq=o=>{const c=cli(o.cli),sig=String(c.nome).replace(/[^A-Za-z0-9]/g,''
 // cria o rascunho a partir de uma calculadora: itens + totais
 function poDe(kind,R,I){const eqC=R.mat+R.perdaV+R.frete,f=R.custo>0?eqC/R.custo:1,vr=R2(R.venda),eq=R2(R.venda*f),mo=R2(vr-eq);
  const esc=kind==='bc'?bcEscopo(R):kind==='cm'?cmEscopo(R,I):pqEscopo(R,I),titulo=kind==='cm'?'quadro de comando de '+R.nMot+' motor'+(R.nMot>1?'es':'')+' ('+I.mot.map(m=>m.q+'×'+cmN(m.cv)+' CV').join(', ')+'), '+I.v+' V':kind==='bc'?'painel de banco de capacitores de '+capNum(R.eng.qt,R.eng.qt%1?1:0)+' kvar, '+R.eng.V+' V':'painel elétrico (QGBT) de '+I.in+' A, '+I.v+' V';
- const o={id:uid(),num:'',cli:'',ac:'',tipo:kind,titulo,esc:'mmi',escopo:esc,itens:R.it.map(x=>({d:x.d,q:Math.round(x.q*100)/100,u:x.un})),vEq:eq,vMo:mo,vIn:'',prazo:'',valido:addDias(hoje(),15),pag:'',gar:'',obs:'',abert:'',criada:hoje(),status:'rascunho',fonte:{kind,nome:I.nome||''},ts:new Date().toISOString()};return o}
+ const o={id:uid(),num:'',cli:'',ac:'',tipo:kind,titulo,esc:'mmi',escopo:esc,func:kind==='cm'?cmFunc(R,I):[],itens:R.it.map(x=>({d:x.d,q:Math.round(x.q*100)/100,u:x.un})),vEq:eq,vMo:mo,vIn:'',prazo:'',valido:addDias(hoje(),15),pag:'',gar:'',obs:'',abert:'',criada:hoje(),status:'rascunho',fonte:{kind,nome:I.nome||''},ts:new Date().toISOString()};return o}
 function poEnvia(kind){const I=kind==='bc'?bcLe():kind==='cm'?cmLe():pqLe(),R=kind==='bc'?bcCalc(I):kind==='cm'?cmCalc(I):pqCalc(I);if(kind==='qp')I.sec=I.sec||[];
  if(R.err.length)return toast('Ajuste o cálculo antes de enviar.');
  if(R.semP>0)return toast('Faltam '+R.semP+' preços de material. Preencha na lista antes de enviar ao orçamento.');
@@ -2267,7 +2337,7 @@ function vPO(){
  ${L.length?`<div class="card">${L.filter(o=>!UI.pos||(o.status||'rascunho')===UI.pos).map(o=>{const c=o.cli&&getC0(o.cli)?getC0(o.cli).nome:'(sem cliente)',st=PO_ST[o.status||'rascunho'];return `<div class="emp" onclick="${o.cli&&o.num?`poAbre('${o.id}')`:`poEdita('${o.id}')`}" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(c)}</b><div class="hint">${esc(o.num||'sem número')} · ${o.tipo==='livre'?'Avulsa · ':''}${esc(o.titulo||'sem título')}${o.ref?' · Ref. '+esc(o.ref):''}</div><div class="hint">${brl(poTot(o))}</div><span class="chip ${st[1]}">${st[0]}</span>${anPill(o)}${ctPill(o)}</div><span style="color:var(--mut)">›</span></div>`}).join('')}</div>`:'<div class="card"><p class="hint">Nenhuma proposta ainda.</p></div>'}
  ${gabCard()}
  <div class="card"><details><summary class="sec" style="cursor:pointer"><i></i>Dados da Painéis (aparecem na proposta)</summary><p class="hint">Preencha uma vez. O PDF usa o logo da Painéis e estes dados.</p>${[['razao','Razão social'],['cnpj','CNPJ'],['end','Endereço'],['cidade','Cidade/UF'],['tel','Telefone'],['email','E-mail'],['resp','Responsável técnico'],['crea','CREA do responsável']].map(([f,l])=>`<label>${l}</label><input value="${esc(P[f]||'')}" onchange="painSet('${f}',this.value)">`).join('')}</details></div>
- <div class="card"><details><summary class="sec" style="cursor:pointer"><i></i>Capa da proposta</summary><p class="hint">Estilo da capa do PDF.</p><div class="fl">${[['E','E · prancha técnica'],['C','C · foto grande'],['A','A · azul escuro'],['B','B · branca'],['D','D · minimalista'],['F','F · degraus']].map(([e,t])=>`<span class="pill ${(S.cfg.lab.painCapa||'E')===e?'on':''}" onclick="S.cfg.lab.painCapa='${e}';save();render()">${t}</span>`).join('')}</div><div class="hint" style="margin-top:10px">📷 Foto da capa (opcional)</div><div class="fl" style="margin:6px 0"><label class="b s" style="display:inline-block;margin:0;cursor:pointer;padding:8px 12px">${S.cfg.lab.capa_pain?'Trocar foto':'Enviar foto'}<input type="file" accept="image/*" style="display:none" onchange="imgUp(this,'capa_pain')"></label>${S.cfg.lab.capa_pain?'<button class="b s" onclick="S.cfg.lab.capa_pain=\'\';save();render()">Tirar foto</button>':''}</div></details></div>`)}
+ <div class="card"><details><summary class="sec" style="cursor:pointer"><i></i>Capa da proposta</summary><p class="hint">Estilo da capa do PDF.</p><div class="fl">${[['P','P · painéis (linhas)'],['E','E · prancha técnica'],['C','C · foto grande'],['A','A · azul escuro'],['B','B · branca'],['D','D · minimalista'],['F','F · degraus']].map(([e,t])=>`<span class="pill ${(S.cfg.lab.painCapa||'P')===e?'on':''}" onclick="S.cfg.lab.painCapa='${e}';save();render()">${t}</span>`).join('')}</div><div class="hint" style="margin-top:10px">📷 Foto da capa (opcional)</div><div class="fl" style="margin:6px 0"><label class="b s" style="display:inline-block;margin:0;cursor:pointer;padding:8px 12px">${S.cfg.lab.capa_pain?'Trocar foto':'Enviar foto'}<input type="file" accept="image/*" style="display:none" onchange="imgUp(this,'capa_pain')"></label>${S.cfg.lab.capa_pain?'<button class="b s" onclick="S.cfg.lab.capa_pain=\'\';save();render()">Tirar foto</button>':''}</div></details></div>`)}
 function vPOForm(o){const c=o.cli&&getC0(o.cli),liv=o.tipo==='livre';
  const t=(id,l,v,ph)=>`<div style="flex:1;min-width:120px"><label>${l}</label><input id="${id}" inputmode="decimal" value="${esc(v===''||v===undefined?'':String(v).replace('.',','))}" placeholder="${ph||''}" oninput="poTotTela()"></div>`;
  MAIN(`<div class="card"><div class="fl" style="margin-bottom:6px"><span class="pill" onclick="poSolta()">‹ Propostas</span>${o.fonte?`<span class="chip b">veio de ${o.fonte.kind==='bc'?'Banco':o.fonte.kind==='cm'?'Comando':'Quadros'}${o.fonte.nome?' · '+esc(o.fonte.nome):''}</span>`:''}</div><div class="sec"><i></i>Proposta orçamentária</div>
@@ -2293,15 +2363,16 @@ function vPODet(o){const c=getC0(o.cli)||{nome:'?'},st=PO_ST[o.status||'rascunho
  <div class="card"><div class="sec"><i></i>Valores</div>${lin.map(l=>`<div class="fl" style="justify-content:space-between"><span>${esc(l[0])}</span><b>${brl(l[1])}</b></div>`).join('')}<div class="fl" style="justify-content:space-between;margin-top:8px"><b>Valor global</b><b class="big">${brl(poTot(o))}</b></div></div>
  <div class="card"><div class="sec"><i></i>Lista de material · ${o.itens.length} itens</div>${o.itens.map(i=>`<div class="hint" style="padding:3px 0">${capNum(+i.q,i.q%1?1:0)} ${esc(i.u||'un')} · ${esc(i.d)}</div>`).join('')}</div>
  <div class="card"><div class="fl"><button class="b s" onclick="poStatus('${o.id}','aprovada')">✅ Aprovada</button><button class="b s" onclick="poStatus('${o.id}','recusada')">❌ Não aprovada</button><button class="b s" onclick="poEdita('${o.id}')">✏️ Editar</button><button class="b d" onclick="poExclui('${o.id}')">🗑️</button></div></div>`)}
-async function poPreCapa(){const L=S.cfg.lab,st=L.painCapa||'E',B=KBG[st],lg=L.logo_pain||LOGO_PAIN;UI.kLogoW=B?'':await kLogoW(lg);UI.kLogoGW=B?'':await kLogoW(LOGO_PADRAO);UI.kLogoE=B?await kLogoE(lg,B):'';UI.kLogoG=B?await kLogoE(LOGO_PADRAO,B):''}
+async function poPreCapa(){const L=S.cfg.lab,st=L.painCapa||'P',B=KBG[st],lg=L.logo_pain||LOGO_PAIN;UI.kLogoW=B?'':await kLogoW(lg);UI.kLogoGW=B?'':await kLogoW(LOGO_PADRAO);UI.kLogoE=B?await kLogoE(lg,B):'';UI.kLogoG=B?await kLogoE(LOGO_PADRAO,B):''}
 function poSubst(x,o){return String(x||'').replace(/\{prazo\}/g,o.prazo||'A combinar, após a aprovação da proposta.').replace(/\{pagamento\}/g,o.pag||'A combinar.').replace(/\{valido\}/g,o.valido?fd(o.valido):fd(addDias(o.criada||hoje(),15))).replace(/\{garantia\}/g,o.gar||'12 meses, contados da entrega, contra defeitos de fabricação e montagem.')}
 function pdfPO(o){const L=S.cfg.lab,P=painInfo(),c=getC0(o.cli),AZ=[11,61,145],d=Doc('PROPOSTA ORÇAMENTÁRIA',o.num,'Emitida em '+fd(o.enviada||o.criada),'pain'),liv=o.tipo==='livre',tit=liv?o.titulo:'Fornecimento de '+o.titulo;
- d.capa({pb2:'ORÇAMENTÁRIA',pb:'PROPOSTA ORÇAMENTÁRIA',estilo:L.painCapa||'E',logoE:UI.kLogoE,logoW:UI.kLogoW,logoGW:UI.kLogoGW,logoG:UI.kLogoG,foto:L.capa_pain,logo:L.logo_pain||LOGO_PAIN,serv:tit,num:o.num,cliente:c.nome,data:fd(o.enviada||o.criada),razao:P.razao,sub:[P.cnpj?'CNPJ '+P.cnpj:'',P.cidade,P.tel,P.email].filter(Boolean).join('  ·  ')});
+ d.capa({pb2:'ORÇAMENTÁRIA',pb:'PROPOSTA ORÇAMENTÁRIA',estilo:L.painCapa||'P',logoE:UI.kLogoE,logoW:UI.kLogoW,logoGW:UI.kLogoGW,logoG:UI.kLogoG,foto:L.capa_pain,logo:L.logo_pain||LOGO_PAIN,serv:tit,num:o.num,cliente:c.nome,data:fd(o.enviada||o.criada),razao:P.razao,sub:[P.cnpj?'CNPJ '+P.cnpj:'',P.cidade,P.tel,P.email].filter(Boolean).join('  ·  ')});
  d.pg.rect(d.M,d.y-6,d.W,34,[238,243,255],[205,212,225],.6);d.pg.text(liv?'PROPOSTA ORÇAMENTÁRIA'+(o.ref?' · REF. '+String(o.ref).toUpperCase().slice(0,40):''):'PROPOSTA ORÇAMENTÁRIA PARA FORNECIMENTO DE',d.M+10,d.y+6,7.5,{b:1,c:[110,120,140]});d.pg.text(String(o.titulo).slice(0,70),d.M+10,d.y+20,11.5,{b:1,c:AZ});d.y+=44;
  d.sec('Dados da contratada');d.kv([['Razão social',P.razao],['CNPJ',P.cnpj],['Endereço',[P.end,P.cidade].filter(Boolean).join(' - ')],['Telefone',P.tel],['E-mail',P.email],['Responsável técnico',(P.resp||'')+(P.crea?' - '+P.crea:'')]].filter(x=>x[1]));
  d.sec('Dados da contratante');d.kv([['Razão social',c.nome],['CNPJ/CPF',c.cnpj],['Referência',o.ref],['A/C',o.ac],['Contato',c.contato&&c.contato!==o.ac?c.contato:''],['Telefone',c.wa],['E-mail',c.email],['Endereço',c.end]].filter(x=>x[1]));d.y+=10;
  d.nova();
- kPar(d,(o.abert&&o.abert.trim()||PO_ABERT).replace(/\{cliente\}/g,c.nome).replace(/\{servico\}/g,liv?o.titulo:'o fornecimento de '+o.titulo));d.y+=6;
+ kPar(d,(o.abert&&o.abert.trim()||ABERT_PAD).replace(/\{empresa\}/g,String(P.razao||'PAINÉIS AUTOMÁTICOS').toUpperCase()).replace(/\{cliente\}/g,c.nome).replace(/\{servico\}/g,liv?o.titulo:'o fornecimento de '+o.titulo));d.y+=6;
+ if((o.func||[]).length){d.sec('Descrição de funcionamento');d.y+=2;o.func.forEach(t=>{const ls=wrapT(t,d.W-6,9.5,false);d.livre(ls.length*12+6);ls.forEach(l=>{d.pg.text(l,d.M+4,d.y,9.5,{});d.y+=12});d.y+=4});d.y+=4}
  if((o.escopo||[]).length){d.sec(liv?'Serviços a executar':'Escopo de fornecimento');d.y+=2;o.escopo.forEach(t=>{const ls=wrapT('• '+t,d.W-6,9.5,false);d.livre(ls.length*12+4);ls.forEach(l=>{d.pg.text(l,d.M+4,d.y,9.5,{});d.y+=12});d.y+=2});d.y+=4}
  if(o.itens.length){d.livre(80);d.sec('Lista de material');d.tab([{t:'#',w:.5},{t:'Descrição',w:6},{t:'Un',w:.8},{t:'Qtd',w:.9,al:'r'}],o.itens.map((x,n)=>[n+1,x.d,x.u||'un',capNum(+x.q,x.q%1?1:0)]))}
  d.livre(170);d.sec('Investimento');d.tab([{t:'Descrição',w:6.2},{t:'Valor',w:1.8,al:'r'}],poLin(o).map(l=>[l[0],brl(l[1])]));
@@ -2309,7 +2380,7 @@ function pdfPO(o){const L=S.cfg.lab,P=painInfo(),c=getC0(o.cli),AZ=[11,61,145],d
  d.nova();d.sec('Condições comerciais');d.y+=4;
  const cds=PO_COND.map(x=>[x[0],poSubst(x[1],o)]);if(liv){}else if(o.esc==='forn')cds.push(['Instalação','Esta proposta contempla o fornecimento do painel montado, testado e ensaiado. A instalação no local não está inclusa.']);else if(o.esc==='mm')cds.push(['Instalação','Esta proposta contempla o material e a montagem do painel. A instalação no local não está inclusa.']);if(o.obs&&o.obs.trim())cds.push(['Observações',o.obs]);
  cds.forEach((cd,i)=>{d.livre(54);d.pg.text((i+1)+'. '+cd[0].toUpperCase(),d.M,d.y,9.5,{b:1,c:AZ});d.y+=13;kPar(d,cd[1]);d.y+=5});
- d.livre(110);kPar(d,PO_FECHO);
+ d.livre(110);kPar(d,poFecho(P));
  d.assin([{nome:P.resp||'Euclides Neto',papel:'Responsável técnico'+(P.crea?' - '+P.crea:'')+' - '+P.razao},{nome:String(c.nome).slice(0,34),papel:'Cliente - aceite e assinatura',linha:'Data: ____/____/______'}]);
  return d.fim()}
 async function poPdf(id,modo){preW(modo);const o=getPO(id);if(!o)return;try{await poPreCapa();await entregaPdf(pdfPO(o),poArq(o),modo==='baixar'?'baixar':modo)}catch(e){if(_pw){try{_pw.close()}catch(x){}_pw=null}toast('Não foi possível gerar o PDF aqui.')}}
@@ -2615,6 +2686,22 @@ function vCM(){const I=cmF(),R=cmCalc(I),c=PN().cfg,el=Object.assign({},CM_EL0,I
  <div class="fl">${ci('cm_hb','h base',c.cm_hb)}${ci('cm_hm','h/motor (direta)',c.cm_hm)}${ci('cm_hd','h/dispositivo',c.cm_hd)}</div><div class="fl">${ci('cm_ens','h ensaios',c.cm_ens)}${ci('cm_he0','h projeto base',c.cm_he0)}${ci('cm_he1','h projeto/motor',c.cm_he1)}</div></details></div>
  ${gabCard()}
  ${sv.length?`<div class="card"><div class="sec"><i></i>Quadros de comando salvos</div>${sv.map(o=>`<div class="fl" style="align-items:center;border-top:1px solid var(--bd);padding:6px 0"><span style="flex:1" onclick="cmAbre('${o.id}')"><b>${esc(o.nome)}</b><div class="hint">${o.inp.v} V · ${o.inp.mot.reduce((a,m)=>a+m.q,0)} motor(es) · ${fd(o.ts.slice(0,10))}</div></span><span class="pill" onclick="cmAbre('${o.id}')">Abrir</span><span class="pill" onclick="cmExclui('${o.id}')">✕</span></div>`).join('')}</div>`:''}`)}
+
+/* descrição de funcionamento (texto da proposta), uma frase por motor/bomba */
+function cmFunc(R,I){
+  const el=I.el||{},L=[],N=R.nMot,tp=I.tipo==='bomba'?'motobomba':'motor',pl=N>1;
+  const ord=n=>String(n).padStart(2,'0');let n=0;
+  R.mot.forEach(r=>{for(let k=0;k<r.q;k++){n++;
+    const pt={direta:'partida direta',yd:'partida estrela-triângulo',soft:'partida por soft-starter',inv:'acionamento por inversor de frequência'}[r.pt];
+    const aut=el.nivel?'acionamento automático através do relé controlador de nível':(el.sel?'acionamento automático ou manual, por seletora':'acionamento por comando');
+    const ct=r.pt==='inv'?'inversor de frequência':r.pt==='soft'?'soft-starter':'contatora';
+    const prot=el.dm?'disjuntor-motor':el.rt?'relé térmico':'proteção';
+    const man=el.sel?(el.nivel?', permitindo também o acionamento manual':', com seletora Manual-0-Automático'):'';
+    L.push((pl?tp.charAt(0).toUpperCase()+tp.slice(1)+' '+ord(n)+': ':'Funcionamento: ')+aut+', utilizando '+ct+' e '+prot+' individual ('+cmN(r.cv)+' CV, '+pt+')'+man+'.');}});
+  L.push('Em caso de atuação das proteções, '+(pl?'a respectiva '+tp:'o '+tp)+' será desligad'+(tp==='motobomba'?'a':'o')+(el.sin?', com indicação luminosa de defeito':'')+'.');
+  if(el.nivel&&N>1&&el.alt)L.push('O relé alternador reveza o acionamento entre as '+tp+'s a cada partida, equalizando o desgaste; em falha de uma delas, a outra assume automaticamente.');
+  if(I.fase==3&&el.ffase)L.push('O relé de falta e sequência de fase protege o quadro contra falta de fase, inversão de sequência e subtensão, desligando o comando.');
+  return L}
 
 function vOS(){const f=UI.fo||'todas',A=S.props.filter(p=>p.status==='aprovada'),P=A.filter(p=>f==='todas'||p.etapa===f).sort((a,b)=>b.os.criada<a.os.criada?-1:1),n=k=>A.filter(p=>k==='todas'||p.etapa===k).length;
   MAIN(`<div class="fl" style="margin-bottom:12px">${[['todas','Todas']].concat(ETAPAS).map(([k,t])=>`<span class="pill ${f===k?'on':''}" onclick="UI.fo='${k}';render()">${t} ${n(k)}</span>`).join('')}</div><div class="card">${P.length?P.map(p=>`<div class="emp" onclick="abre('${p.id}')" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(cli(p.cli).nome)}</b><div class="hint">${p.os.num} · ${qtdTotal(p)} peça(s) · ${brl(total(p))}</div><div style="margin:3px 0">${chipSt(p)}${p.os.conf&&p.os.conf.div?'<span class="chip r">divergência</span>':''}${p.os.termo?'':(p.etapa!=='os'?'<span class="chip w">sem assinatura</span>':'')}</div><div style="font-size:13px">${esc(proxAcao(p).t)}</div></div><span style="color:var(--mut)">›</span></div>`).join(''):'<p class="hint">Nenhuma OS aqui. A OS nasce quando você marca a proposta como aprovada.</p>'}</div>`)}
