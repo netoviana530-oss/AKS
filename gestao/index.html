@@ -1367,7 +1367,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=99;
+const APPV=100;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
@@ -1605,8 +1605,8 @@ function pendencias(){const P=[],d=hoje(),eq=pTeam(),adm=!eq;
   rtPend(P);poPend(P);oePend(P);ctPend(P);anPend(P);
   // Laboratório
   S.props.forEach(p=>{const n=p.num+' · '+cli(p.cli).nome,go="S.emp='lab';S.det='"+p.id+"';S.tab='hoje'";
-    if(eq){if(p.status!=='aprovada'||!p.os)return;if(p.etapa==='os')P.push({u:1,e:'Lab',t:n+': aguardando o material (conferir no recebimento)',go});else if(p.etapa==='recebido')P.push({u:1,e:'Lab',t:n+': falta concluir o ensaio e lançar os dados',go});else if(p.etapa==='ensaiado'&&!(p.ensaio&&p.ensaio.rel))P.push({u:1,e:'Lab',t:n+': falta o nº do relatório de ensaio',go});return}
-    let a;try{a=proxAcao(p)}catch(e){}if(a&&a.u>=1)P.push({u:a.u,e:'Lab',t:n+': '+a.t,go});
+    if(eq){if(p.status!=='aprovada'||!p.os)return;if(p.etapa==='os')P.push({u:1,e:'Lab',t:n+': aguardando o material (conferir no recebimento)',go,done:"recConcluir('"+p.id+"')"});else if(p.etapa==='recebido')P.push({u:1,e:'Lab',t:n+': falta concluir o ensaio e lançar os dados',go});else if(p.etapa==='ensaiado'&&!(p.ensaio&&p.ensaio.rel))P.push({u:1,e:'Lab',t:n+': falta o nº do relatório de ensaio',go});return}
+    let a;try{a=proxAcao(p)}catch(e){}if(a&&a.u>=1)P.push({u:a.u,e:'Lab',t:n+': '+a.t,go,done:p.etapa==='os'&&p.status==='aprovada'&&p.os&&a.k!=='art'?"recConcluir('"+p.id+"')":undefined});
     if(p.status==='aprovada'&&p.etapa==='ensaiado'&&!(p.ensaio&&p.ensaio.rel))P.push({u:1,e:'Lab',t:n+': falta o nº do relatório de ensaio',go})});
   // Financeiro (só administrativo)
   if(adm)EMPS.forEach(([e,nm])=>{try{alertas(e).forEach(a=>P.push({u:a.u,e:nm,t:String(a.t).replace(/&amp;/g,'&'),go:"S.emp='"+e+"';S.tab='fin';UI.ob="+(a.ob?"'"+a.ob+"'":"null")+";UI.fs='res';"+(a.id&&getL(a.id)?"setTimeout(()=>formLanc('"+getL(a.id).tipo+"','"+a.id+"'),60)":"")}))}catch(x){}});
@@ -1614,7 +1614,8 @@ function pendencias(){const P=[],d=hoje(),eq=pTeam(),adm=!eq;
 function bannerPend(){let P;try{P=pendencias()}catch(e){return''}if(!P.length)return'';const ur=P.filter(p=>p.u>=2).length;
   return`<div class="card ${ur?'urg':'avs'}" onclick="pendAbre()" style="cursor:pointer;display:flex;gap:10px;align-items:center"><span style="font-size:26px;${ur?'animation:aksSir 1s infinite':''}">🚨</span><div style="flex:1"><b>${P.length} pendência(s)${ur?' · '+ur+' urgente(s)':''}</b><div class="hint">Toque para ver o que está faltando.</div></div></div>`}
 function pendAbre(){const P=pendencias();window._pend=P;
-  $('#ovl').innerHTML=`<div class="ovl"><div class="sheet" style="max-height:85vh;overflow:auto"><h3 style="margin-top:0">🚨 Pendências (${P.length})</h3>${P.length?P.map((p,i)=>`<div class="emp" style="padding:9px 0;cursor:pointer;border-top:1px solid #eef1f7;border-left:4px solid ${p.u>=2?'#dc2626':'#f59e0b'};padding-left:8px" onclick="pendGo(${i})"><div style="flex:1;min-width:0"><div class="hint" style="margin:0">${esc(p.e)}${p.u>=3?' · SEVERO':p.u>=2?' · urgente':''}</div><b style="font-size:13px">${esc(p.t)}</b></div></div>`).join(''):'<div class="hint">Nada pendente. 👏</div>'}<div class="fl" style="margin-top:12px"><button class="b s" onclick="closeO()">Fechar</button></div></div></div>`}
+  $('#ovl').innerHTML=`<div class="ovl"><div class="sheet" style="max-height:85vh;overflow:auto"><h3 style="margin-top:0">🚨 Pendências (${P.length})</h3>${P.length?P.map((p,i)=>`<div class="emp" style="padding:9px 0;cursor:pointer;border-top:1px solid #eef1f7;border-left:4px solid ${p.u>=2?'#dc2626':'#f59e0b'};padding-left:8px" onclick="pendGo(${i})"><div style="flex:1;min-width:0"><div class="hint" style="margin:0">${esc(p.e)}${p.u>=3?' · SEVERO':p.u>=2?' · urgente':''}</div><b style="font-size:13px">${esc(p.t)}</b></div>${p.done?`<button class="b" style="flex:none;padding:8px 10px;font-size:13px" onclick="event.stopPropagation();pendDone(${i})">✅ Concluído</button>`:''}</div>`).join(''):'<div class="hint">Nada pendente. 👏</div>'}<div class="fl" style="margin-top:12px"><button class="b s" onclick="closeO()">Fechar</button></div></div></div>`}
+function pendDone(i){const p=window._pend[i];if(!p||!p.done)return;try{(new Function(p.done))()}catch(e){}closeO();pendAbre()}
 function pendGo(i){const p=window._pend[i];closeO();if(!p)return;try{S.det=null;UI.kd=null;UI.ok=null;UI.rk=null;UI.form=null;(new Function(p.go))()}catch(e){}save();render();window.scrollTo(0,0);if(p.sc)setTimeout(()=>{const e=document.querySelector(p.sc);if(e){e.scrollIntoView({block:'start'});e.style.transition='box-shadow .3s';e.style.boxShadow='0 0 0 3px #dc2626';setTimeout(()=>{e.style.boxShadow=''},2600)}},120)}
 function sirene(){try{if(!sessionStorage.getItem('aks_rsir')&&LIC.ok&&!$('#ovl').innerHTML&&recNaoLidos().length){sessionStorage.setItem('aks_rsir','1');recAbre();return}if(sessionStorage.getItem('aks_sir'))return;if(!LIC.ok||$('#ovl').innerHTML)return;if(pendencias().length){sessionStorage.setItem('aks_sir','1');pendAbre()}}catch(e){}}
 (function(){const s=document.createElement('style');s.textContent='@keyframes aksSir{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}';document.head.appendChild(s)})();
@@ -1978,16 +1979,16 @@ function rtTxt(r){const L=LAB();return '🚨 *RETIRAR MATERIAL*\n\nO cliente *'+
 function rtItens(r){const p=r.prop?getP(r.prop):null;return p&&p.os?p.os.itens:[]}
 function rtLista(r){const it=rtItens(r);return it.length?'\n'+it.map(i=>'• '+i.qp+' '+(i.u||'un')+' — '+i.d).join('\n'):''}
 function rtStatus(r){if(r.status==='retirado')return{t:'Retirado',c:'#16a34a'};const n=rtDias(r);if(n<0)return{t:'ATRASADA há '+(-n)+' dia(s)',c:'#dc2626'};if(n===0)return{t:'HOJE',c:'#dc2626'};if(n===1)return{t:'AMANHÃ',c:'#d97706'};return{t:'em '+n+' dias',c:'#0b3d91'}}
-function rtPend(P){RT().forEach(r=>{if(r.status==='retirado')return;const n=rtDias(r),go="S.emp='lab';S.tab='ret'",q=r.cli+': retirar '+r.desc+' ('+rtQuando(r)+')';
-  if(n<0)P.push({u:3,e:'Lab',t:'RETIRADA ATRASADA há '+(-n)+' dia(s) — '+q,go});else if(n===0)P.push({u:3,e:'Lab',t:'RETIRAR HOJE — '+q,go});else if(n===1)P.push({u:2,e:'Lab',t:'Retirar AMANHÃ — '+q,go});else P.push({u:1,e:'Lab',t:'Retirada autorizada em '+n+' dias — '+q,go});
-  if(rtZap().length&&!(r.avis&&r.avis.length))P.push({u:2,e:'Lab',t:'Falta avisar a equipe no WhatsApp: retirada '+r.cli,go})})}
+function rtPend(P){RT().forEach(r=>{if(r.status==='retirado')return;const n=rtDias(r),go="S.emp='lab';S.tab='ret'",dn="rtFeito('"+r.id+"')",q=r.cli+': retirar '+r.desc+' ('+rtQuando(r)+')';
+  if(n<0)P.push({u:3,e:'Lab',t:'RETIRADA ATRASADA há '+(-n)+' dia(s) — '+q,go,done:dn});else if(n===0)P.push({u:3,e:'Lab',t:'RETIRAR HOJE — '+q,go,done:dn});else if(n===1)P.push({u:2,e:'Lab',t:'Retirar AMANHÃ — '+q,go,done:dn});else P.push({u:1,e:'Lab',t:'Retirada autorizada em '+n+' dias — '+q,go,done:dn});
+  if(rtZap().length&&!(r.avis&&r.avis.length))P.push({u:2,e:'Lab',t:'Falta avisar a equipe no WhatsApp: retirada '+r.cli,go,done:dn})})}
 function rtLe(){return{cli:($('#rt_cli')||{}).value||'',desc:($('#rt_desc')||{}).value||'',data:($('#rt_data')||{}).value||'',turno:($('#rt_turno')||{}).value||'manha',obs:($('#rt_obs')||{}).value||'',prop:($('#rt_prop')||{}).value||''}}
 function rtSalva(){const x=rtLe();const pp=x.prop?getP(x.prop):null;if(pp){if(!x.cli.trim())x.cli=cli(pp.cli).nome;if(!x.desc.trim())x.desc='Material do orçamento '+pp.num+' ('+pp.os.itens.length+' itens)'}if(!x.cli.trim()||!x.desc.trim()||!x.data){toast('Preencha cliente, material e dia');return}const id=UI.rtE;let r=id?RT().find(z=>z.id===id):null;if(r)Object.assign(r,x,{cli:x.cli.trim(),desc:x.desc.trim()});else{r=Object.assign({id:uid(),status:'aguardando',avis:[],criada:hoje()},x,{cli:x.cli.trim(),desc:x.desc.trim()});RT().push(r)}
   UI.rtE=null;UI.rtF=false;save();render();toast('Retirada registrada')}
 function rtEdita(id){UI.rtE=id;UI.rtF=true;render();scrollTo(0,0)}
 function rtNovo(){UI.rtE=null;UI.rtF=true;render()}
 function rtCancela(){UI.rtE=null;UI.rtF=false;render()}
-function rtFeito(id){const r=RT().find(z=>z.id===id);if(!r)return;r.status='retirado';r.retEm=new Date().toISOString();save();render();toast('Marcado como retirado')}
+function rtFeito(id){const r=RT().find(z=>z.id===id);if(!r)return;r.status='retirado';r.retEm=new Date().toISOString();const pp=r.prop?getP(r.prop):null;if(pp&&pp.os&&pp.etapa==='os'){pp.etapa='recebido';log(pp,'Material retirado/recebido (concluído)')}save();render();toast('Concluído: retirada baixada.')}
 function rtVolta(id){const r=RT().find(z=>z.id===id);if(!r)return;r.status='aguardando';delete r.retEm;save();render()}
 function rtDel(id){if(!confirm('Excluir este registro de retirada?'))return;const i=RT().findIndex(z=>z.id===id);if(i>=0)RT().splice(i,1);save();render()}
 function rtAvisa(id,k){const r=RT().find(z=>z.id===id),z=rtZap()[k];if(!r||!z)return;r.avis=r.avis||[];if(!r.avis.includes(z.tel))r.avis.push(z.tel);save();window.open(waLink(z.tel,rtTxt(r)),'_blank');setTimeout(render,300)}
