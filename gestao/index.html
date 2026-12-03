@@ -763,7 +763,9 @@ function salvaOrc(){const F=UI.form;if(!F.cli)return toast('Escolha ou cadastre 
   if(it.some(i=>!num(i.q)))return toast('Confira as quantidades.');
   const itens=it.map(i=>({d:i.d.trim(),q:num(i.q),u:(i.u||'un').trim(),v:num(i.v)}));
   itens.forEach(i=>{if(!(i.v>0))return;const k=S.cfg.cat.find(c=>c.d.trim().toLowerCase()===i.d.toLowerCase());if(k){if(!(k.f&&k.f.some(x=>x>0)))k.v=i.v;k.u=i.u}else S.cfg.cat.push({d:i.d,u:i.u,v:i.v})});
-  if(F.id){const p=getP(F.id);const mud=p.cli!==F.cli;Object.assign(p,{cli:F.cli,itens,prazo:F.prazo,obs:F.obs,valido:F.valido});if(mud&&p.status==='solicitada')p.num=propNum(F.cli,p.criada);log(p,'Orçamento editado')}
+  if(F.id){const p=getP(F.id);const mud=p.cli!==F.cli;Object.assign(p,{cli:F.cli,itens,prazo:F.prazo,obs:F.obs,valido:F.valido});if(mud&&p.status==='solicitada')p.num=propNum(F.cli,p.criada);
+   if(p.os&&p.os.itens){const ant=p.os.itens;p.os.itens=itens.map(i=>{const o=ant.find(x=>x.d===i.d);return o?Object.assign({},o,{u:i.u,qp:num(i.q),qr:o.qr===o.qp?num(i.q):o.qr}):{d:i.d,u:i.u,qp:num(i.q),qr:num(i.q),obs:''}});try{const ob=getO('ob-'+p.id);if(ob)ob.contrato=total(p)}catch(e){}try{const l=getL('lp-'+p.id);if(l&&l.status!=='pago'&&!(p.fisc&&p.fisc.nf))l.valor=total(p)}catch(e){}}
+   log(p,p.status==='aprovada'?'Proposta editada depois de aprovada':'Orçamento editado')}
   else{const p={id:uid(),num:propNum(F.cli),cli:F.cli,itens,prazo:F.prazo,obs:F.obs,valido:F.valido,status:'solicitada',criada:hoje(),hist:[]};log(p,'Pedido de orçamento registrado');S.props.push(p);S.det=p.id}
   UI.form=null;save();render()}
 function editCli(id,fromForm){const c=S.clientes.find(x=>x.id===id)||{nome:'',cnpj:'',contato:'',wa:'',email:'',end:''};
@@ -796,7 +798,7 @@ function vDet(){const p=getP(S.det),c=cli(p.cli),a=proxAcao(p),o=p.os,e=p.etapa,
   ${anCard(p,'lab')}${ctCard(p,'lab')}
   <div class="card ${a.u===2?'urg':a.u===1?'avs':''}"><div class="sec"><i></i>Próxima ação</div><p style="margin:0 0 10px;font-weight:700">${esc(a.t)}</p>${acoes}</div>
   ${art}
-  <div class="card"><div class="sec"><i></i>Itens</div>${p.itens.map(i=>`<div class="emp"><div style="flex:1"><b style="font-size:14px">${esc(i.d)}</b><div class="hint">${num(i.q)} ${esc(i.u)} × ${brl(num(i.v))}</div></div><b>${brl(num(i.q)*num(i.v))}</b></div>`).join('')}${p.prazo?`<p class="hint">Prazo: ${esc(p.prazo)}</p>`:''}${p.obs?`<p class="hint">${esc(p.obs)}</p>`:''}</div>
+  <div class="card"><div class="sec"><i></i>Itens</div>${p.itens.map(i=>`<div class="emp"><div style="flex:1"><b style="font-size:14px">${esc(i.d)}</b><div class="hint">${num(i.q)} ${esc(i.u)} × ${brl(num(i.v))}</div></div><b>${brl(num(i.q)*num(i.v))}</b></div>`).join('')}${p.prazo?`<p class="hint">Prazo: ${esc(p.prazo)}</p>`:''}${p.obs?`<p class="hint">${esc(p.obs)}</p>`:''}<div style="margin-top:8px">${bt('✏️ Editar proposta',`editOrc('${p.id}')`,'s')}</div></div>
   <div class="card"><div class="sec"><i></i>Cliente</div><div><b>${esc(c.nome)}</b></div><div class="hint">${esc([c.cnpj,c.contato,c.wa,c.email,c.redes].filter(Boolean).join(' · '))}</div><div class="hint">${esc(c.end||'')}</div><div style="margin-top:8px">${bt('Editar cliente',`editCli('${c.id||''}')`,'s')}</div></div>
   <div class="card"><div class="sec"><i></i>Histórico</div>${(p.hist||[]).slice().reverse().map(h=>`<div class="hint" style="padding:4px 0"><b>${fdh(h.em)}</b> · ${esc(h.t)}</div>`).join('')}</div>`)}
 function fiscalCard(p){const e=etapaIdx(p),f=p.fisc||{},nfLib=e>=3;
@@ -1266,7 +1268,7 @@ function kSetExclui(ci){if(!confirm('Excluir o setor e todos os serviços dele?'
 function kTotF(){const e=$('#k_tot');if(e)e.textContent=brl(UI.kf.itens.reduce((a,i)=>a+num(i.q)*num(i.v),0))}
 function kSalva(){const F=UI.kf;if(!F.cli||!S.clientes.some(c=>c.id===F.cli))return toast('Escolha ou cadastre o cliente.');if(!F.serv.trim())return toast('Diga qual é o serviço.');
   const it=F.itens.filter(i=>i.d.trim());if(!it.length)return toast('Coloque pelo menos um serviço.');
-  let k=F.id?getK(F.id):null;if(k){Object.assign(k,{cli:F.cli,serv:F.serv.trim(),abert:F.abert.trim(),obj:F.obj.trim(),itens:it,prazo:F.prazo.trim(),valido:F.valido,pag:F.pag.trim(),gar:F.gar.trim(),obs:F.obs.trim(),fotos:F.fotos!==false});if(k.ass){delete k.ass;log(k,'Assinatura removida (proposta editada)')}log(k,'Proposta editada')}
+  let k=F.id?getK(F.id):null;if(k){Object.assign(k,{cli:F.cli,serv:F.serv.trim(),abert:F.abert.trim(),obj:F.obj.trim(),itens:it,prazo:F.prazo.trim(),valido:F.valido,pag:F.pag.trim(),gar:F.gar.trim(),obs:F.obs.trim(),fotos:F.fotos!==false});if(k.ass){delete k.ass;log(k,'Assinatura removida (proposta editada)')}log(k,k.status==='aprovada'?'Proposta editada depois de aprovada':'Proposta editada');if(k.status==='aprovada')try{kObra(k)}catch(e){}}
   else{k={id:uid(),num:kNum(F.cli),cli:F.cli,serv:F.serv.trim(),abert:F.abert.trim(),obj:F.obj.trim(),itens:it,prazo:F.prazo.trim(),valido:F.valido,pag:F.pag.trim(),gar:F.gar.trim(),obs:F.obs.trim(),fotos:F.fotos!==false,criada:hoje(),status:'rascunho'};log(k,'Proposta criada');KP().push(k)}
   UI.kf=null;UI.kd=k.id;save();toast('Proposta '+k.num+' salva.');render();window.scrollTo(0,0)}
 function vKDet(k){const c=cli(k.cli),st=KST[k.status||'rascunho'];
@@ -1369,7 +1371,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=101;
+const APPV=102;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
