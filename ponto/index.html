@@ -423,11 +423,74 @@ async function admPdf(modo){const p=AD.pess.find(x=>x.id===AD.pessoa);if(!AD.reg
 async function admResetPedir(){const a=new Date(AD.fim+'T00:00:00');a.setDate(a.getDate()+1);if(!confirm('Pedir à pessoa autorização para arquivar o ponto até '+fmtD(new Date(AD.fim+'T12:00:00'))+'?'))return;try{await arpc('ponto_a_reset_pedir',{p_pessoa:AD.pessoa,p_ate:a.toISOString()});toast('Pedido enviado. A pessoa precisa autorizar no celular.');admBusca()}catch(e){toast(e.message)}}
 async function admResetExec(id){if(!confirm('Arquivar agora? A pessoa já autorizou.'))return;try{const r=await arpc('ponto_a_reset_exec',{p_id:id});toast(r.qtd+' marcação(ões) arquivada(s).');admBusca()}catch(e){toast(e.message)}}
 async function admResetCanc(id){try{await arpc('ponto_a_reset_cancelar',{p_id:id});admBusca()}catch(e){toast(e.message)}}
+/* ---- fiscalização: dados fiscais, passo a passo e AEJ ---- */
+const FIS_K='aks_ponto_fis';
+function fisCfg(){try{return JSON.parse(localStorage.getItem(FIS_K)||'{}')}catch(e){return{}}}
+function fisSet(k,v){const c=fisCfg();c[k]=v;try{localStorage.setItem(FIS_K,JSON.stringify(c))}catch(e){}}
+function fisPasso(i,on){const c=fisCfg(),p=c.passos||{};p[i]=on;fisSet('passos',p)}
+const FIS_PASSOS=[
+ ['Cadastro no e-INPI','Entre em gov.br e faça o cadastro no sistema e-INPI com o CPF ou CNPJ de quem vai ser o titular do programa.'],
+ ['Pagar a taxa (GRU)','Gere e pague a GRU do pedido de registro de programa de computador. Em março de 2026 a taxa oficial era R$ 210,00; confira o valor atual no site do INPI.'],
+ ['Pedir o registro do Ponto AKS no e-Software','No formulário eletrônico informe titular, autor e dados do programa (linguagem JavaScript) e anexe o resumo hash do código. Eu posso gerar o hash e o resumo para você.'],
+ ['Anotar o número do registro','Quando o INPI expedir o certificado, digite o número aqui em "Dados fiscais". Ele vai nos arquivos AEJ/AFD.'],
+ ['Comprar o certificado digital ICP-Brasil','Um e-CNPJ ou e-CPF (modelo A1 é o mais prático) numa autoridade certificadora. Serve para assinar o Atestado, os arquivos e, depois, os comprovantes.'],
+ ['Emitir o Atestado Técnico e Termo de Responsabilidade','Modelo no portal gov.br do Ministério. Quem desenvolve emite, em PDF com assinatura digital (padrão PAdES). Eu preencho o modelo com os dados do app.'],
+ ['Gerar e assinar o AEJ','Gere o AEJ abaixo e assine o arquivo com o certificado (assinatura destacada .p7s, padrão CAdES), usando um assinador compatível com ICP-Brasil.'],
+ ['Guardar os registros','Mantenha os registros e arquivos guardados pelo prazo legal (confirme o prazo com o contador).']];
+function admFis(){const c=fisCfg(),p=c.passos||{};const v=(k)=>esc(c[k]||'');
+ return `<div class="card"><div class="sec"><i></i>Dados fiscais</div><p class="hint" style="margin-top:-4px">Usados nos arquivos para a fiscalização. Ficam salvos neste aparelho.</p>
+ <label>Nº do registro no INPI (só números)</label><input value="${v('inpi')}" inputmode="numeric" onchange="fisSet('inpi',this.value.replace(/\\D/g,''))">
+ <div class="row"><div><label>Desenvolvedor: CNPJ ou CPF</label><input value="${v('devId')}" inputmode="numeric" onchange="fisSet('devId',this.value.replace(/\\D/g,''))"></div><div><label>E-mail do desenvolvedor</label><input value="${v('devMail')}" onchange="fisSet('devMail',this.value.trim())"></div></div>
+ <label>Razão social / nome do desenvolvedor</label><input value="${v('devNome')}" onchange="fisSet('devNome',this.value.trim())"></div>
+ <div class="card"><div class="sec"><i></i>Passo a passo da certificação (REP-P)</div>${FIS_PASSOS.map((s,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:14px;color:var(--ink);font-weight:400"><input type="checkbox" style="margin-top:3px" ${p[i]?'checked':''} onchange="fisPasso(${i},this.checked)"><span><b>${i+1}. ${s[0]}</b><br><span class="hint">${s[1]}</span></span></label>`).join('')}</div>
+ <div class="card"><div class="sec"><i></i>Arquivo Eletrônico de Jornada (AEJ)</div><p class="hint" style="margin-top:-4px">Arquivo exigido na fiscalização, com as marcações, escalas e faltas do período. É gerado sem assinatura; depois precisa ser assinado com o certificado digital.</p>
+ <div class="row"><div><label>De</label><input id="aej_i" type="date" value="${AD.ini||''}" onchange="AD.ini=this.value"></div><div><label>Até</label><input id="aej_f" type="date" value="${AD.fim||''}" onchange="AD.fim=this.value"></div></div>
+ <label style="margin-top:8px">Pessoas no arquivo</label>${AD.pess.map(p=>`<label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);font-weight:400"><input type="checkbox" class="aej_p" value="${p.id}" ${p.tipo==='clt'?'checked':''}> ${esc(p.nome)} <span class="hint">${esc(TPES[p.tipo]||p.tipo)}${String(p.cpf||'').replace(/\\D/g,'').length===11?'':' · <b class="bad">sem CPF</b>'}</span></label>`).join('')}
+ <div style="margin-top:10px"><button class="b" onclick="aejGera()">Gerar AEJ</button></div></div>`}
+const B3=3*3600e3;
+const dhB=ms=>{const d=new Date(ms-B3);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())+'T'+p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+':00-0300'};
+const dB=ms=>dhB(ms).slice(0,10),dKey=ms=>dB(ms);
+const hm4=s=>{const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);return m?p2(+m[1])+m[2]:''};
+const l1=s=>String(s||'').replace(/[|\r\n]/g,' ').trim();
+async function aejGera(){const c=fisCfg(),ini=AD.ini,fim=AD.fim,ids=[...document.querySelectorAll('.aej_p:checked')].map(x=>x.value);
+ if(!ini||!fim||fim<ini)return toast('Confira as datas.');if(!ids.length)return toast('Marque ao menos uma pessoa.');
+ const falta=[];if(!c.inpi)falta.push('número do registro no INPI');if(!c.devId)falta.push('CNPJ/CPF do desenvolvedor');if(!c.devNome)falta.push('nome do desenvolvedor');if(!c.devMail)falta.push('e-mail do desenvolvedor');
+ const P=AD.pess.filter(p=>ids.includes(p.id));P.forEach(p=>{if(String(p.cpf||'').replace(/\D/g,'').length!==11)falta.push('CPF de '+p.nome)});
+ if(falta.length)return toast('Falta: '+falta.join('; ')+'.');
+ try{const a=new Date(ini+'T00:00:00-03:00'),b=new Date(fim+'T00:00:00-03:00');b.setDate(b.getDate()+1);
+  const L=[],cnt={};const add=(t,x)=>{L.push(x);cnt[t]=(cnt[t]||0)+1};
+  const g=Date.now()+((S&&S.off)||0),devId=c.devId,cnpj='21070897000108';
+  add(1,['01','1',cnpj,'','','GRUPO AKS ENGENHARIA E MANUTENÇÃO',ini,fim,dhB(g),'002'].join('|'));
+  add(2,['02','1','3',String(c.inpi).padStart(17,'0')].join('|'));
+  const aus=await arpc('ponto_a_aus_lista',{p_desde:ini}),hor={};let hn=0;
+  const vinc=P.map((p,i)=>({p,v:i+1}));
+  vinc.forEach(({p,v})=>add(3,['03',v,String(p.cpf).replace(/\D/g,''),l1(p.nome)].join('|')));
+  vinc.forEach(({p})=>{const k=[p.h_ent,p.h_alm,p.h_vol,p.h_sai].join('-');if(!hor[k]){hn++;const mi=s=>{const m=hm4(s);return m?(+m.slice(0,2))*60+(+m.slice(2)):0};const dur=(mi(p.h_sai)-mi(p.h_ent))-(mi(p.h_vol)-mi(p.h_alm));hor[k]={cod:'H'+hn,dur};add(4,['04',hor[k].cod,dur,hm4(p.h_ent),hm4(p.h_alm),hm4(p.h_vol),hm4(p.h_sai)].join('|'))}});
+  const faltas=[];
+  for(const {p,v} of vinc){const R=await arpc('ponto_a_marcacoes',{p_pessoa:p.id,p_ini:a.toISOString(),p_fim:b.toISOString()});
+   const cod=hor[[p.h_ent,p.h_alm,p.h_vol,p.h_sai].join('-')].cod,porDia={};
+   R.filter(m=>!m.arquivada).forEach(m=>{(porDia[dKey(new Date(m.ts).getTime())]=porDia[dKey(new Date(m.ts).getTime())]||[]).push(m)});
+   Object.keys(porDia).sort().forEach(k=>{let seq=0,aberto=false;porDia[k].sort((x,y)=>new Date(x.ts)-new Date(y.ts)).forEach(m=>{const t=new Date(m.ts).getTime(),ent=ABRE.includes(m.tipo),manual=m.origem==='manual';
+     if(m.cancelada){add(5,['05',v,dhB(t),'1','D','000',manual?'I':'O','',l1(m.cancel_motivo||'Cancelada pela diretoria')].join('|'));return}
+     if(ent){seq++;aberto=true}
+     add(5,['05',v,dhB(t),manual?'':'1',ent?'E':'S',String(seq||1).padStart(3,'0'),manual?'I':'O',ent&&seq===1?cod:'',manual?l1(m.obs||'Incluída pela diretoria'):''].join('|'))})});
+   // faltas não justificadas: dia de escala, no passado, sem marcação e sem ausência
+   const dias=String(p.dias||'').split(',').map(Number),hojeB=dB(g);
+   for(let d=new Date(ini+'T12:00:00-03:00');dB(d.getTime())<=fim&&dB(d.getTime())<hojeB;d.setDate(d.getDate()+1)){const k=dB(d.getTime()),wd=new Date(k+'T12:00:00-03:00').getUTCDay();if(!dias.includes(wd))continue;
+     if(porDia[k]&&porDia[k].some(m=>!m.cancelada))continue;if(aus.some(x=>x.pessoa_id===p.id&&String(x.dia).slice(0,10)===k))continue;faltas.push([v,k])}}
+  faltas.forEach(([v,k])=>add(7,['07',v,'2',k].join('|')));
+  add(8,['08','Ponto AKS','1.0',devId.length>11?'1':'2',devId,l1(c.devNome),l1(c.devMail)].join('|'));
+  const tr=['99'];for(let t=1;t<=8;t++)tr.push(String(cnt[t]||0));L.push(tr.join('|'));
+  L.push('ASSINATURA_DIGITAL_EM_ARQUIVO_P7S'.padEnd(100,' '));
+  const txt=L.join('\r\n')+'\r\n',u8=new Uint8Array(txt.length);for(let i=0;i<txt.length;i++){const ch=txt.charCodeAt(i);u8[i]=ch<256?ch:63}
+  const nome='AEJ-'+cnpj+'-'+ini+'-a-'+fim+'.txt',bl=new Blob([u8],{type:'text/plain'}),url=URL.createObjectURL(bl),an=document.createElement('a');an.href=url;an.download=nome;document.body.appendChild(an);an.click();an.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  toast('AEJ gerado: '+(cnt[5]||0)+' marcação(ões), '+faltas.length+' falta(s).');window._aej=txt}catch(e){toast('Não foi possível gerar: '+e.message)}}
+
 function renderAdm(){const i=$('#hlogo');i.src=LOGO;i.style.display='';$('#hsub').textContent='Diretoria';$('#hcomp').textContent='';
-  const T=[['hoje','Hoje'+(AD.sem.length?' ('+AD.sem.length+')':'')],['ped','Pedidos'+(AD.ped.length?' ('+AD.ped.length+')':'')],['pes','Pessoas'],['aus','Ausências'],['reg','Registros']];
+  const T=[['hoje','Hoje'+(AD.sem.length?' ('+AD.sem.length+')':'')],['ped','Pedidos'+(AD.ped.length?' ('+AD.ped.length+')':'')],['pes','Pessoas'],['aus','Ausências'],['reg','Registros'],['fis','Fiscalização']];
   let h=`<div class="card" style="padding:10px"><div style="display:flex;gap:6px;flex-wrap:wrap">${T.map(([k,n])=>`<button class="b ${AD.tab===k?'':'s'}" style="padding:8px 12px;font-size:13px" onclick="AD.tab='${k}';render()">${n}</button>`).join('')}<button class="b s" style="padding:8px 12px;font-size:13px;margin-left:auto" onclick="admSair()">Sair</button></div></div>`;
   if(AD.sem.length&&AD.tab!=='hoje')h+=`<div class="alert" onclick="AD.tab='hoje';render()" style="cursor:pointer">🚨 ${AD.sem.length} pessoa(s) deveriam ter batido ponto hoje e não bateram.</div>`;
-  h+=({hoje:admHoje,ped:admPed,pes:admPes,aus:admAus,reg:admReg}[AD.tab])();$('#main').innerHTML=h}
+  h+=({hoje:admHoje,ped:admPed,pes:admPes,aus:admAus,reg:admReg,fis:admFis}[AD.tab])();$('#main').innerHTML=h}
 
 setInterval(()=>{const e=$('#clk');if(e)e.textContent=hhmm(new Date())},1000);
 setInterval(()=>{verificaAviso();if(!document.hidden&&!P&&!$('#ovl').innerHTML&&!ADM)render()},30000);setInterval(()=>{if(ADM&&!document.hidden)admCarrega()},120000);
