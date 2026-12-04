@@ -234,7 +234,15 @@ imgPadrao();if(!S.sync||!S.sync.meta)S.sync=defState().sync;
 {const d=defFcfg(),f=S.fcfg||{};S.fcfg={saldoIni:Object.assign(d.saldoIni,f.saldoIni),imp:Object.assign(d.imp,f.imp),enc:{clt:Object.assign(d.enc.clt,(f.enc||{}).clt),aut:Object.assign(d.enc.aut,(f.enc||{}).aut)},pin:f.pin||''}}
 if(S.cfg.lab.resp==='Eng. Euclides Neto Viana da Silva'&&S.cfg.lab.crea==='CREA-PA 17184-D'){S.cfg.lab.resp='Eng. Mary Lucy';S.cfg.lab.crea=''}
 LIC={ok:soDig(S.cfg.grupo.cnpj)===CNPJ_AKS,tipo:'proprio'};
-function save(){try{if(S.sync&&S.sync.cod)track()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));window._lsFull=false}catch(e){if(!window._lsFull){window._lsFull=true;try{toast('Memória do aparelho cheia: confira a sincronização.')}catch(x){}}}if(typeof agenda==='function')agenda()}
+function lsFallback(){
+  // memória do aparelho cheia: grava tudo MENOS as imagens pesadas (elas voltam pela sincronização), para não perder propostas
+  try{const y=S.sync;if(!(y&&y.cod)||Object.keys(y.dirty||{}).some(k=>k.slice(0,4)==='img:'))throw 0;
+   const c=JSON.parse(JSON.stringify(S));IMGK.forEach(k=>{if(c.cfg&&c.cfg.lab)c.cfg.lab[k]=''});
+   ['meta','hs','dirty'].forEach(n=>{for(const k in c.sync[n])if(k.slice(0,4)==='img:')delete c.sync[n][k]});c.sync.ult='1970-01-01T00:00:00Z';
+   localStorage.setItem(KEY,JSON.stringify(c));window._lsFull=false;
+   if(!window._lsMin){window._lsMin=true;try{toast('Memória do aparelho quase cheia. Salvei sem as imagens; elas voltam sozinhas pela sincronização.')}catch(x){}}
+  }catch(e){window._lsFull=true;try{toast('⚠️ MEMÓRIA DO APARELHO CHEIA: esta alteração NÃO foi salva aqui. Não feche o app; abra Ajustes e sincronize.')}catch(x){}}}
+function save(){try{if(S.sync&&S.sync.cod)track()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));window._lsFull=false;window._lsMin=false}catch(e){lsFallback()}if(typeof agenda==='function')agenda()}
 const MOTIVOS=['Preço','Prazo','Fechou com outro laboratório','Sem verba / adiou','Desistiu do ensaio','Sem retorno do cliente','Outro'];
 const FX=()=>{const f=(S.cfg.lab.faixas||[]).map(Number).filter(x=>x>0);return f.length?f:[5,10,20,40]};
 const faixaIdx=q=>{const f=FX();for(let i=0;i<f.length;i++)if(q<=f[i])return i;return f.length};
@@ -1372,7 +1380,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=104;
+const APPV=105;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
@@ -2849,6 +2857,12 @@ function pfBtn(ctx){return admOk()?`<button class="b s" onclick="pfAbre('${ctx}'
 function pfPend(P){if(!admOk()||!pfIt().length)return;const d=pfDias();if(d===null)return;const go="S.tab='pf'";
  if(d<0)P.push({u:3,e:'Preços',t:'ATUALIZAR O BANCO DE DADOS DE PRODUTOS DE FORNECEDORES — venceu há '+(-d)+' dia(s) (a cada 6 meses)',go});
  else if(d<=15)P.push({u:2,e:'Preços',t:'Atualizar o banco de dados de produtos de fornecedores — vence em '+d+' dia(s)',go})}
+// ---------- rascunho automático: formulário de proposta em digitação sobrevive a recarga/fechamento ----------
+const DRK='aks_gestao_rascunho';
+function draftSalva(){try{if(UI.form||UI.kf){localStorage.setItem(DRK,JSON.stringify({t:Date.now(),emp:S.emp,tab:S.tab,form:UI.form||null,kf:UI.kf||null}))}else localStorage.removeItem(DRK)}catch(e){}}
+function draftRestore(){try{const r=localStorage.getItem(DRK);if(!r)return;const d=JSON.parse(r);if(!d||Date.now()-d.t>864e5||UI.form||UI.kf){localStorage.removeItem(DRK);return}
+ if(d.form||d.kf){S.emp=d.emp;S.tab=d.tab;if(d.form)UI.form=d.form;if(d.kf)UI.kf=d.kf;setTimeout(()=>{try{toast('Recuperei a proposta que você estava digitando. Confira e salve.')}catch(e){}},600)}}catch(e){}}
+setInterval(draftSalva,2000);document.addEventListener('visibilitychange',()=>{if(document.hidden)draftSalva()});window.addEventListener('pagehide',draftSalva);
 
 function vOS(){const f=UI.fo||'todas',A=S.props.filter(p=>p.status==='aprovada'),P=A.filter(p=>f==='todas'||p.etapa===f).sort((a,b)=>b.os.criada<a.os.criada?-1:1),n=k=>A.filter(p=>k==='todas'||p.etapa===k).length;
   MAIN(`<div class="fl" style="margin-bottom:12px">${[['todas','Todas']].concat(ETAPAS).map(([k,t])=>`<span class="pill ${f===k?'on':''}" onclick="UI.fo='${k}';render()">${t} ${n(k)}</span>`).join('')}</div><div class="card">${P.length?P.map(p=>`<div class="emp" onclick="abre('${p.id}')" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(cli(p.cli).nome)}</b><div class="hint">${p.os.num} · ${qtdTotal(p)} peça(s) · ${brl(total(p))}</div><div style="margin:3px 0">${chipSt(p)}${p.os.conf&&p.os.conf.div?'<span class="chip r">divergência</span>':''}${p.os.termo?'':(p.etapa!=='os'?'<span class="chip w">sem assinatura</span>':'')}</div><div style="font-size:13px">${esc(proxAcao(p).t)}</div></div><span style="color:var(--mut)">›</span></div>`).join(''):'<p class="hint">Nenhuma OS aqui. A OS nasce quando você marca a proposta como aprovada.</p>'}</div>`)}
@@ -2868,7 +2882,7 @@ function imgUp(inp,k){const f=inp.files[0];if(!f)return;const r=new FileReader()
 function bkExp(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='gestao-aks-backup-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Backup baixado.')}
 function bkImp(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.props||!j.cfg)throw 0;$('#ovl').innerHTML=`<div class="ovl"><div class="sheet"><h3 style="margin-top:0">Restaurar backup?</h3><p>Isto substitui os dados atuais por ${j.props.length} orçamento(s) e ${j.clientes.length} cliente(s) do arquivo.</p><div class="fl"><button class="b d" id="bkok">Restaurar</button><button class="b s" onclick="closeO()">Voltar</button></div></div></div>`;$('#bkok').onclick=()=>{S=Object.assign(defState(),j);save();closeO();toast('Backup restaurado.');render()}}catch(e){toast('Arquivo inválido.')}};r.readAsText(f)}
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-S.tab='emp';S.det=null;UI.form=null;UI.adm=false;try{UI.adm=!!S.fcfg.pin&&localStorage.getItem('aks_adm')===S.fcfg.pin}catch(e){}try{relSync()}catch(e){}render();checkLic();syncNow();conviteAuto();setTimeout(()=>{try{sirene()}catch(e){}},1200);
+S.tab='emp';S.det=null;UI.form=null;UI.adm=false;try{UI.adm=!!S.fcfg.pin&&localStorage.getItem('aks_adm')===S.fcfg.pin}catch(e){}try{relSync()}catch(e){}try{draftRestore()}catch(e){}render();checkLic();syncNow();conviteAuto();setTimeout(()=>{try{sirene()}catch(e){}},1200);
 
 </script>
 </body>
