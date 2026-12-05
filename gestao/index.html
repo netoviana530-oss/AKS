@@ -1124,7 +1124,7 @@ function vOSEq(){const A=S.props.filter(p=>p.status==='aprovada'&&p.os).sort((a,
   MAIN(`<div class="card hero"><div class="eyebrow">LABORATÓRIO</div><h2 style="margin:4px 0 6px">Ordens de serviço</h2><p style="margin:0;opacity:.85;font-size:14px">Receba o material com a assinatura do cliente e lance os dados do ensaio.</p></div>
   ${sec('Aguardando receber material',['os'],'Nenhuma OS aguardando.')}${sec('Em ensaio (lançar dados)',['recebido'],'Nenhuma OS em ensaio.')}${sec('Ensaio lançado',['ensaiado','entregue','faturado','pago'],'Nada por aqui ainda.')}`)}
 function vDetEq(){const p=getP(S.det),c=cli(p.cli),o=p.os,e=p.etapa;let b='';
-  if(e==='os')b=`<div class="fl">${pb(p.id,'conf','Lista de equipamentos (PDF)')}</div><div class="fl" style="margin-top:8px">${bt('Receber material + assinar',`abreConf('${p.id}',1)`)}${bt('✅ Concluído (já recebido)',`recConcluir('${p.id}')`)}</div>`;
+  if(e==='os')b=`<div class="fl">${pb(p.id,'conf','Lista de equipamentos (PDF)')}${pb(p.id,'os','Ordem de serviço (PDF)')}</div><div class="fl" style="margin-top:8px">${bt('Receber material + assinar',`abreConf('${p.id}',1)`)}${bt('✅ Concluído (já recebido)',`recConcluir('${p.id}')`)}</div>`;
   else if(e==='recebido')b=relBloco(p,1)+`<div class="fl">${bt('Lançar dados do ensaio',`abreEnsaio('${p.id}')`)}${bt('Refazer conferência',`abreConf('${p.id}')`,'s')}</div><div class="fl" style="margin-top:8px">${pb(p.id,'rec','Termo de recebimento (PDF)')}</div>${o.termo?`<p class="hint">Recebido e assinado por ${esc(o.termo.nome)} em ${fdh(o.termo.em)}.</p>`:`<div class="fl" style="margin-top:8px">${bt('Colher assinatura do cliente',`abreAss('${p.id}','rec')`,'s')}</div>`}`;
   else b=relBloco(p,1)+`<p class="hint">Ensaio lançado${p.ensaio&&p.ensaio.rel?' · relatório '+esc(p.ensaio.rel):''}.</p><div class="fl">${bt('Editar dados do ensaio',`abreEnsaio('${p.id}')`,'s')}${pb(p.id,'rec','Termo de recebimento (PDF)')}</div>`;
   MAIN(`<div class="card"><div class="fl" style="justify-content:space-between;align-items:center"><button class="b s" style="padding:6px 12px" onclick="S.det=null;render()">‹ Voltar</button><span class="chip b">${ETAPAS[etapaIdx(p)][1]}</span></div><h3 style="margin:10px 0 2px">${esc(c.nome)}</h3><div class="hint">${esc(o.num)} · ${p.num}</div></div>
@@ -1380,7 +1380,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=105;
+const APPV=106;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
