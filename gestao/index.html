@@ -242,7 +242,27 @@ function lsFallback(){
    localStorage.setItem(KEY,JSON.stringify(c));window._lsFull=false;
    if(!window._lsMin){window._lsMin=true;try{toast('Memória do aparelho quase cheia. Salvei sem as imagens; elas voltam sozinhas pela sincronização.')}catch(x){}}
   }catch(e){window._lsFull=true;try{toast('⚠️ MEMÓRIA DO APARELHO CHEIA: esta alteração NÃO foi salva aqui. Não feche o app; abra Ajustes e sincronize.')}catch(x){}}}
-function save(){try{if(S.sync&&S.sync.cod)track()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));window._lsFull=false;window._lsMin=false}catch(e){lsFallback()}if(typeof agenda==='function')agenda()}
+// ---- armazenamento: dados leves no localStorage, imagens pesadas no IndexedDB (bem maior e sem custo) ----
+const IDBN='aks_gestao_db',IDBF='aks_gestao_idb';
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(IDBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function idbPut(k,v){return idbOpen().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>{db.close();res()};t.onerror=t.onabort=()=>{db.close();rej(t.error||new Error('idb'))}}))}
+function idbGet(k){return idbOpen().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv','readonly'),q=t.objectStore('kv').get(k);q.onsuccess=()=>{db.close();res(q.result)};q.onerror=()=>{db.close();rej(q.error)}}))}
+function imgObj(){const o={},L=S.cfg.lab;IMGK.forEach(k=>{const v=L[k];if(v&&!(k==='logo'&&v===LOGO_LAB)&&!(k==='fundo'&&v===FUNDO_LAB))o[k]=v});return o}
+function imgSig(){const o=imgObj();return Object.keys(o).map(k=>k+o[k].length+o[k].slice(-24)).join('|')}
+function lightJson(){const c=Object.assign({},S,{cfg:Object.assign({},S.cfg,{lab:Object.assign({},S.cfg.lab)})});IMGK.forEach(k=>{c.cfg.lab[k]=''});return JSON.stringify(c)}
+function lsPersist(){if(window._imgMode&&!window._imgErr)localStorage.setItem(KEY,lightJson());else localStorage.setItem(KEY,JSON.stringify(S))}
+function imgSalva(){if(!window._imgMode||!window._imgLoaded||window._imgErr)return;const sg=imgSig();if(sg===window._imgSig)return;window._imgSig=sg;
+  idbPut('img',imgObj()).catch(()=>{window._imgErr=true;window._imgSig='';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){lsFallback()}})}
+function imgRecupera(){try{const y=S.sync;if(y){['meta','hs','dirty'].forEach(n=>{for(const k in y[n])if(k.slice(0,4)==='img:')delete y[n][k]});y.ult='1970-01-01T00:00:00Z'}}catch(e){}}
+function imgBoot(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  if(!window.indexedDB)return Promise.resolve();
+  const split=localStorage.getItem(IDBF)==='1';
+  if(split){window._imgBlock=true;window._imgMode=true;
+    return idbGet('img').then(o=>{o=o||{};IMGK.forEach(k=>{const L=S.cfg.lab,v=L[k];if(o[k]&&(!v||(k==='logo'&&v===LOGO_LAB)||(k==='fundo'&&v===FUNDO_LAB)))L[k]=o[k]});window._imgBlock=false;window._imgLoaded=true;window._imgSig='';try{save()}catch(e){}try{render()}catch(e){}})
+     .catch(()=>{window._imgBlock=false;window._imgMode=false;try{localStorage.setItem(IDBF,'0')}catch(e){}imgRecupera();try{save();syncNow()}catch(e){}})}
+  const o=imgObj();
+  return idbPut('img',o).then(()=>idbGet('img')).then(v=>{if(v&&Object.keys(o).every(k=>v[k]===o[k])){try{localStorage.setItem(IDBF,'1')}catch(e){return}window._imgMode=true;window._imgLoaded=true;window._imgSig=imgSig();lsPersist()}}).catch(()=>{})}
+function save(){try{if(S.sync&&S.sync.cod)track()}catch(e){}try{lsPersist();window._lsFull=false;window._lsMin=false;imgSalva()}catch(e){lsFallback()}if(typeof agenda==='function')agenda()}
 const MOTIVOS=['Preço','Prazo','Fechou com outro laboratório','Sem verba / adiou','Desistiu do ensaio','Sem retorno do cliente','Outro'];
 const FX=()=>{const f=(S.cfg.lab.faixas||[]).map(Number).filter(x=>x>0);return f.length?f:[5,10,20,40]};
 const faixaIdx=q=>{const f=FX();for(let i=0;i<f.length;i++)if(q<=f[i])return i;return f.length};
@@ -831,7 +851,7 @@ function relRecs(){let raw='';try{raw=localStorage.getItem(LK)||''}catch(e){}
 function recs(){const r={};S.props.forEach(p=>r['p:'+p.id]=p);(S.kp||[]).forEach(k=>r['k:'+k.id]=k);S.clientes.forEach(c=>r['c:'+c.id]=c);S.lanc.forEach(l=>r['l:'+l.id]=l);S.obras.forEach(o=>r['o:'+o.id]=o);(S.rf||[]).forEach(f=>r['f:'+f.id]=f);(S.ret||[]).forEach(f=>r['rt:'+f.id]=f);(S.oe||[]).forEach(f=>r['oe:'+f.id]=f);(S.rec||[]).forEach(f=>r['rc:'+f.id]=f);(S.mn||[]).forEach(f=>r['mn:'+f.id]=f);(S.pf||[]).forEach(f=>r['pf:'+f.id]=f);r.fcfg_=S.fcfg;if(S.pn){r.pncat=JSON.stringify({cat:S.pn.cat,cfg:S.pn.cfg,gabx:S.pn.gabx||[]});(S.pn.o||[]).forEach(q=>r['po:'+q.id]=q);(S.pn.q||[]).forEach(q=>r['pq:'+q.id]=q);(S.pn.c||[]).forEach(q=>r['pc:'+q.id]=q);(S.pn.b||[]).forEach(q=>r['pb:'+q.id]=q)}Object.assign(r,relRecs());const L=S.cfg.lab,cl=Object.assign({},L);IMGK.concat(['semLogo','semFundo']).forEach(k=>delete cl[k]);
   r.cfg={lab:cl,cat:S.cfg.cat};r.seq=S.seq;['assin','carimbo','logo_kvar','logo_pain','capa_kvar','capa_lab','kf0','kf1','kf2','kf3','kf4','kf5'].forEach(k=>{if(L[k])r['img:'+k]={v:L[k]}});if(L.logo!==LOGO_LAB)r['img:logo']={v:L.logo};if(L.fundo!==FUNDO_LAB)r['img:fundo']={v:L.fundo};return r}
 function track(){const R=recs(),n=new Date().toISOString(),y=S.sync;for(const k in R){const h=hsh(JSON.stringify(R[k]));if(y.hs[k]!==h){y.hs[k]=h;y.meta[k]=n;y.dirty[k]=1}}
-  for(const k in y.hs){if(!(k in R)){delete y.hs[k];y.meta[k]=n;y.dirty[k]=2}}}
+  for(const k in y.hs){if(!(k in R)){if(window._imgBlock&&k.slice(0,4)==='img:')continue;delete y.hs[k];y.meta[k]=n;y.dirty[k]=2}}}
 async function rpc(fn,body){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);let r;try{r=await fetch(SB.u+'/rest/v1/rpc/'+fn,{signal:ac.signal,method:'POST',headers:{apikey:SB.k,Authorization:'Bearer '+SB.k,'Content-Type':'application/json'},body:JSON.stringify(body)})}finally{clearTimeout(tm)}if(!r.ok)throw new Error((await r.text()).slice(0,160));return r.json()}
 function aplica(itens){const y=S.sync,tocados=[];let mud=false,LX=null;
   for(const it of itens){const k=it.chave,v=it.valor,loc=y.meta[k]||'';
@@ -866,7 +886,7 @@ function agenda(){if(!S.sync||!S.sync.cod)return;clearTimeout(tmr);tmr=setTimeou
 async function syncNow(manual){if(!S.sync.cod||SYN)return;SYN=true;SYS.msg='Sincronizando…';try{track();const y=S.sync,d=Object.keys(y.dirty);
     if(d.length){const R=recs(),lote=d.map(k=>({k,v:y.dirty[k]===2?{__del:1}:R[k],ts:y.meta[k]}));for(let i=0;i<lote.length;i+=8)await rpc('gestao_put',{p_cod:y.cod,p_lote:lote.slice(i,i+8)});d.forEach(k=>delete y.dirty[k])}
     const r=await rpc('gestao_pull',{p_cod:y.cod,p_desde:y.ult}),mud=aplica(r.itens);y.ult=new Date(new Date(r.agora).getTime()-10000).toISOString();
-    SYS.ok=new Date().toISOString();SYS.msg='Sincronizado às '+fdh(SYS.ok).slice(11);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    SYS.ok=new Date().toISOString();SYS.msg='Sincronizado às '+fdh(SYS.ok).slice(11);try{lsPersist()}catch(e){}
     if(mud&&!UI.form&&!UI.kf&&!$('#ovl').innerHTML){render()}if(manual)toast('Sincronizado.')}
   catch(e){SYS.msg='Sem conexão com a equipe ('+(e.message||'erro')+'). Tenta de novo sozinho.';if(manual)toast('Não consegui sincronizar.')}
   SYN=false;try{head()}catch(e){}if(S.tab==='cfg'&&!S.det&&!UI.form&&!$('#ovl').innerHTML)render()}
@@ -1380,7 +1400,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=107;
+const APPV=108;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
@@ -2882,7 +2902,7 @@ function imgUp(inp,k){const f=inp.files[0];if(!f)return;const r=new FileReader()
 function bkExp(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='gestao-aks-backup-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Backup baixado.')}
 function bkImp(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.props||!j.cfg)throw 0;$('#ovl').innerHTML=`<div class="ovl"><div class="sheet"><h3 style="margin-top:0">Restaurar backup?</h3><p>Isto substitui os dados atuais por ${j.props.length} orçamento(s) e ${j.clientes.length} cliente(s) do arquivo.</p><div class="fl"><button class="b d" id="bkok">Restaurar</button><button class="b s" onclick="closeO()">Voltar</button></div></div></div>`;$('#bkok').onclick=()=>{S=Object.assign(defState(),j);save();closeO();toast('Backup restaurado.');render()}}catch(e){toast('Arquivo inválido.')}};r.readAsText(f)}
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-S.tab='emp';S.det=null;UI.form=null;UI.adm=false;try{UI.adm=!!S.fcfg.pin&&localStorage.getItem('aks_adm')===S.fcfg.pin}catch(e){}try{relSync()}catch(e){}try{draftRestore()}catch(e){}render();checkLic();syncNow();conviteAuto();setTimeout(()=>{try{sirene()}catch(e){}},1200);
+S.tab='emp';S.det=null;UI.form=null;UI.adm=false;try{UI.adm=!!S.fcfg.pin&&localStorage.getItem('aks_adm')===S.fcfg.pin}catch(e){}try{relSync()}catch(e){}try{draftRestore()}catch(e){}try{imgBoot()}catch(e){}render();checkLic();syncNow();conviteAuto();setTimeout(()=>{try{sirene()}catch(e){}},1200);
 
 </script>
 </body>
