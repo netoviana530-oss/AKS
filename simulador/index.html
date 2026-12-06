@@ -44,14 +44,15 @@ canvas{width:100%;height:440px;display:block;touch-action:pan-y;-webkit-user-sel
  <div class="m" id="info"></div>
  <div class="m" id="status">Conectando…</div>
  <div class="chk" id="show">
-  <label><input type="checkbox" data-s="ma" checked>Médias</label><label><input type="checkbox" data-s="st" checked>SuperTrend</label><label><input type="checkbox" data-s="pv" checked>Pivôs</label><label><input type="checkbox" data-s="sg" checked>Sinais</label>
+  <label><input type="checkbox" data-s="ma" checked>Médias</label><label><input type="checkbox" data-s="st" checked>Pivot SuperTrend</label><label><input type="checkbox" data-s="pv" checked>Pivôs</label><label><input type="checkbox" data-s="sg" checked>Sinais</label>
  </div>
  <div class="bar" id="tools">
   <button data-t="" class="sel" title="mover">✋</button><button data-t="line" title="reta">╱</button><button data-t="h" title="horizontal">―</button><button data-t="rect" title="retângulo">▭</button><button data-t="fib">Fib</button><button data-t="del" title="apagar">⌫</button><button data-z="undo" title="desfazer">↶</button><button data-z="in">＋</button><button data-z="out">－</button><button data-z="end" title="ir para agora">⇥</button>
  </div>
  <div class="m" id="hint">Arraste para o lado para ver o passado; use dois dedos ou ＋ － para zoom.</div>
  <canvas id="chart"></canvas>
- <div class="m"><span style="color:#ffd84d">━ média 1</span> · <span style="color:#4dc3ff">━ média 2</span> · <span style="color:#d58cff">━ média 3</span> · ▲▼ retomada (entrada) · ● pullback perdendo força · ✕ saída (SuperTrend virou)</div>
+ <div class="m"><span style="color:#ffd84d">━ média 1</span> · <span style="color:#4dc3ff">━ média 2</span> · <span style="color:#d58cff">━ média 3</span> · ▲▼ retomada (entrada) · ● pullback perdendo força · ✕ saída (SuperTrend virou) · Compra/Venda = virada do SuperTrend · H/L = pivôs · pontilhado = linha central</div>
+ <div class="row"><div><label>SuperTrend</label><select id="sttype"><option value="pp">Pivot Point</option><option value="std">Comum</option></select></div><div><label>Período pivô</label><input id="prd" inputmode="numeric" value="2"></div><div><label>Fator ATR</label><input id="fac" inputmode="decimal" value="3"></div><div><label>Período ATR</label><input id="atrn" inputmode="numeric" value="10"></div></div>
  <div class="row"><div><label>Tipo</label><select id="matype"><option>EMA</option><option>SMA</option></select></div><div><label>Média 1</label><input id="n1" inputmode="numeric" value="20"></div><div><label>Média 2</label><input id="n2" inputmode="numeric" value="50"></div><div><label>Média 3</label><input id="n3" inputmode="numeric" value="200"></div></div>
 </div>
 
@@ -238,6 +239,25 @@ function sma(a,n){let s=0;return a.map((v,i)=>{s+=v;if(i>=n)s-=a[i-n];return i>=
 function ema(a,n){let e=null,s=0;const k=2/(n+1);return a.map((v,i)=>{if(i<n){s+=v;if(i===n-1)e=s/n}else e+=(v-e)*k;return e})}
 function rsi(c,n=14){let g=0,l=0;return c.map((v,i)=>{if(!i)return null;const d=v-c[i-1],up=Math.max(d,0),dn=Math.max(-d,0);
  if(i<=n){g+=up/n;l+=dn/n;if(i<n)return null}else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n}return l?100-100/(1+g/l):100})}
+/* SuperTrend ancorado nos pivôs: a linha central é a média ponderada dos últimos topos e fundos */
+function pivotSupertrend(k,prd=2,m=3,n=10){
+ let atr=0,center=null,up,dn,dir=1;
+ return k.map((x,i)=>{
+  const pc=i?k[i-1].c:x.c,tr=Math.max(x.h-x.l,Math.abs(x.h-pc),Math.abs(x.l-pc));
+  atr=i<n?atr+tr/n:(atr*(n-1)+tr)/n;
+  let piv=null,kind='';const j=i-prd; /* pivô só é confirmado prd candles depois */
+  if(j>=prd){const w=k.slice(j-prd,i+1);
+   if(w.every((q,z)=>z===prd||(z<prd?q.h<=k[j].h:q.h<k[j].h))){piv=k[j].h;kind='H'}
+   else if(w.every((q,z)=>z===prd||(z<prd?q.l>=k[j].l:q.l>k[j].l))){piv=k[j].l;kind='L'}}
+  if(piv!=null)center=center==null?piv:(center*2+piv)/3;
+  if(center==null||i<n-1)return null;
+  const u=center-m*atr,d=center+m*atr,pu=up,pd=dn;
+  up=pu!==undefined&&pc>pu?Math.max(u,pu):u;
+  dn=pd!==undefined&&pc<pd?Math.min(d,pd):d;
+  if(pd!==undefined&&x.c>pd)dir=1;else if(pu!==undefined&&x.c<pu)dir=-1;
+  return {dir,v:dir>0?up:dn,center,pi:kind?j:null,kind};
+ });
+}
 function supertrend(k,n=10,m=3){let atr=0,ub,lb,dir=1;return k.map((x,i)=>{
  const pc=i?k[i-1].c:x.c,tr=Math.max(x.h-x.l,Math.abs(x.h-pc),Math.abs(x.l-pc));
  atr=i<n?atr+tr/n:(atr*(n-1)+tr)/n;if(i<n-1)return null;
@@ -263,7 +283,8 @@ function analyze(){
  if(!IND||candles.length<30){$('pb').textContent='Sem dados suficientes.';return}
  const c=candles.map(x=>x.c),n=['n1','n2','n3'].map(i=>Math.max(2,Math.min(400,parseInt($(i).value)||20))),f=$('matype').value==='SMA'?sma:ema;
  [IND.m1,IND.m2,IND.m3]=n.map(v=>f(c,v));
- IND.st=supertrend(candles);IND.r=rsi(c);IND.va=sma(candles.map(x=>x.v),20);
+ const prm=(i,d,max)=>Math.max(1,Math.min(max,num($(i).value)||d)),fac=prm('fac',3,20),an=Math.round(prm('atrn',10,100));
+ IND.st=$('sttype').value==='pp'?pivotSupertrend(candles,Math.round(prm('prd',2,50)),fac,an):supertrend(candles,an,fac);IND.r=rsi(c);IND.va=sma(candles.map(x=>x.v),20);
  let last=candles.length-1;if(!candles[last].done)last--;
  /* replay dos sinais: stop no fundo/topo do pullback, alvo 2x o risco, taxas incluídas */
  const sig=[];let win=0,loss=0,sum=0,free=0;
@@ -319,6 +340,12 @@ function draw(){
  for(let i=i0;i<i1;i++){const q=candles[i];x.fillStyle=q.c>=q.o?'#26a69a':'#ef5350';x.fillRect(X(i),y(q.h),1,y(q.l)-y(q.h));x.fillRect(X(i)-w*.38,y(Math.max(q.o,q.c)),Math.max(1,w*.76),Math.max(1,Math.abs(y(q.o)-y(q.c))))}
  if(show.ma){path(IND.m1,y,'#ffd84d');path(IND.m2,y,'#4dc3ff');path(IND.m3,y,'#d58cff')}
  if(show.st){path(IND.st.map(s=>s&&s.dir>0?s.v:null),y,'#00ff99');path(IND.st.map(s=>s&&s.dir<0?s.v:null),y,'#ff2d55')}
+ if(show.st){
+  x.setLineDash([2,3]);path(IND.st.map(s=>s&&s.center!=null?s.center:null),y,'#8a94a6');x.setLineDash([]);
+  x.textAlign='center';IND.st.forEach(s=>{if(!s||s.pi==null||s.pi<i0||s.pi>=i1)return;const q=candles[s.pi];x.fillStyle=s.kind==='H'?'#ff8a80':'#80e8c0';x.fillText(s.kind,X(s.pi),s.kind==='H'?y(q.h)-3:y(q.l)+10)});
+  IND.exit.forEach(({i,d})=>{if(i<i0||i>=i1)return;const buy=d<0,py=y(IND.st[i].v)+(buy?5:-19);x.fillStyle=buy?'#00a86b':'#e53950';x.fillRect(X(i)-21,py,42,14);x.fillStyle='#fff';x.fillText(buy?'Compra':'Venda',X(i),py+10)});
+  x.textAlign='left';
+ }
  if(show.pv&&IND.piv)IND.piv.forEach(([n,v])=>{if(v<lo||v>hi)return;seg(0,y(v),'#55657a',[CW,y(v)]);x.fillStyle='#93a1b1';x.fillText(n,CW-18,y(v)-2)});
  if(show.sg){
   const mark=(i,t,cc,py,size=13)=>{if(i<i0||i>=i1)return;x.fillStyle=cc;x.font=size+'px system-ui';x.textAlign='center';x.fillText(t,X(i),py);x.textAlign='left';x.font='10px system-ui'};
@@ -388,7 +415,7 @@ $('tools').onclick=e=>{
  draw();
 };
 $('show').onchange=e=>{show[e.target.dataset.s]=e.target.checked;draw()};
-['matype','n1','n2','n3'].forEach(i=>$(i).onchange=()=>{analyze();draw()});
+['matype','n1','n2','n3','sttype','prd','fac','atrn'].forEach(i=>$(i).onchange=()=>{analyze();draw()});
 $('use').onclick=()=>{
  const s=IND&&IND.ref;if(!s||chartKey!==inst()+$('tf').value||!tick)return;
  const e=tick.last,risk=(e-s.stop)*s.t;
