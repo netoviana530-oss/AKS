@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Simulador de Futuros AKS</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0f14;color:#e8edf2;font:15px system-ui,-apple-system,sans-serif;padding:calc(10px + env(safe-area-inset-top)) 12px calc(30px + env(safe-area-inset-bottom));max-width:560px;margin-inline:auto}
+h1{font-size:18px;margin:4px 0}h2{font-size:15px;margin:0 0 8px}
+.card{background:#141a22;border:1px solid #232c38;border-radius:12px;padding:12px;margin-top:10px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+label{display:block;font-size:12px;color:#93a1b1;margin:8px 0 3px}
+input,select,button{width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid #2c3745;background:#0e131a;color:#e8edf2}
+button{font-weight:600;cursor:pointer}
+.on-l,.go-l{background:#0f9d63;border-color:#0f9d63}.on-s,.go-s{background:#d63b4a;border-color:#d63b4a}
+.g{color:#2fd28c}.r{color:#ff6673}.m{color:#93a1b1;font-size:12px}.w{color:#ffc45c;font-size:13px}
+#price{font-size:30px;font-weight:700}
+canvas{width:100%;height:220px;display:block}
+.kv{display:flex;justify-content:space-between;padding:2px 0;gap:8px}
+.pos{border-top:1px solid #232c38;padding-top:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>Simulador de Futuros AKS</h1>
+<div class="m">Preço real da OKX (perpétuos USDT). Dinheiro fictício, nenhuma ordem é enviada.</div>
+
+<div class="card">
+ <div class="kv"><span>Saldo livre</span><b id="bal"></b></div>
+ <div class="kv"><span>Patrimônio (com posições)</span><b id="eq"></b></div>
+ <div class="kv"><span>Acertos</span><b id="stats"></b></div>
+</div>
+
+<div class="card">
+ <div class="row"><input id="pair" list="pairs" value="BTC" autocapitalize="characters"><select id="tf"><option>15m</option><option>1H</option><option selected>4H</option><option>1D</option></select></div>
+ <datalist id="pairs"></datalist>
+ <div id="price">—</div>
+ <div class="m" id="info"></div>
+ <div class="m" id="status">Conectando…</div>
+ <canvas id="chart"></canvas>
+</div>
+
+<div class="card">
+ <h2>Nova entrada</h2>
+ <div class="row"><button id="bl" class="on-l">LONG (alta)</button><button id="bs">SHORT (queda)</button></div>
+ <label>Tipo de ordem</label><select id="type"><option value="market">A mercado</option><option value="limit">Limite (esperar preço)</option></select>
+ <div id="limbox" hidden><label>Preço da ordem limite</label><input id="limit" inputmode="decimal"></div>
+ <div class="row"><div><label>Margem (US$)</label><input id="margin" inputmode="decimal" value="5"></div><div><label>Alavancagem</label><input id="lev" inputmode="numeric" value="10"></div></div>
+ <label>Stop e gain disparam pelo</label><select id="trig"><option value="last">Último preço</option><option value="mark">Preço de marcação</option></select>
+ <div class="row"><div><label>Stop loss (preço)</label><input id="sl" inputmode="decimal"></div><div><label>Stop gain (preço)</label><input id="tp" inputmode="decimal"></div></div>
+ <label>Ou preencha por % de movimento do preço</label>
+ <div class="row"><input id="slp" inputmode="decimal" placeholder="stop %"><input id="tpp" inputmode="decimal" placeholder="gain %"></div>
+ <div id="preview" style="margin:10px 0"></div>
+ <button id="go" class="go-l">ENTRAR</button>
+ <div class="w" id="msg"></div>
+</div>
+
+<div class="card"><h2>Abertas e pendentes</h2><div id="open"></div></div>
+<div class="card"><h2>Resultado das operações</h2><div id="hist"></div></div>
+
+<div class="card">
+ <h2>Ajustes</h2>
+ <div class="row"><div><label>Taxa mercado %</label><input id="taker" inputmode="decimal"></div><div><label>Taxa limite %</label><input id="maker" inputmode="decimal"></div></div>
+ <label>Banca inicial (US$)</label><input id="start" inputmode="decimal">
+ <button id="reset" style="margin-top:8px">Zerar simulação</button>
+</div>
+
+<script>
+const API='https://www.okx.com/api/v5', $=id=>document.getElementById(id), KEY='simfut_v1';
+const fresh=(start=100,cfg={taker:.05,maker:.02})=>({start,bal:start,open:[],hist:[],cfg});
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} S=S||fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('msg').textContent='Atenção: este navegador não está salvando os dados.'}};
+let SPEC={}, TIERS={}, FR={}, side=1, tick=null, candles=[], busy=false, armed=0;
+const num=v=>parseFloat(String(v).replace(',','.'));
+const inst=()=>$('pair').value.trim().toUpperCase().replace(/[-\/]?USDT.*$/,'')+'-USDT-SWAP';
+const fp=p=>p==null||!isFinite(p)?'—':String(+p.toPrecision(7));
+const usd=v=>(v<0?'-':'')+'US$ '+Math.abs(v).toFixed(2);
+const col=v=>v>=0?'g':'r';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+async function get(path){const r=await fetch(API+path,{cache:'no-store'});const j=await r.json();if(j.code!=='0')throw Error(j.msg||'erro OKX');return j.data}
+async function quote(id){
+ const [[t],[m]]=await Promise.all([get('/market/ticker?instId='+id),get('/public/mark-price?instType=SWAP&instId='+id)]);
+ return {last:+t.last,bid:+t.bidPx,ask:+t.askPx,mark:+m.markPx,open:+t.open24h,ts:+t.ts}
+}
+async function rules(id){
+ if(!SPEC[id]){const [i]=await get('/public/instruments?instType=SWAP&instId='+id);SPEC[id]={ct:+i.ctVal,lot:+i.lotSz,min:+i.minSz,tick:+i.tickSz,max:+i.lever}}
+ if(!TIERS[id]){const d=await get('/public/position-tiers?instType=SWAP&tdMode=isolated&instFamily='+id.replace('-SWAP',''));TIERS[id]=d.map(t=>({max:+t.maxSz,mmr:+t.mmr,lev:+t.maxLever})).sort((a,b)=>a.max-b.max)}
+}
+const tierOf=(id,ct)=>(TIERS[id]||[]).find(t=>ct<=t.max);
+const dec=n=>{const m=String(n).match(/(?:\.(\d+))?(?:e-(\d+))?$/);return (m[1]||'').length+ +(m[2]||0)};
+const round=(v,step)=>+(Math.round(v/step)*step).toFixed(dec(step));
+function sizing(id,margin,lev,px){
+ const s=SPEC[id];if(!s||!(px>0))return null;
+ const ct=+(Math.floor(margin*lev/(px*s.ct)/s.lot+1e-9)*s.lot).toFixed(dec(s.lot));
+ return {ct,qty:ct*s.ct,margin:ct*s.ct*px/lev,tier:tierOf(id,ct)};
+}
+/* preço médio percorrendo o livro de ofertas; null = sem liquidez suficiente */
+async function bookPx(id,buy,ct){
+ const [b]=await get('/market/books?sz=400&instId='+id);let left=ct,sum=0;
+ for(const [px,sz] of buy?b.asks:b.bids){const q=Math.min(left,+sz);sum+=q*+px;left-=q;if(left<=1e-9)return sum/ct}
+ return null;
+}
+const liqPrice=(entry,lev,d,mmr)=>{const k=mmr+S.cfg.taker/100;return d>0?entry*(1-1/lev)/(1-k):entry*(1+1/lev)/(1+k)};
+const gross=(p,px)=>(px-p.entry)*p.qty*p.side;
+const net=(p,px)=>gross(p,px)-p.feeIn-px*p.qty*S.cfg.taker/100+p.funding;
+
+function fill(p,px,rate,ts){
+ S.bal+=p.margin;p.margin=p.qty*px/p.lev;S.bal-=p.margin;
+ p.status='open';p.entry=px;p.feeIn=p.qty*px*rate/100;p.funding=0;p.openTs=ts;p.fundTs=ts;
+ p.liq=liqPrice(px,p.lev,p.side,p.mmr);S.bal-=p.feeIn;
+}
+function close(p,px,why,ts){
+ let result;
+ if(why==='Liquidação'){result=-p.margin-p.feeIn+Math.min(0,p.funding)}
+ else{result=net(p,px)}
+ /* margem e taxa de entrada já saíram do saldo */
+ S.bal+=Math.max(0,p.margin+result+p.feeIn);
+ S.open=S.open.filter(x=>x!==p);S.hist.unshift({...p,exit:px,why,result,closeTs:ts});
+}
+/* hi/lo = último preço; mhi/mlo = marcação. live = preço do livro agora. Empate no mesmo candle: vale o pior caso. */
+function check(p,hi,lo,mhi,mlo,open,ts,live){
+ const d=p.side,mk=p.trig==='mark';
+ const th=mk?mhi:hi,tl=mk?mlo:lo,bad=d>0?tl:th,good=d>0?th:tl;
+ if(p.status==='pending'){
+  if(d>0?lo<=p.limit:hi>=p.limit){fill(p,p.limit,S.cfg.maker,ts);
+   if(((d>0?mlo:mhi)-p.liq)*d<=0)close(p,p.liq,'Liquidação',ts);
+   else if(p.sl&&(bad-p.sl)*d<=0)close(p,p.sl,'Stop loss',ts)}
+  return;
+ }
+ if(((d>0?mlo:mhi)-p.liq)*d<=0&&!(p.sl&&!mk&&(bad-p.sl)*d<=0&&(p.sl-p.liq)*d>0))return close(p,p.liq,'Liquidação',ts);
+ if(p.sl&&(bad-p.sl)*d<=0)return close(p,live||(!mk&&(open-p.sl)*d<0?open:p.sl),'Stop loss',ts);
+ if(p.tp&&(good-p.tp)*d>=0)return close(p,live||p.tp,'Stop gain',ts);
+}
+
+/* Reconstrói o que aconteceu com o app fechado */
+async function catchUp(p,now){
+ const gap=now-p.checked;if(gap<90000)return;
+ const bars=[['1m',6e4],['5m',3e5],['15m',9e5],['1H',36e5],['4H',144e5],['1D',864e5]];
+ const [bar,ms]=bars.find(b=>gap/b[1]<1400)||bars[5];
+ const pull=async ep=>{let out=[],after='';for(let i=0;i<6;i++){
+   const d=await get(`/market/${ep}?instId=${p.inst}&bar=${bar}&limit=300${after}`);if(!d.length)break;
+   out.push(...d);const old=+d[d.length-1][0];if(old<=p.checked)break;after='&after='+old}
+  return out};
+ const [c,m]=await Promise.all([pull('candles'),pull('mark-price-candles')]);
+ const mk=new Map(m.map(x=>[x[0],x]));
+ const fr=await get('/public/funding-rate-history?instId='+p.inst+'&limit=100');
+ for(const k of c.filter(x=>+x[0]>=p.checked).reverse()){
+  if(!S.open.includes(p))return;
+  const x=mk.get(k[0])||k;
+  if(p.status==='open')funding(p,fr,+k[0],+x[1]);
+  check(p,+k[2],+k[3],+x[2],+x[3],+k[1],+k[0]);
+ }
+ if(p.status==='open'&&S.open.includes(p))funding(p,fr,now);
+}
+/* taxa de financiamento: positiva = long paga short */
+function funding(p,rows,until,px){
+ rows.filter(f=>+f.fundingTime>p.fundTs&&+f.fundingTime<=until).reverse().forEach(f=>{
+  const v=-p.side*+(f.realizedRate||f.fundingRate)*p.qty*(px||p.mark||p.entry);
+  p.funding+=v;p.fundTs=+f.fundingTime;
+  p.liq=liqPrice(p.entry,p.entry*p.qty/Math.max(.01,p.margin+p.funding),p.side,p.mmr);
+ });
+}
+
+async function loop(){
+ if(busy)return;busy=true;
+ try{
+  const id=inst();await rules(id);tick=await quote(id);tick.id=id;
+  if(!FR[id]||Date.now()-FR[id].at>6e4){const [f]=await get('/public/funding-rate?instId='+id);FR[id]={rate:+f.fundingRate,next:+f.fundingTime,at:Date.now()}}
+  for(const p of [...S.open]){
+   const q=p.inst===id?tick:await quote(p.inst), now=q.ts;
+   await catchUp(p,now);
+   if(!S.open.includes(p))continue;
+   if(p.status==='open'&&now-(p.fundAsk||0)>3e5){funding(p,await get('/public/funding-rate-history?instId='+p.inst+'&limit=10'),now,q.mark);p.fundAsk=now}
+   p.last=q.last;p.mark=q.mark;p.checked=now;
+   const px=p.trig==='mark'?q.mark:q.last,hit=p.status==='open'&&((p.sl&&(px-p.sl)*p.side<=0)||(p.tp&&(px-p.tp)*p.side>=0));
+   const live=hit?await bookPx(p.inst,p.side<0,p.ct)||(p.side>0?q.bid:q.ask):0;
+   if(S.open.includes(p))check(p,q.last,q.last,q.mark,q.mark,q.last,now,live);
+  }
+  save();
+  const ch=(tick.last/tick.open-1)*100;
+  $('price').innerHTML=`${fp(tick.last)} <small class="${col(ch)}" style="font-size:14px">${ch.toFixed(2)}% 24h</small>`;
+  $('info').textContent=`Marcação ${fp(tick.mark)} · funding ${(FR[id].rate*100).toFixed(4)}% às ${new Date(FR[id].next).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · alavancagem máx. ${SPEC[id].max}x`;
+  $('status').textContent=`${id} · ao vivo · ${new Date().toLocaleTimeString('pt-BR')}`;
+ }catch(e){tick=null;$('price').textContent='—';$('status').textContent='Sem preço: '+e.message+' (confira o par e a internet)'}
+ busy=false;render();
+}
+async function loadChart(){
+ try{const id=inst();candles=(await get(`/market/candles?instId=${id}&bar=${$('tf').value}&limit=60`)).reverse().map(c=>c.slice(1,5).map(Number))}catch(e){candles=[]}
+ draw();
+}
+function draw(){
+ const c=$('chart'),W=c.clientWidth,H=220,r=devicePixelRatio||1;c.width=W*r;c.height=H*r;
+ const x=c.getContext('2d');x.scale(r,r);if(!candles.length)return;
+ if(tick&&tick.id===inst()){const k=candles[candles.length-1];k[3]=tick.last;k[1]=Math.max(k[1],tick.last);k[2]=Math.min(k[2],tick.last)}
+ const lines=[];S.open.filter(p=>p.inst===inst()).forEach(p=>lines.push([p.entry||p.limit,'#6ea8ff','entrada'],[p.sl,'#ff6673','stop'],[p.tp,'#2fd28c','gain'],[p.liq,'#ffc45c','liq']));
+ let lo=Math.min(...candles.map(k=>k[2])),hi=Math.max(...candles.map(k=>k[1]));
+ const range=hi-lo;lines.forEach(([v])=>{if(v&&v>lo-range&&v<hi+range){lo=Math.min(lo,v);hi=Math.max(hi,v)}});
+ const y=v=>8+(hi-v)/((hi-lo)||1)*(H-16),w=W/candles.length;
+ candles.forEach(([o,h,l,cl],i)=>{x.fillStyle=cl>=o?'#2fd28c':'#ff6673';x.fillRect(i*w+w/2,y(h),1,y(l)-y(h));x.fillRect(i*w+1,y(Math.max(o,cl)),w-2,Math.max(1,Math.abs(y(o)-y(cl))))});
+ x.font='11px system-ui';lines.forEach(([v,cor,n])=>{if(!v||v<lo||v>hi)return;x.strokeStyle=x.fillStyle=cor;x.setLineDash([4,3]);x.beginPath();x.moveTo(0,y(v));x.lineTo(W,y(v));x.stroke();x.fillText(n+' '+fp(v),4,y(v)-3)});
+}
+
+function form(){
+ const type=$('type').value;
+ const entry=type==='limit'?num($('limit').value):tick&&tick.id===inst()?(side>0?tick.ask:tick.bid):NaN;
+ const t=SPEC[inst()]?.tick, px=v=>{const n=num(v)||0;return n&&t?round(n,t):n};
+ return {type,entry:type==='limit'&&entry>0?px(entry):entry,margin:num($('margin').value),lev:num($('lev').value),sl:px($('sl').value),tp:px($('tp').value)};
+}
+function validate(f){
+ if(!tick||tick.id!==inst())return 'Aguardando o preço deste par.';
+ if(!(f.entry>0))return 'Informe o preço da ordem.';
+ if(!(f.margin>0))return 'Informe a margem.';
+ const z=sizing(inst(),f.margin,f.lev,f.entry);
+ if(!z)return 'Carregando as regras do contrato.';
+ if(!(f.lev>=1&&f.lev<=SPEC[inst()].max))return 'Alavancagem deste par: de 1 a '+SPEC[inst()].max+'x.';
+ if(z.ct<SPEC[inst()].min)return 'Abaixo do mínimo da OKX: aumente a margem ou a alavancagem.';
+ if(!z.tier||f.lev>z.tier.lev)return 'Posição grande demais para essa alavancagem'+(z.tier?' (máx. '+z.tier.lev+'x).':'.');
+ if(f.margin*(1+f.lev*S.cfg.taker/100)>S.bal)return 'Saldo insuficiente para margem + taxa.';
+ if(f.type==='limit'&&(f.entry-tick.last)*side>=0)return side>0?'Limite de long precisa ficar abaixo do preço atual.':'Limite de short precisa ficar acima do preço atual.';
+ const ref=f.type==='limit'?f.entry:tick.last;
+ if(f.sl&&(f.sl-ref)*side>=0)return 'Stop loss está do lado errado.';
+ if(f.tp&&(f.tp-ref)*side<=0)return 'Stop gain está do lado errado.';
+ return '';
+}
+function preview(){
+ const f=form();if(!(f.entry>0&&f.margin>0&&f.lev>=1)){$('preview').innerHTML='';return}
+ const z=sizing(inst(),f.margin,f.lev,f.entry);if(!z||!z.tier||!z.ct){$('preview').innerHTML='';return}
+ const liq=liqPrice(f.entry,f.lev,side,z.tier.mmr),q=z.qty,rate=f.type==='limit'?S.cfg.maker:S.cfg.taker;
+ const res=px=>(px-f.entry)*q*side-q*f.entry*rate/100-q*px*S.cfg.taker/100;
+ const line=(a,b,c='')=>`<div class="kv"><span>${a}</span><b class="${c}">${b}</b></div>`;
+ let h=line('Entrada estimada',fp(f.entry))+line('Tamanho da posição',`${usd(q*f.entry)} (${z.ct} contratos)`)+line('Margem usada',usd(z.margin))+line('Taxa de entrada',usd(q*f.entry*rate/100))+line('Liquidação (aprox.)',`${fp(liq)} (${(Math.abs(liq/f.entry-1)*100).toFixed(2)}%)`,'w');
+ if(f.sl)h+=line('Se bater o stop',usd(res(f.sl)),col(res(f.sl)));
+ if(f.tp)h+=line('Se bater o gain',usd(res(f.tp)),col(res(f.tp)));
+ if(f.sl&&f.tp&&res(f.sl)<0)h+=line('Risco : retorno','1 : '+(res(f.tp)/-res(f.sl)).toFixed(2));
+ if(!f.sl)h+='<div class="w">Sem stop: o risco é perder a margem toda.</div>';
+ else if((f.sl-liq)*side<=0)h+='<div class="w">⚠️ O stop está depois da liquidação: você é liquidado antes. Aproxime o stop ou baixe a alavancagem.</div>';
+ $('preview').innerHTML=h;
+}
+function render(){
+ const opens=S.open.filter(p=>p.status==='open');
+ $('bal').textContent=usd(S.bal);
+ $('eq').textContent=usd(S.bal+opens.reduce((a,p)=>a+Math.max(0,p.margin+p.feeIn+net(p,p.last||p.entry)),0)+S.open.filter(p=>p.status==='pending').reduce((a,p)=>a+p.margin,0));
+ const wins=S.hist.filter(h=>h.result>0).length,tot=S.hist.reduce((a,h)=>a+h.result,0);
+ $('stats').innerHTML=S.hist.length?`${wins}/${S.hist.length} (${Math.round(wins/S.hist.length*100)}%) · <span class="${col(tot)}">${usd(tot)}</span>`:'—';
+ if(!$('open').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')$('open').innerHTML=S.open.map(p=>{
+  const o=p.status==='open',v=o?net(p,p.last||p.entry):0;
+  return `<div class="pos"><div class="kv"><b>${esc(p.inst.split('-')[0])} ${p.side>0?'LONG':'SHORT'} ${p.lev}x</b>${o?`<b class="${col(v)}">${usd(v)} (${(v/p.margin*100).toFixed(1)}%)</b>`:'<b class="w">Pendente</b>'}</div>
+  <div class="m">Entrada ${fp(o?p.entry:p.limit)} · atual ${fp(p.last)} · stop ${fp(p.sl||NaN)} · gain ${fp(p.tp||NaN)}${o?' · liq '+fp(p.liq):''}</div>
+  <div class="row" style="margin-top:6px"><input data-k="sl" inputmode="decimal" placeholder="stop" value="${p.sl||''}"><input data-k="tp" inputmode="decimal" placeholder="gain" value="${p.tp||''}"><button data-a="save" data-id="${p.id}">Salvar</button></div>
+  <div class="row" style="margin-top:6px">${o?`<button data-a="half" data-id="${p.id}">Fechar 50%</button>`:''}<button data-a="all" data-id="${p.id}">${o?'Fechar tudo':'Cancelar ordem'}</button></div></div>`}).join('')||'<div class="m">Nenhuma.</div>';
+ $('hist').innerHTML=S.hist.slice(0,50).map(h=>`<div class="pos"><div class="kv"><b>${h.result>0?'✅ GANHOU':'❌ PERDEU'} · ${esc(h.inst.split('-')[0])} ${h.side>0?'LONG':'SHORT'} ${h.lev}x</b><b class="${col(h.result)}">${usd(h.result)}</b></div><div class="m">${h.why}: ${fp(h.entry)} → ${fp(h.exit)} · ${new Date(h.closeTs).toLocaleString('pt-BR')}</div></div>`).join('')||'<div class="m">Ainda sem operações fechadas.</div>';
+ preview();draw();
+}
+function setSide(d){side=d;$('bl').className=d>0?'on-l':'';$('bs').className=d<0?'on-s':'';$('go').className=d>0?'go-l':'go-s';pct();preview()}
+function pct(){
+ const e=form().entry;if(!(e>0))return;
+ const a=num($('slp').value),b=num($('tpp').value);
+ if(a>0)$('sl').value=fp(e*(1-side*a/100));
+ if(b>0)$('tp').value=fp(e*(1+side*b/100));
+}
+$('bl').onclick=()=>setSide(1);$('bs').onclick=()=>setSide(-1);
+$('type').onchange=()=>{$('limbox').hidden=$('type').value!=='limit';preview()};
+['margin','lev','sl','tp','limit'].forEach(i=>$(i).oninput=preview);
+['slp','tpp'].forEach(i=>$(i).oninput=()=>{pct();preview()});
+$('pair').onchange=()=>{['sl','tp','slp','tpp','limit'].forEach(i=>$(i).value='');tick=null;candles=[];loop().then(loadChart)};
+$('tf').onchange=loadChart;
+$('go').onclick=async()=>{
+ if($('go').disabled)return;$('go').disabled=true;$('msg').textContent='';
+ try{
+  const id=inst(),dir=side;await rules(id);const q=await quote(id);q.id=id;tick=q;
+  pct();const f=form(),err=validate(f);if(err){$('msg').textContent=err;return}
+  const z=sizing(id,f.margin,f.lev,f.entry);let px=f.entry;
+  if(f.type==='market'){px=await bookPx(id,dir>0,z.ct);if(!px){$('msg').textContent='Sem liquidez no livro para esse tamanho.';return}}
+  const p={id:Date.now(),inst:id,side:dir,margin:z.qty*px/f.lev,lev:f.lev,ct:z.ct,qty:z.qty,mmr:z.tier.mmr,trig:$('trig').value,sl:f.sl,tp:f.tp,limit:f.entry,status:'pending',checked:q.ts,last:q.last,mark:q.mark};
+  S.bal-=p.margin;S.open.push(p);
+  if(f.type==='market')fill(p,px,S.cfg.taker,q.ts);
+  save();render();
+ }catch(e){$('msg').textContent='Sem dados da OKX agora, entrada não feita.'}
+ finally{$('go').disabled=false}
+};
+let closing=false;
+$('open').onclick=async e=>{
+ const p=S.open.find(x=>x.id==e.target.dataset.id),act=e.target.dataset.a;if(!p||closing)return;
+ if(act==='save'){
+  const box=e.target.closest('.pos'),v=k=>{const n=num(box.querySelector('[data-k='+k+']').value)||0;return n&&SPEC[p.inst]?round(n,SPEC[p.inst].tick):n};
+  const sl=v('sl'),tp=v('tp'),ref=p.status==='open'?(p.trig==='mark'?p.mark:p.last):p.limit;
+  if((sl&&(sl-ref)*p.side>=0)||(tp&&(tp-ref)*p.side<=0)){$('status').textContent='Stop/gain do lado errado, não alterado.';return}
+  p.sl=sl;p.tp=tp;document.activeElement.blur();
+ }else if(p.status==='pending'){S.bal+=p.margin;S.open=S.open.filter(x=>x!==p)}
+ else{
+  closing=true;
+  try{
+   await rules(p.inst);const s=SPEC[p.inst];
+   let ct=p.ct;if(act==='half')ct=+(Math.floor(p.ct/2/s.lot+1e-9)*s.lot).toFixed(dec(s.lot));
+   if(ct<s.min){$('status').textContent='Posição pequena demais para fechar metade.';return}
+   const q=await quote(p.inst),px=await bookPx(p.inst,p.side<0,ct)||(p.side>0?q.bid:q.ask);
+   if(!S.open.includes(p))return;
+   if(ct<p.ct){
+    const k=ct/p.ct,part={...p,id:p.id+1,ct};['qty','margin','feeIn','funding'].forEach(n=>{part[n]=p[n]*k;p[n]-=part[n]});p.ct=+(p.ct-ct).toFixed(dec(s.lot));
+    S.open.push(part);close(part,px,'Fechada metade',q.ts);
+   }else close(p,px,'Fechada por você',q.ts);
+  }catch(err){$('status').textContent='Sem preço, não foi possível fechar.'}
+  finally{closing=false}
+ }
+ save();render();
+};
+function cfgFields(){['taker','maker'].forEach(k=>$(k).value=S.cfg[k]);$('start').value=S.start}
+['taker','maker'].forEach(k=>$(k).onchange=()=>{const v=num($(k).value);if(v>=0){S.cfg[k]=v;save();preview()}cfgFields()});
+$('reset').onclick=()=>{
+ if(Date.now()-armed>4000){armed=Date.now();$('reset').textContent='Toque de novo para apagar tudo';setTimeout(()=>$('reset').textContent='Zerar simulação',4000);return}
+ S=fresh(num($('start').value)||100,S.cfg);save();cfgFields();render();$('reset').textContent='Zerar simulação';armed=0;
+};
+cfgFields();render();loop().then(loadChart);
+setInterval(loop,3000);setInterval(loadChart,60000);
+get('/public/instruments?instType=SWAP').then(d=>$('pairs').innerHTML=d.filter(i=>i.instId.endsWith('-USDT-SWAP')).map(i=>`<option value="${esc(i.instId.split('-')[0])}">`).join('')).catch(()=>{});
+</script>
+</body>
+</html>
