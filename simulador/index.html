@@ -20,7 +20,8 @@ button{font-weight:600;cursor:pointer}
 .on-l,.go-l{background:#0f9d63;border-color:#0f9d63}.on-s,.go-s{background:#d63b4a;border-color:#d63b4a}
 .g{color:#2fd28c}.r{color:#ff6673}.m{color:#93a1b1;font-size:12px}.w{color:#ffc45c;font-size:13px}
 #price{font-size:30px;font-weight:700}
-canvas{width:100%;height:380px;display:block}
+canvas{width:100%;height:440px;display:block;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.bar{display:flex;gap:4px;margin:6px 0}.bar button{padding:8px 0;font-size:14px;min-width:0;flex:1}.bar button.sel{background:#2962ff;border-color:#2962ff}
 .chk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:13px}.chk input{width:auto;margin:0 4px 0 0;vertical-align:middle}.chk label{margin:0;color:#e8edf2}
 .kv{display:flex;justify-content:space-between;padding:2px 0;gap:8px}
 .pos{border-top:1px solid #232c38;padding-top:8px;margin-top:8px}
@@ -45,8 +46,12 @@ canvas{width:100%;height:380px;display:block}
  <div class="chk" id="show">
   <label><input type="checkbox" data-s="ma" checked>Médias</label><label><input type="checkbox" data-s="st" checked>SuperTrend</label><label><input type="checkbox" data-s="pv" checked>Pivôs</label><label><input type="checkbox" data-s="sg" checked>Sinais</label>
  </div>
+ <div class="bar" id="tools">
+  <button data-t="" class="sel" title="mover">✋</button><button data-t="line" title="reta">╱</button><button data-t="h" title="horizontal">―</button><button data-t="rect" title="retângulo">▭</button><button data-t="fib">Fib</button><button data-t="del" title="apagar">⌫</button><button data-z="undo" title="desfazer">↶</button><button data-z="in">＋</button><button data-z="out">－</button><button data-z="end" title="ir para agora">⇥</button>
+ </div>
+ <div class="m" id="hint">Arraste para o lado para ver o passado; use dois dedos ou ＋ － para zoom.</div>
  <canvas id="chart"></canvas>
- <div class="m"><span style="color:#ffd84d">━ média 1</span> · <span style="color:#4dc3ff">━ média 2</span> · <span style="color:#d58cff">━ média 3</span> · ▲▼ retomada</div>
+ <div class="m"><span style="color:#ffd84d">━ média 1</span> · <span style="color:#4dc3ff">━ média 2</span> · <span style="color:#d58cff">━ média 3</span> · ▲▼ retomada (entrada) · ● pullback perdendo força · ✕ saída (SuperTrend virou)</div>
  <div class="row"><div><label>Tipo</label><select id="matype"><option>EMA</option><option>SMA</option></select></div><div><label>Média 1</label><input id="n1" inputmode="numeric" value="20"></div><div><label>Média 2</label><input id="n2" inputmode="numeric" value="50"></div><div><label>Média 3</label><input id="n3" inputmode="numeric" value="200"></div></div>
 </div>
 
@@ -57,13 +62,14 @@ canvas{width:100%;height:380px;display:block}
 </div>
 
 <div class="card">
- <details><summary><b>Como usar os indicadores</b></summary>
- <p><b>Médias (EMA/SMA):</b> mostram a direção. 1 acima da 2 e 2 acima da 3 = alta (só long). Ordem inversa = queda (só short). Emboladas = sem tendência, fique fora. A EMA reage mais rápido; a SMA é mais lenta e muita gente usa a de 200 como referência.</p>
- <p><b>SuperTrend:</b> linha verde abaixo do preço = alta; vermelha acima = queda. Serve para confirmar as médias e como referência de stop.</p>
- <p><b>Pivôs (P, R1, R2, S1, S2):</b> níveis calculados do período anterior. R são resistências, S são suportes. Evite comprar logo abaixo de uma resistência.</p>
- <p><b>Volume:</b> força do movimento. Bom pullback tem volume caindo; boa retomada tem volume acima da média (linha branca).</p>
- <p><b>RSI:</b> acima de 70 está esticado, abaixo de 30 muito vendido. "Respirando" = ainda longe do extremo na direção da entrada.</p>
- <p><b>Passo a passo no long:</b> 1) médias alinhadas e SuperTrend verde; 2) preço volta até a média 1 ou 2; 3) volume seca e RSI para de cair; 4) candle fecha acima da máxima do anterior com volume; 5) stop abaixo do fundo do pullback. No short é o espelho.</p>
+ <details><summary><b>Teoria: pullback, entrada e saída</b></summary>
+ <p><b>O que é pullback:</b> uma correção curta contra uma tendência que continua. Na alta, o preço sobe, recua um pouco e volta a subir. Na queda, cai, repica e volta a cair.</p>
+ <p><b>Pullback ou reversão?</b> Pullback: recuo com volume menor, para perto da média 20/50, SuperTrend não muda de cor. Reversão: candles fortes contra, volume alto, fecha além da média 50 e o SuperTrend vira. Só se sabe com certeza depois, por isso existe o stop.</p>
+ <p><b>LONG, a confluência:</b><br>1. Média 20 &gt; 50 &gt; 200 (obrigatório)<br>2. SuperTrend verde (obrigatório)<br>3. Preço recua até a média 20 ou 50 (obrigatório)<br>4. Volume secando no recuo<br>5. RSI para de cair e vira para cima, abaixo de 65<br>6. Gatilho: candle fecha acima da máxima do anterior e da média 20, com volume acima da média<br>7. Há espaço até a próxima resistência (pivô R ou topo anterior)</p>
+ <p><b>SHORT, o espelho:</b><br>1. Média 20 &lt; 50 &lt; 200<br>2. SuperTrend vermelho<br>3. Preço repica até a média 20 ou 50<br>4. Volume secando no repique<br>5. RSI vira para baixo, acima de 35<br>6. Gatilho: candle fecha abaixo da mínima do anterior e da média 20, com volume<br>7. Há espaço até o próximo suporte (pivô S ou fundo anterior)</p>
+ <p><b>Saída:</b><br>• Errou: stop abaixo do fundo do pullback (long) ou acima do topo do repique (short). Não afaste o stop.<br>• Acertou: no alvo de 2 vezes o risco, feche 50% e leve o stop do resto para o preço de entrada.<br>• Resto: segure enquanto o SuperTrend não virar.</p>
+ <p><b>Tamanho:</b> decida antes quanto aceita perder (ex.: 1% da banca) e ajuste a margem até "Se bater o stop" mostrar esse valor. O stop precisa vir antes da liquidação.</p>
+ <p><b>Ferramentas:</b> Reta: toque no 1º e no 2º ponto (ligue fundos na alta, topos na queda). Horizontal: um toque no suporte ou resistência. Retângulo: zona. Fib: toque no início e no fim do movimento; recuos de 38 a 62% são regiões comuns de fim de pullback.</p>
  </details>
 </div>
 
@@ -221,7 +227,7 @@ async function loadChart(){
   const pbar=bar==='15m'?'1Dutc':bar==='1Dutc'?'1Mutc':'1Wutc';
   const pv=await get(`/market/candles?instId=${id}&bar=${pbar}&limit=3`);
   if(key!==inst()+$('tf').value)return;
-  candles=d.reverse().map(c=>({o:+c[1],h:+c[2],l:+c[3],c:+c[4],v:+c[5],done:c[8]!=='0'}));
+  candles=d.reverse().map(c=>({t:+c[0],o:+c[1],h:+c[2],l:+c[3],c:+c[4],v:+c[5],done:c[8]!=='0'}));
   const k=pv.find(x=>x[8]==='1');let piv=null;
   if(k){const h=+k[2],l=+k[3],c=+k[4],P=(h+l+c)/3;piv=[['R2',P+h-l],['R1',2*P-l],['P',P],['S1',2*P-h],['S2',P-h+l]]}
   IND={piv};chartKey=key;
@@ -269,7 +275,11 @@ function analyze(){
    if(((s.t>0?x.l:x.h)-s.stop)*s.t<=0){loss++;sum+=-1-fee;free=j;break}
    if(((s.t>0?x.h:x.l)-tp)*s.t>=0){win++;sum+=2-fee;free=j;break}}
  }
- IND.sig=sig;
+ IND.sig=sig;IND.early=[];IND.exit=[];
+ for(let i=7;i<=last;i++){
+  const a=state(i);if(a.step===3&&state(i-1).step!==3)IND.early.push({i,d:a.t});
+  const p=IND.st[i-1],q=IND.st[i];if(p&&q&&p.dir!==q.dir)IND.exit.push({i,d:p.dir});
+ }
  const s=state(last),lado=s.t>0?'ALTA (long)':'QUEDA (short)';
  const msg=!s.t?'⚪ <b>Sem tendência definida.</b> Médias e SuperTrend não concordam: ficar fora.':
   `Tendência de <b class="${col(s.t)}">${lado}</b><br>`+[,'⏳ Esperando o pullback chegar na média 1.','🟡 <b>Em pullback.</b> Ainda sem sinal de fim.','🟠 <b>Atenção: pullback perdendo força</b> (volume seco e RSI virando).',(s.t>0?'🟢':'🔴')+' <b>Retomada confirmada</b> no último candle fechado.'][s.step]+
@@ -278,32 +288,105 @@ function analyze(){
  $('pb').innerHTML=`<div style="color:#e8edf2;font-size:14px">${msg}</div><div style="margin-top:8px">Neste par e tempo gráfico (${candles.length} candles): ${tot?`${tot} sinais encerrados, ${win} no alvo e ${loss} no stop, resultado ${sum>=0?'+':''}${sum.toFixed(1)}R (R = valor arriscado). Amostra pequena não garante o futuro.`:'nenhum sinal encerrado.'}</div>`;
  IND.ref=s.step>=3?s:null;$('use').hidden=!IND.ref;
 }
+const view={n:70,off:0};
+let tool='',pend=null,cross=null,G=null,DR={};
+try{DR=JSON.parse(localStorage.getItem('simfut_draw'))||{}}catch(e){}
+const saveDR=()=>{try{localStorage.setItem('simfut_draw',JSON.stringify(DR))}catch(e){}};
+/* desenhos ficam presos a (horário, preço): valem em qualquer tempo gráfico */
+const barMs=()=>candles[candles.length-1].t-candles[candles.length-2].t;
+const idxOf=t=>{const L=candles.length;let a=0,b=L-1;if(t>=candles[b].t)return b+(t-candles[b].t)/barMs();if(t<=candles[0].t)return (t-candles[0].t)/barMs();
+ while(b-a>1){const m=(a+b)>>1;candles[m].t<=t?a=m:b=m}return a+(t-candles[a].t)/(candles[b].t-candles[a].t)};
+const tOf=i=>{const L=candles.length,a=Math.max(0,Math.min(L-1,Math.floor(i)));return candles[a].t+(i-a)*(a<L-1&&i>=0?candles[a+1].t-candles[a].t:barMs())};
 function draw(){
- const c=$('chart'),W=c.clientWidth,H=380,r=devicePixelRatio||1;c.width=W*r;c.height=H*r;
+ const c=$('chart'),W=c.clientWidth,H=440,r=devicePixelRatio||1;c.width=W*r;c.height=H*r;G=null;
  const x=c.getContext('2d');x.scale(r,r);if(!candles.length||!IND||!IND.m1||chartKey!==inst()+$('tf').value)return;
  if(tick&&tick.id===inst()){const k=candles[candles.length-1];if(!k.done){k.c=tick.last;k.h=Math.max(k.h,tick.last);k.l=Math.min(k.l,tick.last)}}
- const from=Math.max(0,candles.length-80),k=candles.slice(from),w=(W-26)/k.length,X=i=>i*w+w/2,PH=250;
- const lines=[];S.open.filter(p=>p.inst===inst()).forEach(p=>lines.push([p.entry||p.limit,'#6ea8ff','entrada'],[p.sl,'#ff6673','stop'],[p.tp,'#2fd28c','gain'],[p.liq,'#ffc45c','liq']));
+ const L=candles.length,AX=56,CW=W-AX,PH=300;
+ view.n=Math.max(20,Math.min(300,view.n));view.off=Math.max(-view.n*.5,Math.min(L-10,view.off));
+ const from=L+view.off-view.n,w=CW/view.n,X=i=>(i-from)*w+w/2;
+ const i0=Math.max(0,Math.floor(from)),i1=Math.min(L,Math.ceil(from+view.n)),k=candles.slice(i0,i1);if(!k.length)return;
  let lo=Math.min(...k.map(q=>q.l)),hi=Math.max(...k.map(q=>q.h));
+ const lines=[];S.open.filter(p=>p.inst===inst()).forEach(p=>lines.push([p.entry||p.limit,'#6ea8ff','entrada'],[p.sl,'#ff6673','stop'],[p.tp,'#2fd28c','gain'],[p.liq,'#ffc45c','liq']));
  const range=hi-lo;lines.forEach(([v])=>{if(v&&v>lo-range&&v<hi+range){lo=Math.min(lo,v);hi=Math.max(hi,v)}});
- const pad=(hi-lo)*.05||1;lo-=pad;hi+=pad;const y=v=>(hi-v)/(hi-lo)*PH;
- const path=(arr,Y,color)=>{x.strokeStyle=color;x.lineWidth=1.3;x.beginPath();let on=false;arr.slice(from).forEach((v,i)=>{if(v==null){on=false;return}on?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v));on=true});x.stroke();x.lineWidth=1};
- const vmax=Math.max(...k.map(q=>q.v))||1,VY=v=>305-v/vmax*45,RY=v=>375-v/100*60;
+ const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;const y=v=>(hi-v)/(hi-lo)*PH;
+ G={X,y,PH,CW,idx:px=>from+(px-w/2)/w,price:py=>hi-py/PH*(hi-lo),w};
+ const path=(arr,Y,color)=>{x.strokeStyle=color;x.lineWidth=1.3;x.beginPath();let on=false;for(let i=i0;i<i1;i++){const v=arr[i];if(v==null){on=false;continue}on?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v));on=true}x.stroke();x.lineWidth=1};
+ const seg=(a,b,cc,d)=>{x.strokeStyle=cc;x.beginPath();x.moveTo(a,b);x.lineTo(d[0],d[1]);x.stroke()};
+ const vmax=Math.max(...k.map(q=>q.v))||1,VY=v=>360-Math.min(1,v/vmax)*48,RY=v=>437-v/100*65;
  x.font='10px system-ui';
- x.save();x.beginPath();x.rect(0,0,W,PH);x.clip();
- k.forEach((q,i)=>{x.fillStyle=q.c>=q.o?'#2fd28c':'#ff6673';x.fillRect(X(i),y(q.h),1,y(q.l)-y(q.h));x.fillRect(i*w+.5,y(Math.max(q.o,q.c)),Math.max(1,w-1),Math.max(1,Math.abs(y(q.o)-y(q.c))))});
+ for(let g=1;g<6;g++){const py=PH*g/6;seg(0,py,'#1c242f',[CW,py]);x.fillStyle='#93a1b1';x.fillText(fp(+G.price(py).toPrecision(6)),CW+4,py+3)}
+ x.save();x.beginPath();x.rect(0,0,CW,PH);x.clip();
+ for(let i=i0;i<i1;i++){const q=candles[i];x.fillStyle=q.c>=q.o?'#26a69a':'#ef5350';x.fillRect(X(i),y(q.h),1,y(q.l)-y(q.h));x.fillRect(X(i)-w*.38,y(Math.max(q.o,q.c)),Math.max(1,w*.76),Math.max(1,Math.abs(y(q.o)-y(q.c))))}
  if(show.ma){path(IND.m1,y,'#ffd84d');path(IND.m2,y,'#4dc3ff');path(IND.m3,y,'#d58cff')}
  if(show.st){path(IND.st.map(s=>s&&s.dir>0?s.v:null),y,'#00ff99');path(IND.st.map(s=>s&&s.dir<0?s.v:null),y,'#ff2d55')}
- if(show.pv&&IND.piv)IND.piv.forEach(([n,v])=>{if(v<lo||v>hi)return;x.strokeStyle='#55657a';x.beginPath();x.moveTo(0,y(v));x.lineTo(W,y(v));x.stroke();x.fillStyle='#93a1b1';x.fillText(n,W-18,y(v)-2)});
- if(show.sg)IND.sig.forEach(({i,d})=>{if(i<from)return;const q=candles[i];x.fillStyle=d>0?'#00ff99':'#ff2d55';x.font='13px system-ui';x.fillText(d>0?'▲':'▼',X(i-from)-5,d>0?y(q.l)+13:y(q.h)-4);x.font='10px system-ui'});
- lines.forEach(([v,cor,n])=>{if(!v||v<lo||v>hi)return;x.strokeStyle=x.fillStyle=cor;x.setLineDash([4,3]);x.beginPath();x.moveTo(0,y(v));x.lineTo(W,y(v));x.stroke();x.fillText(n+' '+fp(v),4,y(v)-3);x.setLineDash([])});
+ if(show.pv&&IND.piv)IND.piv.forEach(([n,v])=>{if(v<lo||v>hi)return;seg(0,y(v),'#55657a',[CW,y(v)]);x.fillStyle='#93a1b1';x.fillText(n,CW-18,y(v)-2)});
+ if(show.sg){
+  const mark=(i,t,cc,py,size=13)=>{if(i<i0||i>=i1)return;x.fillStyle=cc;x.font=size+'px system-ui';x.textAlign='center';x.fillText(t,X(i),py);x.textAlign='left';x.font='10px system-ui'};
+  IND.early.forEach(({i,d})=>mark(i,'●','#ffa726',d>0?y(candles[i].l)+12:y(candles[i].h)-4,10));
+  IND.sig.forEach(({i,d})=>mark(i,d>0?'▲':'▼',d>0?'#00ff99':'#ff2d55',d>0?y(candles[i].l)+24:y(candles[i].h)-14));
+  IND.exit.forEach(({i,d})=>mark(i,'✕','#e8edf2',d>0?y(candles[i].h)-6:y(candles[i].l)+14));
+ }
+ (DR[inst()]||[]).forEach(o=>{
+  const a=[X(idxOf(o.a.t)),y(o.a.p)],b=o.b&&[X(idxOf(o.b.t)),y(o.b.p)];x.lineWidth=1.6;
+  if(o.k==='h'){seg(0,a[1],'#2962ff',[CW,a[1]]);x.fillStyle='#6ea8ff';x.fillText(fp(+o.a.p.toPrecision(6)),4,a[1]-3)}
+  else if(o.k==='line')seg(a[0],a[1],'#2962ff',b);
+  else if(o.k==='rect'){x.fillStyle='#2962ff33';x.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);x.strokeStyle='#2962ff';x.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}
+  else [0,.236,.382,.5,.618,.786,1].forEach(f=>{const v=o.b.p+(o.a.p-o.b.p)*f,py=y(v);x.lineWidth=1;seg(Math.min(a[0],b[0]),py,f===.382||f===.618?'#ffa726':'#787b86',[CW,py]);x.fillStyle='#b2b5be';x.fillText((f*100).toFixed(1)+'% '+fp(+v.toPrecision(6)),Math.max(2,Math.min(a[0],b[0])),py-2)});
+  x.lineWidth=1;
+ });
+ if(pend){x.fillStyle='#2962ff';x.beginPath();x.arc(X(idxOf(pend.t)),y(pend.p),5,0,7);x.fill()}
+ lines.forEach(([v,cor,n])=>{if(!v||v<lo||v>hi)return;x.setLineDash([4,3]);seg(0,y(v),cor,[CW,y(v)]);x.setLineDash([]);x.fillStyle=cor;x.fillText(n+' '+fp(v),4,y(v)-3)});
  x.restore();
- k.forEach((q,i)=>{x.fillStyle=q.c>=q.o?'#1d7a55':'#8c3b44';x.fillRect(i*w+.5,VY(q.v),Math.max(1,w-1),305-VY(q.v))});
- path(IND.va,v=>Math.max(260,VY(v)),'#e8edf2');
- x.strokeStyle='#2c3745';[30,70].forEach(v=>{x.beginPath();x.moveTo(0,RY(v));x.lineTo(W-26,RY(v));x.stroke();x.fillStyle='#93a1b1';x.fillText(v,W-18,RY(v)+3)});
- path(IND.r,RY,'#ffa94d');
- x.fillStyle='#93a1b1';x.fillText('Volume',2,263);x.fillText('RSI 14: '+(IND.r[IND.r.length-1]||0).toFixed(0),2,320);
+ const tag=(v,cc)=>{const py=y(v);if(py<0||py>PH)return;x.fillStyle=cc;x.fillRect(CW,py-7,AX,14);x.fillStyle='#fff';x.fillText(fp(+v.toPrecision(6)),CW+4,py+3)};
+ const lc=candles[L-1];tag(lc.c,lc.c>=lc.o?'#26a69a':'#ef5350');
+ x.save();x.beginPath();x.rect(0,0,CW,H);x.clip();
+ for(let i=i0;i<i1;i++){const q=candles[i];x.fillStyle=q.c>=q.o?'#1d6f66':'#8c3b3a';x.fillRect(X(i)-w*.38,VY(q.v),Math.max(1,w*.76),360-VY(q.v))}
+ path(IND.va,VY,'#e8edf2');
+ [30,70].forEach(v=>seg(0,RY(v),'#2c3745',[CW,RY(v)]));path(IND.r,RY,'#ffa94d');
+ x.restore();
+ x.fillStyle='#93a1b1';[30,70].forEach(v=>x.fillText(v,CW+4,RY(v)+3));x.fillText('Volume',2,310);x.fillText('RSI 14: '+(IND.r[L-1]||0).toFixed(0),2,372);
+ if(cross){
+  const i=Math.max(0,Math.min(L-1,Math.round(G.idx(cross.x)))),q=candles[i];
+  x.setLineDash([3,3]);seg(X(i),0,'#787b86',[X(i),H]);if(cross.y<PH){seg(0,cross.y,'#787b86',[CW,cross.y]);tag(G.price(cross.y),'#434651')}x.setLineDash([]);
+  x.fillStyle='#0b0f14cc';x.fillRect(0,0,CW,28);x.fillStyle='#e8edf2';
+  x.fillText(new Date(q.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),4,11);x.fillText(`A ${fp(q.o)}  Máx ${fp(q.h)}  Mín ${fp(q.l)}  F ${fp(q.c)}`,4,23);
+ }
 }
+function addDraw(o){(DR[inst()]=DR[inst()]||[]).push(o);saveDR()}
+function tap(px,py){
+ if(!G||px>G.CW||py>G.PH){cross=null;return draw()}
+ const pt={t:tOf(G.idx(px)),p:G.price(py)};
+ if(!tool){cross=cross?null:{x:px,y:py}}
+ else if(tool==='h')addDraw({k:'h',a:pt});
+ else if(tool==='del'){
+  const dist=o=>{const ax=G.X(idxOf(o.a.t)),ay=G.y(o.a.p);if(o.k==='h')return Math.abs(py-ay);
+   const bx=G.X(idxOf(o.b.t)),by=G.y(o.b.p);
+   if(o.k!=='line')return px>=Math.min(ax,bx)-10&&(o.k==='fib'||px<=Math.max(ax,bx)+10)&&py>=Math.min(ay,by)-10&&py<=Math.max(ay,by)+10?15:999;
+   const dx=bx-ax,dy=by-ay,u=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-ax-u*dx,py-ay-u*dy)};
+  const list=DR[inst()]||[],d=list.map(dist),m=Math.min(...d);if(m<=18){list.splice(d.indexOf(m),1);saveDR()}
+ }else if(!pend)pend=pt;
+ else{addDraw({k:tool,a:pend,b:pt});pend=null}
+ draw();
+}
+(()=>{
+ const c=$('chart'),P=new Map();let start=null,moved=false,pinch=0;
+ const pos=e=>{const b=c.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}};
+ const spread=()=>{const [a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,pos(e));if(P.size===1){start={...pos(e),off:view.off};moved=false}else{pinch=spread();moved=true}};
+ c.onpointermove=e=>{if(!P.has(e.pointerId))return;const p=pos(e);P.set(e.pointerId,p);
+  if(P.size===2){const d=spread();if(d>10&&pinch>10){view.n*=pinch/d;pinch=d;draw()}return}
+  if(!start||!G)return;if(Math.hypot(p.x-start.x,p.y-start.y)>8)moved=true;
+  if(moved&&!tool){if(cross)cross=p;else view.off=start.off+(p.x-start.x)/G.w;draw()}};
+ c.onpointerup=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(!P.size){if(!moved){const p=pos(e);tap(p.x,p.y)}start=null}};
+ c.onpointercancel=e=>{P.delete(e.pointerId);start=null};
+})();
+const HINT={'':'Arraste para o lado; toque para ver o candle; dois dedos ou ＋ － para zoom.',line:'Reta: toque no 1º ponto e depois no 2º.',h:'Horizontal: toque no preço.',rect:'Retângulo: toque em um canto e no oposto.',fib:'Fib: toque no início e depois no fim do movimento.',del:'Toque em um desenho para apagar.'};
+$('tools').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;
+ if(z){if(z==='undo'){if(pend)pend=null;else{(DR[inst()]||[]).pop();saveDR()}}else if(z==='in')view.n*=.75;else if(z==='out')view.n*=1.33;else view.off=0}
+ else{tool=b.dataset.t;pend=cross=null;[...$('tools').querySelectorAll('[data-t]')].forEach(q=>q.classList.toggle('sel',q===b));$('chart').style.touchAction=tool?'none':'pan-y';$('hint').textContent=HINT[tool]}
+ draw();
+};
 $('show').onchange=e=>{show[e.target.dataset.s]=e.target.checked;draw()};
 ['matype','n1','n2','n3'].forEach(i=>$(i).onchange=()=>{analyze();draw()});
 $('use').onclick=()=>{
@@ -376,7 +459,7 @@ $('bl').onclick=()=>setSide(1);$('bs').onclick=()=>setSide(-1);
 $('type').onchange=()=>{$('limbox').hidden=$('type').value!=='limit';preview()};
 ['margin','lev','sl','tp','limit'].forEach(i=>$(i).oninput=preview);
 ['slp','tpp'].forEach(i=>$(i).oninput=()=>{pct();preview()});
-$('pair').onchange=()=>{['sl','tp','slp','tpp','limit'].forEach(i=>$(i).value='');tick=null;candles=[];IND=null;loop().then(loadChart)};
+$('pair').onchange=()=>{['sl','tp','slp','tpp','limit'].forEach(i=>$(i).value='');tick=null;candles=[];IND=null;pend=cross=null;view.off=0;loop().then(loadChart)};
 $('tf').onchange=loadChart;
 $('go').onclick=async()=>{
  if($('go').disabled)return;$('go').disabled=true;$('msg').textContent='';
