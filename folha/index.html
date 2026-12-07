@@ -338,13 +338,13 @@ const compLabel=()=>{const[y,m]=S.comp.split('-');return MESES[+m-1]+'/'+y};
 const fmtData=d=>d?d.split('-').reverse().join('/'):'';
 
 function head(){const hc=$('#hcomp');if(hc)hc.textContent=compLabel();const i=$('#hlogo');if(S.empresa.logo){i.src=S.empresa.logo;i.style.display=''}else i.style.display='none';$('#hsub').textContent=S.empresa.nome+(S.empresa.sub?' · '+S.empresa.sub:'')}
-const ICONS={folha:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',func:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9.2 5 2.4 5 5.3"/>',emp:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M3 21h18M8 8h2M8 12h2M8 16h2"/>',par:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',bkp:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'};
-function nav(){const t=[['folha','Folha'],['func','Equipe'],['emp','Empresa'],['par','Tabelas'],['bkp','Backup']];
+const ICONS={terc:'<circle cx="12" cy="7" r="3.2"/><path d="M6 21c0-3.6 2.7-6.5 6-6.5s6 2.9 6 6.5M19 4v6M16 7h6"/>',folha:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',func:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9.2 5 2.4 5 5.3"/>',emp:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M3 21h18M8 8h2M8 12h2M8 16h2"/>',par:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',bkp:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'};
+function nav(){const t=[['folha','Folha'],['func','Equipe'],['terc','Terceiros'],['emp','Empresa'],['par','Tabelas'],['bkp','Backup']];
   $('#nav').innerHTML=t.map(([k,n])=>`<button class="${S.tab===k?'on':''}" onclick="S.tab='${k}';save();render()"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${n}</button>`).join('')}
 const AVC=['#0b3d91','#e5383b','#12a150','#7c3aed','#d97706','#0891b2','#be185d'];
 const ini=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const avHTML=n=>`<div class="av" style="background:${AVC[[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length]}">${esc(ini(n))}</div>`;
-function render(){head();nav();if(!LIC.ok&&S.tab!=='emp'){$('#main').innerHTML=painelLic();return}({folha:vFolha,func:vFunc,emp:vEmp,par:vPar,bkp:vBkp})[S.tab]()}
+function render(){head();nav();if(!LIC.ok&&S.tab!=='emp'){$('#main').innerHTML=painelLic();return}({folha:vFolha,func:vFunc,terc:vTerc,emp:vEmp,par:vPar,bkp:vBkp})[S.tab]()}
 
 /* ---- Folha ---- */
 function vFolha(){
@@ -408,6 +408,7 @@ function itensCaixa(){
     mk(e.id,e.nome,r.liquido,(S.tipo==='resc'&&l.dataDesl)?addDias(l.dataDesl,10):dPag,'Colaboradores',e.depto||'Administrativo','Líquido — '+lab);
     fg+=r.fgts;multa+=r.multa||0;pat+=r.patronal;
     r.desc.forEach(x=>{if(/^INSS/.test(x.desc))inss+=x.val;else if(/^IRRF/.test(x.desc))irrf+=x.val})});
+  if(S.tipo==='mensal')tercs().forEach(t=>mk('3o_'+t.id,t.nome,calcT(t,getT(t.id)).liquido,dPag,'Colaboradores',t.depto||'Manutenção',(mensalT(t)?'Terceirizado mensal — ':'Terceirizado (diárias) — ')+compLabel()));
   mk('fgts','Caixa Econômica Federal (FGTS Digital)',fg,dEnc,'Impostos','Administrativo','FGTS 8% — '+lab);
   mk('multa','Caixa Econômica Federal (multa rescisória FGTS)',multa,dEnc,'Impostos','Administrativo','Multa rescisória do FGTS — '+lab);
   mk('inss','Receita Federal (DAE INSS — DCTFWeb)',inss+pat,dEnc,'Impostos','Administrativo','INSS: retido '+m2(inss)+' + patronal/RAT/terceiros '+m2(pat)+' — '+lab);
@@ -469,6 +470,61 @@ function saveF(id){const g=k=>document.getElementById('f_'+k).value;
 function delF(id){const b=document.getElementById('btnDel');
   if(b&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';setTimeout(()=>{if(b){b.dataset.ok='';b.textContent='Excluir'}},4000);return}
   S.funcs=S.funcs.filter(x=>x.id!==id);Object.values(S.folha||{}).forEach(m=>{delete m[id]});save();closeO();render()}
+
+/* ---- Terceirizados (diárias e mensais) ---- */
+const FUNCOES3=['Contador','Arquiteto','Engenheiro','Outro'];
+const mensalT=t=>t.tipo==='mensal';
+const tercs=()=>S.terceiros||(S.terceiros=[]);
+const getT=id=>(((S.pagT||{})[S.comp]||{})[id])||{};
+function setT(id,k,v){S.pagT=S.pagT||{};const m=S.pagT[S.comp]=S.pagT[S.comp]||{};m[id]=m[id]||{};m[id][k]=v;save()}
+function calcT(t,l){
+  const dias=Math.max(0,N(l.dias)),itens=[];
+  const add=(d,ref,v,desc)=>{v=R2(v);if(v>0)itens.push({d,ref,v,desc:!!desc})};
+  const porDia=(d,v)=>add(d,dias+' × '+m2(N(v)),dias*N(v));
+  if(mensalT(t))add('Salário fixo mensal'+(t.funcao?' — '+t.funcao:''),'',N(t.fixo));
+  else{porDia('Diárias',t.diaria);porDia('Refeição',t.refeicao);porDia('Transporte',t.transporte)}
+  add(l.outrosNome||'Outros valores','',N(l.outros));
+  add('Adiantamento / desconto','',N(l.desc),true);
+  const soma=f=>R2(itens.filter(f).reduce((a,x)=>a+x.v,0)),bruto=soma(x=>!x.desc),desc=soma(x=>x.desc);
+  return{dias,itens,bruto,desc,liquido:R2(bruto-desc)}}
+function vTerc(){
+  const rs=tercs().map(t=>({t,r:calcT(t,getT(t.id))})),tot=rs.reduce((a,x)=>a+x.r.liquido,0);
+  $('#main').innerHTML=`<div class="card hero"><div class="eyebrow">Pagamento de terceirizados</div><div class="big">${brl(tot)}</div><label>Competência</label><input type="month" value="${S.comp}" onchange="S.comp=this.value;save();render()"></div>
+  <div class="card"><button class="b" onclick="editT()">+ Novo terceirizado</button></div>
+  ${grupoT('Terceirizados por diária',rs.filter(x=>!mensalT(x.t)))}${grupoT('Terceirizados mensais',rs.filter(x=>mensalT(x.t)))}
+  ${rs.length&&S.tipo==='mensal'?cardCaixa():''}`}
+function grupoT(titulo,rs){return `<div class="card"><h3 style="margin:0 0 4px">${titulo}</h3>${rs.length?rs.map(({t,r})=>`<div class="emp">${avHTML(t.nome)}<div class="mid"><b>${esc(t.nome)}</b><span>${mensalT(t)?esc(t.funcao||''):r.dias+' diária(s)'} · A pagar <b style="display:inline" class="ok">${brl(r.liquido)}</b></span></div>
+  <div class="acts"><button class="b s" onclick="editT('${t.id}')">Editar</button><button class="b s" onclick="openT('${t.id}')">Lançar</button><button class="b" onclick="reciboT('${t.id}')">Recibo</button></div></div>`).join(''):'<p class="hint">Nenhum cadastrado.</p>'}</div>`}
+function tipoT(v){document.querySelectorAll('.td').forEach(d=>d.style.display=v==='mensal'?'none':'');document.querySelectorAll('.tm').forEach(d=>d.style.display=v==='mensal'?'':'none')}
+function editT(id){const t=tercs().find(x=>x.id===id)||{};
+  const f=(k,n,num)=>`<div><label>${n}</label><input id="t_${k}" ${num?'inputmode="decimal" placeholder="0"':''} value="${esc(t[k]??'')}"></div>`;
+  $('#ovl').innerHTML=`<div class="ovl"><div class="sheet"><h3 style="margin-top:0">${id?'Editar':'Novo'} terceirizado</h3><div class="row"><div style="flex-basis:100%"><label>Tipo</label><select id="t_tipo" onchange="tipoT(this.value)"><option value="diaria">Por diária</option><option value="mensal" ${mensalT(t)?'selected':''}>Mensal (salário fixo)</option></select></div>${f('nome','Nome completo')}${f('cpf','CPF / CNPJ')}${f('pix','Chave Pix')}<div class="td">${f('diaria','Valor da diária (R$)',1)}</div><div class="td">${f('refeicao','Refeição por dia (R$)',1)}</div><div class="td">${f('transporte','Transporte por dia (R$)',1)}</div>
+  <div class="tm"><label>Função</label><select id="t_funcao">${FUNCOES3.map(x=>`<option ${t.funcao===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="tm">${f('fixo','Salário fixo mensal (R$)',1)}</div>
+  <div><label>Departamento (para o Caixa AKS)</label><select id="t_depto">${DEPTOS.map(d=>`<option ${(t.depto||'Manutenção')===d?'selected':''}>${d}</option>`).join('')}</select></div></div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="b" onclick="saveT('${id||''}')">Salvar</button><button class="b s" onclick="closeO()">Cancelar</button>${id?`<button class="b d" onclick="delT('${id}')">Excluir</button>`:''}</div></div></div>`;tipoT(t.tipo||'diaria')}
+function saveT(id){const o={};['tipo','funcao','fixo','nome','cpf','pix','diaria','refeicao','transporte','depto'].forEach(k=>o[k]=document.getElementById('t_'+k).value.trim());
+  if(!o.nome){alert('Informe o nome.');return}
+  if(id)Object.assign(tercs().find(x=>x.id===id),o);else tercs().push(Object.assign({id:'t'+Date.now()},o));
+  save();closeO();render()}
+function delT(id){if(!confirm('Excluir este terceirizado e os lançamentos dele?'))return;
+  S.terceiros=tercs().filter(x=>x.id!==id);Object.values(S.pagT||{}).forEach(m=>{delete m[id]});save();closeO();render()}
+function openT(id){const t=tercs().find(x=>x.id===id),l=getT(id);
+  const f=(k,n,txt)=>`<div><label>${n}</label><input ${txt?'':'inputmode="decimal" placeholder="0"'} value="${esc(l[k]??'')}" oninput="setT('${id}','${k}',this.value);prevT('${id}')"></div>`;
+  $('#ovl').innerHTML=`<div class="ovl"><div class="sheet"><h3 style="margin-top:0">${esc(t.nome)} <small class="hint">· ${compLabel()}</small></h3><div class="row">${mensalT(t)?'':f('dias','Quantidade de diárias')}${f('outrosNome','Descrição de outro valor',1)}${f('outros','Outro valor (R$)')}${f('desc','Adiantamento / desconto (R$)')}${f('obs','Serviço / local',1)}</div>
+  <p id="prevT" style="font-size:17px"></p><div style="display:flex;gap:8px"><button class="b" onclick="render();reciboT('${id}')">Ver recibo</button><button class="b s" onclick="closeO();render()">Fechar</button></div></div></div>`;prevT(id)}
+function prevT(id){const r=calcT(tercs().find(x=>x.id===id),getT(id));$('#prevT').innerHTML=`<b>A pagar: <span class="ok">${brl(r.liquido)}</span></b>`}
+function reciboHTML(t){const E=S.empresa,l=getT(t.id),r=calcT(t,l);
+  return `<div class="slip"><div class="top">${E.logo?`<img src="${E.logo}" alt="">`:''}<div><h2>${esc(E.nome)}${E.sub?' — '+esc(E.sub):''}</h2><div>CNPJ: ${esc(E.cnpj)} · ${esc(E.end||'')} ${esc(E.cidade||'')}</div></div></div>
+  <div class="tit">RECIBO DE PAGAMENTO A TERCEIRIZADO — ${compLabel().toUpperCase()}</div>
+  <div class="box"><div><b>Nome:</b> ${esc(t.nome)}</div><div><b>CPF / CNPJ:</b> ${esc(t.cpf||'')}</div><div><b>Pix:</b> ${esc(t.pix||'')}</div><div><b>Serviço / local:</b> ${esc(l.obs||'')}</div></div>
+  <table><tr><th>Cód.</th><th>Descrição</th><th>Referência</th><th>Valores</th><th>Descontos</th></tr>${r.itens.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.d)}</td><td>${esc(x.ref)}</td><td class="r">${x.desc?'':m2(x.v)}</td><td class="r">${x.desc?m2(x.v):''}</td></tr>`).join('')}
+  <tr class="tot"><td colspan="3" style="text-align:right">Totais</td><td class="r">${m2(r.bruto)}</td><td class="r">${m2(r.desc)}</td></tr></table>
+  <div class="liq"><span>VALOR RECEBIDO</span><span>${brl(r.liquido)}</span></div>
+  <p>Declaro que recebi o valor acima pelos serviços descritos.</p>
+  <div class="ass"><div>Local e data</div><div>Assinatura do(a) prestador(a)</div></div></div>`}
+function reciboT(id){const t=tercs().find(x=>x.id===id);
+  $('#ovl').innerHTML=`<div class="ovl"><div class="sheet"><div style="display:flex;gap:8px;margin-bottom:10px"><button class="b" onclick="printT('${id}')">Imprimir / Salvar PDF</button><button class="b s" onclick="closeO()">Fechar</button></div>${reciboHTML(t)}</div></div>`}
+function printT(id){$('#printArea').innerHTML=reciboHTML(tercs().find(x=>x.id===id));try{window.print()}catch(x){alert('Impressão bloqueada neste visualizador.')}}
 
 /* ---- Empresa ---- */
 function vEmp(){const E=S.empresa;const f=(k,n)=>`<div><label>${n}</label><input value="${esc(E[k])}" oninput="S.empresa['${k}']=this.value;save();head()" ${k==='cnpj'?'onchange="checkLic()"':''}></div>`;
