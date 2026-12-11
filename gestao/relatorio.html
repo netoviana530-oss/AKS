@@ -120,7 +120,7 @@ const TYPES={
  bastao:{label:"Bastão de manobra",tab:"Bastão",tag:"EPC",titulo:"Bastão de Manobra Isolante",item:"BASTÃO",table:false,classes:[],classeLabel:"Classe / tensão nominal",fab:[],defFab:"",defClasse:"",dims:[],defDim:"",dimLabel:"Comprimento / nº de seções",contato:"Eletrodos em trecho segmentado (300 mm)",tec:["ABNT NBR 11854","ABNT NBR 14540"],comp:["NR 10","ASTM F711","IEC 60855-1"],tv:"CA",defTensao:"100000",defTempo:"60",dual:true,
   func:"Ensaio mecânico (retenção/flexão)",avLabel:"Fissuras, delaminação, deformação ou umidade",fugaLabel:"Variação de corrente (delta I) medida (mA)",limLabel:"Variação máx. de corrente, delta I (mA)",
   met:mk("ABNT NBR 11854; ABNT NBR 14540; ASTM F711; IEC 60855-1; NR 10.",M_PREP,M_VIS_ROD,M_ROD_DIEL,M_ROD_CRIT,M_ROD_APR,M_ROD_MEC)},
- vara:{label:"Vara de manobra",tab:"Vara",tag:"EPC",titulo:"Vara de Manobra Isolante",item:"VARA",table:false,classes:[],classeLabel:"Classe / tensão nominal",fab:[],defFab:"",defClasse:"",dims:["Telescópica","Seccionável","Fixa"],defDim:"",dimLabel:"Tipo / comprimento",contato:"Eletrodos em trecho segmentado (300 mm)",tec:["ABNT NBR 11854","ABNT NBR 14540"],comp:["NR 10","ASTM F711","IEC 60855-1"],tv:"CA",defTensao:"100000",defTempo:"60",dual:true,
+ vara:{label:"Vara de manobra",tab:"Vara",tag:"EPC",titulo:"Vara de Manobra Isolante",item:"VARA DE MANOBRA",elem:true,np:true,table:false,classes:[],classeLabel:"Classe / tensão nominal",fab:[],defFab:"",defClasse:"",dims:["Telescópica","Seccionável","Fixa"],defDim:"",dimLabel:"Tipo / comprimento",contato:"Eletrodos em trecho segmentado (300 mm)",tec:["ABNT NBR 11854","ABNT NBR 14540"],comp:["NR 10","ASTM F711","IEC 60855-1"],tv:"CA",defTensao:"100000",defTempo:"60",dual:true,
   func:"Ensaio mecânico e travas (retenção/flexão)",avLabel:"Fissuras, delaminação, deformação ou umidade",fugaLabel:"Variação de corrente (delta I) medida (mA)",limLabel:"Variação máx. de corrente, delta I (mA)",
   met:mk("ABNT NBR 11854; ABNT NBR 14540; ASTM F711; IEC 60855-1; NR 10.",M_PREP,M_VIS_ROD,"Verificação dos mecanismos de travamento e do deslizamento das seções (varas telescópicas ou seccionáveis).",M_ROD_DIEL,M_ROD_CRIT,M_ROD_APR,M_ROD_MEC)},
  tapete:{label:"Tapete isolante",tab:"Tapete",tag:"EPC",titulo:"Tapete Isolante de Borracha",item:"TAPETE",table:true,classes:["0","1","2","3","4"],fab:["Elasta"],defFab:"Elasta",defClasse:"2",dims:["50 x 50 cm","60 x 60 cm","75 x 75 cm","100 x 100 cm","100 x 150 cm","100 x 200 cm"],defDim:"100 x 100 cm",dimLabel:"Dimensões nominais",contato:"Placas Metálicas de Ensaio",tec:["ABNT NBR 14.039"],comp:["NR 10","ASTM D178","ASTM D1048"],
@@ -256,19 +256,20 @@ function grpTitle(g){return (TYPES[g.type].free?g.titulo:TYPES[g.type].titulo)||
 const itemFilled=it=>!!(it.serie||it.fuga||it.fmin||it.fmax||it.tag||it.ano||it.tam||it.tipo||it.obs||it.func)||it.visual!=="ok"||it.ruptura!=="nao"||it.parecer!=="auto";
 const grpUsed=g=>g.items.some(itemFilled);
 function evalItem(g,it){
-  const t=TYPES[g.type],lim=num(gEff(g,it).limite),f=num(it.fuga),reasons=[];
+  const t=TYPES[g.type],lim=num(gEff(g,it).limite),f=t.elem&&it.elems?elFmax(it):num(it.fuga),reasons=[];
   if(!t.noFuga&&it.ruptura==="sim")reasons.push("descarga ou perfuração durante a aplicação");
   if(it.visual==="avaria")reasons.push("avaria visual ("+(t.avLabel||"fadiga, ressecamento ou furos").toLowerCase()+")");
-  if(!t.noFuga&&f!==null&&lim!==null&&f>lim)reasons.push("corrente de fuga acima do limite");
+  if(t.elem&&it.elems&&lim!==null){const bad=it.elems.filter(e=>{const d=elDelta(e);return d!==null&&d>lim}).map(e=>e.n);if(bad.length)reasons.push("corrente acima do limite em: "+bad.join(", "))}
+  if(!t.elem&&!t.noFuga&&f!==null&&lim!==null&&f>lim)reasons.push("corrente de fuga acima do limite");
   if(t.func&&it.func==="nok")reasons.push("não conforme: "+t.func.toLowerCase());
   let auto;if(reasons.length)auto="rep";else if(!t.noFuga&&(f===null||lim===null))auto="pend";else if(t.func&&!it.func)auto="pend";else auto="ap";
   const st=it.parecer==="auto"?auto:it.parecer;
-  return{st,reasons,f,lim,need:(!t.noFuga&&f===null)?(t.dual?"Informe a menor e a maior leitura de corrente.":"Informe a corrente de fuga."):(!t.noFuga&&lim===null)?"Informe o limite de corrente de fuga ou escolha o parecer.":"Informe o resultado do ensaio: "+(t.func||"").toLowerCase()+"."};
+  return{st,reasons,f,lim,need:(!t.noFuga&&f===null)?(t.elem?"Informe as leituras (menor e maior) de todos os elementos, da ponteira à base.":t.dual?"Informe a menor e a maior leitura de corrente.":"Informe a corrente de fuga."):(!t.noFuga&&lim===null)?"Informe o limite de corrente de fuga ou escolha o parecer.":"Informe o resultado do ensaio: "+(t.func||"").toLowerCase()+"."};
 }
 const stTxt={ap:"Aprovado",rep:"Reprovado",pend:"Pendente"};
 const isPair=g=>!!TYPES[g.type].lado;
-const itemHead=(g,i)=>isPair(g)?TYPES[g.type].item+" "+pad2((i>>1)+1)+" — "+((g.items[i].lado||"lado?").toUpperCase()):TYPES[g.type].item+" "+pad2(i+1);
-const itemName=(g,i)=>{const l=TYPES[g.type].item;const b=l.charAt(0)+l.slice(1).toLowerCase();return isPair(g)?b+" "+pad2((i>>1)+1)+" ("+((g.items[i].lado||"lado?").toLowerCase())+")":b+" "+pad2(i+1)};
+const itemHead=(g,i)=>isPair(g)?TYPES[g.type].item+" "+pad2((i>>1)+1)+" — "+((g.items[i].lado||"lado?").toUpperCase()):TYPES[g.type].item+" "+nmI(g,i);
+const itemName=(g,i)=>{const l=TYPES[g.type].item;const b=l.charAt(0)+l.slice(1).toLowerCase();return isPair(g)?b+" "+pad2((i>>1)+1)+" ("+((g.items[i].lado||"lado?").toLowerCase())+")":b+" "+nmI(g,i)};
 function counts(){let a=0,r=0,p=0;const per=R.groups.map(g=>{if(!grpUsed(g))return{a:0,r:0,p:0,u:false};let ga=0,gr=0,gp=0;g.items.forEach(it=>{const e=evalItem(g,it).st;if(e==="ap")ga++;else if(e==="rep")gr++;else gp++});a+=ga;r+=gr;p+=gp;return{a:ga,r:gr,p:gp,u:true}});return{a,r,p,per,t:a+r+p}}
 function autoConcl(){
   const out=[];
@@ -295,6 +296,16 @@ function histHtml(o){const h=(o&&o.hist)||[];if(!h.length)return "";return `<det
 const INSL={nome:"Instrumento",serie:"Nº de série",cert:"Nº do certificado",lab:"Laboratório calibrador",cal:"Data da calibração",val:"Validade"};
 const LABL={razao:"Razão social",cnpj:"CNPJ",tel:"Telefone",email:"E-mail",endereco:"Endereço"};
 function limVal(key){return ((LAB.limits||{})[key])||DEF_LIM[key]||""}
+const ELN=n=>["Ponteira"].concat(Array.from({length:n},(_,k)=>"Elemento "+(k+1)),["Base"]);
+function mkElems(n,old){return ELN(n).map(x=>(old||[]).find(e=>e.n===x)||{n:x,fmin:"",fmax:""})}
+function ensureEl(g,it){if(TYPES[g.type].elem&&!it.elems)it.elems=mkElems(3)}
+const elDelta=e=>{const a=num(e.fmin),b=num(e.fmax);return a!==null&&b!==null?Math.round(Math.abs(b-a)*1e6)/1e6:null};
+function elFmax(it){const d=(it.elems||[]).map(elDelta);return d.length&&d.every(x=>x!==null)?Math.max(...d):null}
+const nmI=(g,i)=>TYPES[g.type].np?String(i+1):pad2(i+1);
+function elShow(gi,i,g,it){const lim=num(gEff(g,it).limite);(it.elems||[]).forEach((e,k)=>{const s=document.querySelector(`[data-eld="${gi}-${i}-${k}"]`);if(!s)return;const d=elDelta(e);s.textContent=d===null?"":"delta I "+fmtMA(d)+" mA"+(lim!==null&&d>lim?" — ACIMA":" — ok");s.style.color=d!==null&&lim!==null&&d>lim?"#dc2626":"#16a34a"})}
+function elemHtml(g,it,gi,i){ensureEl(g,it);const n=it.elems.length-2;
+ return `<label class="f full">Nº de elementos desta vara (além da ponteira e da base)<select data-nel="1" data-g="${gi}" data-i="${i}">${[0,1,2,3,4,5,6,7,8,9,10].map(k=>`<option value="${k}"${k===n?" selected":""}>${k}</option>`).join("")}</select><span class="hint">Cada vara pode ter uma quantidade diferente: ${it.elems.map(e=>esc(e.n)).join(", ")}.</span></label>
+ <div class="f full">Leituras de corrente por elemento (mA)${it.elems.map((e,k)=>`<div style="border-top:1px solid #e5e7eb;margin-top:6px;padding-top:6px"><b>${esc(e.n)}</b><div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><label class="f">Menor<input inputmode="decimal" data-el="fmin" data-e="${k}" data-g="${gi}" data-i="${i}" value="${esc(e.fmin)}" placeholder="0,150"></label><label class="f">Maior<input inputmode="decimal" data-el="fmax" data-e="${k}" data-g="${gi}" data-i="${i}" value="${esc(e.fmax)}" placeholder="0,156"></label></div><div class="hint" data-eld="${gi}-${i}-${k}"></div></div>`).join("")}</div>`}
 function itemCl(g,it){return TYPES[g.type].table&&it.classe&&CLASSES[it.classe]?it.classe:g.classe}
 function gEff(g,it){const c=itemCl(g,it);return c===g.classe?g:Object.assign({},g,{classe:c,tensao:String(CLASSES[c].pdc),limite:limFor(g.type,c,g.dim)})}
 function clsTxt(g){const s=[...new Set(g.items.map(it=>itemCl(g,it)))];return s.join(", ")}
@@ -327,7 +338,7 @@ function groupHtml(g,gi){
      ${t.table&&t.classes.length&&!t.free?`<label class="f">Classe ${esc(t.item.toLowerCase()==="luva"?"desta luva":"deste item")}<select data-it="classe" data-g="${gi}" data-i="${i}"><option value="">Igual ao padrão do grupo (Classe ${esc(g.classe)})</option>${t.classes.map(c=>`<option value="${c}"${it.classe===c?" selected":""}>Classe ${c}</option>`).join("")}</select>${it.classe&&it.classe!==g.classe?`<span class="hint">Ensaio desta peça: ${fmtV(CLASSES[it.classe].pdc)} V · limite ${esc(String(limFor(g.type,it.classe,g.dim)||"—"))} mA</span>`:""}</label>`:""}
      ${t.tam?`<label class="f">Tamanho<select data-it="tam" data-g="${gi}" data-i="${i}"><option value="">Selecione</option>${opts(t.tam,it.tam)}</select></label>`:""}
      ${t.tipo?`<label class="f">Tipo<select data-it="tipo" data-g="${gi}" data-i="${i}"><option value="">Selecione</option>${opts(t.tipo,it.tipo)}</select></label>`:""}
-     ${t.noFuga?"":t.dual?`<label class="f">Menor leitura de corrente na aplicação (mA)<input id="g${gi}i${i}_fmin" data-it="fmin" data-g="${gi}" data-i="${i}" inputmode="decimal" value="${esc(it.fmin)}" placeholder="Ex: 0,150"><span class="hint">Se o medidor marcar em µA: 150 µA = 0,150 mA</span></label><label class="f">Maior leitura de corrente na aplicação (mA)<input id="g${gi}i${i}_fmax" data-it="fmax" data-g="${gi}" data-i="${i}" inputmode="decimal" value="${esc(it.fmax)}" placeholder="Ex: 0,156"></label><label class="f">Variação delta I calculada (mA)<input readonly data-dI="${gi}-${i}" value="${esc(it.fuga)}"><span class="hint">Maior leitura menos a menor. Critério: abaixo do limite ao lado.</span></label>`:`<label class="f">${esc(t.fugaLabel||"Corrente de fuga medida, estabilizada (mA)")}<input id="g${gi}i${i}_fuga" data-it="fuga" data-g="${gi}" data-i="${i}" inputmode="decimal" value="${esc(it.fuga)}" placeholder="0,00"></label>`}
+     ${t.noFuga?"":t.elem?elemHtml(g,it,gi,i):t.dual?`<label class="f">Menor leitura de corrente na aplicação (mA)<input id="g${gi}i${i}_fmin" data-it="fmin" data-g="${gi}" data-i="${i}" inputmode="decimal" value="${esc(it.fmin)}" placeholder="Ex: 0,150"><span class="hint">Se o medidor marcar em µA: 150 µA = 0,150 mA</span></label><label class="f">Maior leitura de corrente na aplicação (mA)<input id="g${gi}i${i}_fmax" data-it="fmax" data-g="${gi}" data-i="${i}" inputmode="decimal" value="${esc(it.fmax)}" placeholder="Ex: 0,156"></label><label class="f">Variação delta I calculada (mA)<input readonly data-dI="${gi}-${i}" value="${esc(it.fuga)}"><span class="hint">Maior leitura menos a menor. Critério: abaixo do limite ao lado.</span></label>`:`<label class="f">${esc(t.fugaLabel||"Corrente de fuga medida, estabilizada (mA)")}<input id="g${gi}i${i}_fuga" data-it="fuga" data-g="${gi}" data-i="${i}" inputmode="decimal" value="${esc(it.fuga)}" placeholder="0,00"></label>`}
      <div class="f">Análise visual do técnico${seg("vis","visual",gi,i,it.visual,["ok","Sem avarias"],["avaria",esc(t.avLabel||"Fadiga, ressecamento ou furos")])}</div>
      ${t.noFuga?"":`<div class="f">Descarga ou perfuração durante a rampa${seg("rup","ruptura",gi,i,it.ruptura,["nao","Não ocorreu"],["sim","Ocorreu"])}</div>`}
      ${t.func?`<div class="f">${esc(t.func)}${seg("fn","func",gi,i,it.func,["ok","Conforme"],["nok","Não conforme"])}</div>`:""}
@@ -425,7 +436,7 @@ function updateRefs(){
 }
 function refresh(initial){
   if(S.tab!=="new")return;
-  R.groups.forEach((g,gi)=>{let a=0,r=0,p=0;g.items.forEach((it,i)=>{const e=evalItem(g,it);
+  R.groups.forEach((g,gi)=>{let a=0,r=0,p=0;g.items.forEach((it,i)=>{const e=evalItem(g,it);if(TYPES[g.type].elem)elShow(gi,i,g,it);
     const chip=document.querySelector(`[data-chip="${gi}-${i}"]`);if(chip){chip.className="chip "+e.st;chip.textContent=stTxt[e.st]}
     const why=document.querySelector(`[data-why="${gi}-${i}"]`);if(why)why.textContent=it.parecer==="auto"?(e.st==="pend"?e.need:e.reasons.length?"Reprovado automaticamente: "+e.reasons.join("; ")+".":(TYPES[g.type].noFuga?"Resultado do ensaio conforme.":"Corrente de fuga dentro do limite de "+fmtMA(e.lim)+" mA.")):"Parecer definido manualmente.";
     if(e.st==="ap")a++;else if(e.st==="rep")r++;else p++});
@@ -627,6 +638,8 @@ document.addEventListener("input",e=>{
   if(el.dataset.art){R.art[el.dataset.art]=el.value;saveDraft();return}
   if(el.dataset.r){R[el.dataset.r]=el.value;updateRefs();saveDraft();return}
   if(el.dataset.concl!==undefined){R.concl=el.value;R.conclManual=true;saveDraft();return}
+  if(el.dataset.nel){const g=R.groups[+el.dataset.g],it=g.items[+el.dataset.i];it.elems=mkElems(+el.value,it.elems);const v=elFmax(it);it.fuga=v!==null?String(v).replace(".",","):"";render();return}
+  if(el.dataset.el){const g=R.groups[+el.dataset.g],it=g.items[+el.dataset.i];it.elems[+el.dataset.e][el.dataset.el]=el.value;const v=elFmax(it);it.fuga=v!==null?String(v).replace(".",","):"";refresh();return}
   if(el.dataset.it){const g=R.groups[+el.dataset.g],it=g.items[+el.dataset.i],k=el.dataset.it;it[k]=el.value;
     if(k==="classe"){refresh();render();return}
     if(TYPES[g.type].dual&&(k==="fmin"||k==="fmax")){const a=num(it.fmin),b=num(it.fmax);it.fuga=(a!==null&&b!==null)?String(Math.round(Math.abs(b-a)*1e6)/1e6).replace(".",","):"";const d=document.querySelector(`[data-dI="${el.dataset.g}-${el.dataset.i}"]`);if(d)d.value=it.fuga}
@@ -654,7 +667,7 @@ function validate(){
     g.items.forEach((it,i)=>{const e=evalItem(g,it);const nm=gn+itemName(g,i)+": ";
       if(!it.serie.trim())p.push(nm+"informe o número de série ou marque 'Não possui número de série'.");
       if(t.lado&&!it.lado)p.push(nm+"informe o lado (direita ou esquerda).");
-      if(!t.noFuga){if(e.f===null)p.push(nm+(t.dual?"informe a menor e a maior leitura de corrente.":"informe a corrente de fuga."));else if(e.st==="pend"&&e.lim===null)p.push(nm+"informe o limite de corrente de fuga ou escolha o parecer.")}
+      if(!t.noFuga){if(e.f===null)p.push(nm+(t.elem?"informe as leituras de todos os elementos (ponteira, elementos e base).":t.dual?"informe a menor e a maior leitura de corrente.":"informe a corrente de fuga."));else if(e.st==="pend"&&e.lim===null)p.push(nm+"informe o limite de corrente de fuga ou escolha o parecer.")}
       if(t.func&&!it.func)p.push(nm+"informe o resultado: "+t.func.toLowerCase()+".")})});
   insOn().forEach(x=>{if(x.val&&x.val<R.h.dataEnsaio)p.push("Calibração vencida: "+(x.nome||"instrumento")+" (validade "+brDate(x.val)+").")});
   return p}
@@ -672,8 +685,8 @@ async function issueReport(){
       lab:{razao:LAB.razao||"",cnpj:LAB.cnpj||"",endereco:LAB.endereco||"",tel:LAB.tel||"",email:LAB.email||""},
       instr:insOn().map(x=>({nome:x.nome,serie:x.serie||"",cert:x.cert||"",lab:x.lab||"",cal:x.cal||"",val:x.val||"",fid:x.fid||"",fmime:x.fmime||"",fname:x.fname||""})),
       eng:{nome:eng.nome,reg:eng.reg||"",sig:eng.sig||""},tec:{nome:tec.nome,reg:tec.reg||"",sig:tec.sig||"",funcao:tec.funcao||"tec"},art:clone(R.art),
-      groups:R.groups.filter(grpUsed).flatMap(g0=>{const t=TYPES[g0.type],cs=[];g0.items.forEach((it,i)=>{const c=itemCl(g0,it);let b=cs.find(x=>x.c===c);if(!b)cs.push(b={c,l:[]});b.l.push([it,i])});return cs.map(b=>{const g=b.c===g0.classe?Object.assign({},g0,{items:b.l.map(x=>x[0])}):Object.assign({},g0,{classe:b.c,tensao:String(CLASSES[b.c].pdc),limite:limFor(g0.type,b.c,g0.dim),items:b.l.map(x=>x[0])}),cl=t.table?CLASSES[g.classe]:null;return{type:g.type,tab:t.tab,met:metText(g.type),tipoTensao:g.tipoTensao||"CC",noFuga:!!t.noFuga,dual:!!t.dual,func:t.func||"",avLabel:t.avLabel||"",fugaLabel:t.fugaLabel||"",limLabel:t.limLabel||"",classeLabel:t.classeLabel||"",titulo:grpTitle(g)+(cs.length>1?" — Classe "+b.c:""),tag:t.tag,item:t.item,fab:g.fab,classe:g.classe,classeTxt:t.table?"Classe "+g.classe:g.classe,dim:g.dim,dimLabel:t.dimLabel,tensao:g.tensao,tempo:g.tempo,limite:g.limite,contato:g.contato,ac:cl?cl.ac:null,dc:cl?cl.dc:null,
-        items:g.items.map((it,k)=>{const e=evalItem(g,it);return{n:b.l[k][1],serie:it.serie,lado:it.lado||"",tag:it.tag,ano:it.ano,tam:it.tam,tipo:it.tipo,fuga:it.fuga,visual:it.visual,ruptura:it.ruptura,func:it.func||"",fmin:it.fmin||"",fmax:it.fmax||"",obs:it.obs,st:e.st,reasons:e.reasons,lim:e.lim}})}})})};
+      groups:R.groups.filter(grpUsed).flatMap(g0=>{const t=TYPES[g0.type],cs=[];g0.items.forEach((it,i)=>{const c=itemCl(g0,it);let b=cs.find(x=>x.c===c);if(!b)cs.push(b={c,l:[]});b.l.push([it,i])});return cs.map(b=>{const g=b.c===g0.classe?Object.assign({},g0,{items:b.l.map(x=>x[0])}):Object.assign({},g0,{classe:b.c,tensao:String(CLASSES[b.c].pdc),limite:limFor(g0.type,b.c,g0.dim),items:b.l.map(x=>x[0])}),cl=t.table?CLASSES[g.classe]:null;return{type:g.type,tab:t.tab,met:metText(g.type),tipoTensao:g.tipoTensao||"CC",noFuga:!!t.noFuga,dual:!!t.dual,elem:!!t.elem,np:!!t.np,func:t.func||"",avLabel:t.avLabel||"",fugaLabel:t.fugaLabel||"",limLabel:t.limLabel||"",classeLabel:t.classeLabel||"",titulo:grpTitle(g)+(cs.length>1?" — Classe "+b.c:""),tag:t.tag,item:t.item,fab:g.fab,classe:g.classe,classeTxt:t.table?"Classe "+g.classe:g.classe,dim:g.dim,dimLabel:t.dimLabel,tensao:g.tensao,tempo:g.tempo,limite:g.limite,contato:g.contato,ac:cl?cl.ac:null,dc:cl?cl.dc:null,
+        items:g.items.map((it,k)=>{const e=evalItem(g,it);return{n:b.l[k][1],serie:it.serie,lado:it.lado||"",tag:it.tag,ano:it.ano,tam:it.tam,tipo:it.tipo,fuga:it.fuga,visual:it.visual,ruptura:it.ruptura,func:it.func||"",fmin:it.fmin||"",fmax:it.fmax||"",obs:it.obs,st:e.st,reasons:e.reasons,lim:e.lim,elems:(it.elems||[]).map(x=>({n:x.n,fmin:x.fmin,fmax:x.fmax,d:elDelta(x)}))}})}})})};
     const c=counts();snap.counts={t:c.t,a:c.a,r:c.r};
     const gotLock=await B.lock("numbering");if(!gotLock)throw new Error("Outra pessoa está emitindo agora. Tente de novo em instantes.");
     const issuedAt=new Date().toISOString();const year=issuedAt.slice(0,4);
@@ -777,11 +790,12 @@ async function buildPdf(snap,hash){
     g.items.forEach((it,i)=>{
       need(48);const col=colOf(it.st);
       doc.setFillColor(...col).rect(M,y,CW,7,"F");doc.setFont("helvetica","bold").setFontSize(10).setTextColor(255,255,255);
-      const ii=it.n!==undefined?it.n:i,head=g.item+" "+pad2(it.lado?(ii>>1)+1:ii+1)+(it.lado?" — "+it.lado.toUpperCase():"")+"  |  Série: "+(it.serie===NOSERIE?"não possui":(it.serie||"-"))+(it.tag?"  |  TAG: "+it.tag:"");
+      const ii=it.n!==undefined?it.n:i,head=g.item+" "+(g.np?String(ii+1):pad2(it.lado?(ii>>1)+1:ii+1))+(it.lado?" — "+it.lado.toUpperCase():"")+"  |  Série: "+(it.serie===NOSERIE?"não possui":(it.serie||"-"))+(it.tag?"  |  TAG: "+it.tag:"");
       doc.text(doc.splitTextToSize(head,CW-40)[0],M+2.5,y+4.9);doc.text(stTxt[it.st].toUpperCase(),PW-M-2.5,y+4.9,{align:"right"});y+=9.5;
       const rows=[];if(it.lado)rows.push(["Lado",it.lado]);if(it.serie===NOSERIE)rows.push(["Nº de série",NOSERIE]);if(it.ano)rows.push(["Ano / lote de fabricação",it.ano]);if(it.tam)rows.push(["Tamanho",it.tam]);if(it.tipo)rows.push(["Tipo",it.tipo]);
-      const f=num(it.fuga);if(g.dual&&(it.fmin||it.fmax))rows.push(["Corrente medida (menor / maior leitura)",(it.fmin||"-")+" mA / "+(it.fmax||"-")+" mA"]);if(!g.noFuga)rows.push([(g.fugaLabel?g.fugaLabel.replace(/ \(mA\)$/,""):"Corrente de fuga medida (estabilizada)"),f!==null?fmtMA(f)+" mA"+(lim!==null?"   (limite "+fmtMA(lim)+" mA)":""):"-"]);
+      const f=num(it.fuga);if(g.dual&&!g.elem&&(it.fmin||it.fmax))rows.push(["Corrente medida (menor / maior leitura)",(it.fmin||"-")+" mA / "+(it.fmax||"-")+" mA"]);if(!g.noFuga)rows.push([(g.fugaLabel?g.fugaLabel.replace(/ \(mA\)$/,""):"Corrente de fuga medida (estabilizada)"),f!==null?fmtMA(f)+" mA"+(lim!==null?"   (limite "+fmtMA(lim)+" mA)":""):"-"]);
       doc.setFontSize(9.5);rows.forEach(([k,v])=>{need(6);doc.setFont("helvetica","bold").setTextColor(...INK).text(k+":",M+2,y+3.2);const kw=doc.getTextWidth(k+":");doc.setFont("helvetica","normal").text(String(v),M+2+kw+2,y+3.2);y+=5.4});y+=1;
+      if(g.elem&&it.elems&&it.elems.length){need(8+it.elems.length*5);doc.setFont("helvetica","bold").setFontSize(9.5).setTextColor(...INK).text("Elementos ensaiados (menor / maior leitura):",M+2,y+3.2);y+=5.5;it.elems.forEach(e=>{need(5.2);const bad=lim!==null&&e.d!==null&&e.d>lim;doc.setFont("helvetica","normal").setFontSize(9).setTextColor(...(bad?BADC:INK));doc.text(e.n+":",M+4,y+3);doc.text((e.fmin||"-")+" / "+(e.fmax||"-")+" mA    delta I "+(e.d!==null?fmtMA(e.d):"-")+" mA"+(bad?"  (acima do limite)":""),M+42,y+3);y+=4.8});doc.setTextColor(...INK);y+=2}
       checks("Análise visual do técnico:",[["Sem avarias físicas aparentes",it.visual==="ok"],[g.avLabel||"Sinais de fadiga, ressecamento ou furos",it.visual==="avaria"]]);
       if(!g.noFuga)checks("Descarga ou perfuração na rampa:",[["Não ocorreu",it.ruptura==="nao"],["Ocorreu",it.ruptura==="sim"]]);
       if(g.func)checks(g.func+":",[["Conforme",it.func==="ok"],["Não conforme",it.func==="nok"]]);
