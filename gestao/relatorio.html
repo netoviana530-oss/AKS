@@ -256,7 +256,7 @@ function grpTitle(g){return (TYPES[g.type].free?g.titulo:TYPES[g.type].titulo)||
 const itemFilled=it=>!!(it.serie||it.fuga||it.fmin||it.fmax||it.tag||it.ano||it.tam||it.tipo||it.obs||it.func)||it.visual!=="ok"||it.ruptura!=="nao"||it.parecer!=="auto";
 const grpUsed=g=>g.items.some(itemFilled);
 function evalItem(g,it){
-  const t=TYPES[g.type],lim=num(g.limite),f=num(it.fuga),reasons=[];
+  const t=TYPES[g.type],lim=num(gEff(g,it).limite),f=num(it.fuga),reasons=[];
   if(!t.noFuga&&it.ruptura==="sim")reasons.push("descarga ou perfuração durante a aplicação");
   if(it.visual==="avaria")reasons.push("avaria visual ("+(t.avLabel||"fadiga, ressecamento ou furos").toLowerCase()+")");
   if(!t.noFuga&&f!==null&&lim!==null&&f>lim)reasons.push("corrente de fuga acima do limite");
@@ -295,6 +295,9 @@ function histHtml(o){const h=(o&&o.hist)||[];if(!h.length)return "";return `<det
 const INSL={nome:"Instrumento",serie:"Nº de série",cert:"Nº do certificado",lab:"Laboratório calibrador",cal:"Data da calibração",val:"Validade"};
 const LABL={razao:"Razão social",cnpj:"CNPJ",tel:"Telefone",email:"E-mail",endereco:"Endereço"};
 function limVal(key){return ((LAB.limits||{})[key])||DEF_LIM[key]||""}
+function itemCl(g,it){return TYPES[g.type].table&&it.classe&&CLASSES[it.classe]?it.classe:g.classe}
+function gEff(g,it){const c=itemCl(g,it);return c===g.classe?g:Object.assign({},g,{classe:c,tensao:String(CLASSES[c].pdc),limite:limFor(g.type,c,g.dim)})}
+function clsTxt(g){const s=[...new Set(g.items.map(it=>itemCl(g,it)))];return s.join(", ")}
 function limFor(type,classe,dim){return limVal(type+"|"+classe+"|"+dim)||limVal(type+"|"+classe)||limVal(type)}
 const metText=k=>((LAB.met||{})[k])||TYPES[k].met;
 const nrm=x=>String(x||"").trim().toLowerCase();
@@ -321,6 +324,7 @@ function groupHtml(g,gi){
      ${t.lado?`<label class="f">Lado da luva<select data-it="lado" data-g="${gi}" data-i="${i}"><option value="">Selecione</option>${opts(["Direita","Esquerda"],it.lado)}</select></label>`:""}
      <label class="f">TAG / identificação do cliente<input data-it="tag" data-g="${gi}" data-i="${i}" value="${esc(it.tag)}" placeholder="Opcional"></label>
      <label class="f">Ano ou lote de fabricação<input data-it="ano" data-g="${gi}" data-i="${i}" value="${esc(it.ano)}" placeholder="Opcional"></label>
+     ${t.table&&t.classes.length&&!t.free?`<label class="f">Classe ${esc(t.item.toLowerCase()==="luva"?"desta luva":"deste item")}<select data-it="classe" data-g="${gi}" data-i="${i}"><option value="">Igual ao padrão do grupo (Classe ${esc(g.classe)})</option>${t.classes.map(c=>`<option value="${c}"${it.classe===c?" selected":""}>Classe ${c}</option>`).join("")}</select>${it.classe&&it.classe!==g.classe?`<span class="hint">Ensaio desta peça: ${fmtV(CLASSES[it.classe].pdc)} V · limite ${esc(String(limFor(g.type,it.classe,g.dim)||"—"))} mA</span>`:""}</label>`:""}
      ${t.tam?`<label class="f">Tamanho<select data-it="tam" data-g="${gi}" data-i="${i}"><option value="">Selecione</option>${opts(t.tam,it.tam)}</select></label>`:""}
      ${t.tipo?`<label class="f">Tipo<select data-it="tipo" data-g="${gi}" data-i="${i}"><option value="">Selecione</option>${opts(t.tipo,it.tipo)}</select></label>`:""}
      ${t.noFuga?"":t.dual?`<label class="f">Menor leitura de corrente na aplicação (mA)<input id="g${gi}i${i}_fmin" data-it="fmin" data-g="${gi}" data-i="${i}" inputmode="decimal" value="${esc(it.fmin)}" placeholder="Ex: 0,150"><span class="hint">Se o medidor marcar em µA: 150 µA = 0,150 mA</span></label><label class="f">Maior leitura de corrente na aplicação (mA)<input id="g${gi}i${i}_fmax" data-it="fmax" data-g="${gi}" data-i="${i}" inputmode="decimal" value="${esc(it.fmax)}" placeholder="Ex: 0,156"></label><label class="f">Variação delta I calculada (mA)<input readonly data-dI="${gi}-${i}" value="${esc(it.fuga)}"><span class="hint">Maior leitura menos a menor. Critério: abaixo do limite ao lado.</span></label>`:`<label class="f">${esc(t.fugaLabel||"Corrente de fuga medida, estabilizada (mA)")}<input id="g${gi}i${i}_fuga" data-it="fuga" data-g="${gi}" data-i="${i}" inputmode="decimal" value="${esc(it.fuga)}" placeholder="0,00"></label>`}
@@ -337,7 +341,7 @@ function groupHtml(g,gi){
    <div class="grid">
     ${t.free?`<label class="f">Nome do item<input data-gf="titulo" data-g="${gi}" value="${esc(g.titulo)}" placeholder="Ex: Alicate isolado"></label>`:""}
     <label class="f">Fabricante<input data-gf="fab" data-g="${gi}" list="dl_fab${gi}" value="${esc(g.fab)}"><datalist id="dl_fab${gi}">${t.fab.map(d=>`<option value="${esc(d)}">`).join("")}</datalist></label>
-    <label class="f">${esc(t.classeLabel||"Classe de isolação")}${t.classes.length&&!t.free?`<select data-gf="classe" data-g="${gi}">${t.classes.map(c=>`<option value="${c}"${c===g.classe?" selected":""}>${t.table?"Classe "+c:c}</option>`).join("")}</select>`:`<input data-gf="classe" data-g="${gi}" value="${esc(g.classe)}">`}</label>
+    <label class="f">${esc(t.table?"Classe padrão do grupo (vale para as peças sem classe própria)":(t.classeLabel||"Classe de isolação"))}${t.classes.length&&!t.free?`<select data-gf="classe" data-g="${gi}">${t.classes.map(c=>`<option value="${c}"${c===g.classe?" selected":""}>${t.table?"Classe "+c:c}</option>`).join("")}</select>`:`<input data-gf="classe" data-g="${gi}" value="${esc(g.classe)}">`}</label>
     <label class="f">${esc(t.dimLabel)}<input data-gf="dim" data-g="${gi}" list="dl_dim${gi}" value="${esc(g.dim)}"><datalist id="dl_dim${gi}">${t.dims.map(d=>`<option value="${esc(d)}">`).join("")}</datalist></label>
     ${cl?`<label class="f full">Tensão máxima de trabalho permitida<input readonly value="${fmtV(cl.ac)} V AC / ${fmtV(cl.dc)} V DC"></label>`:""}
     ${t.noFuga?"":`<label class="f">Tipo de tensão aplicada<select data-gf="tipoTensao" data-g="${gi}"><option value="CC"${tv==="CC"?" selected":""}>Corrente contínua (CC)</option><option value="CA"${tv==="CA"?" selected":""}>Corrente alternada (CA)</option></select>${tv==="CA"?`<span class="hint">Confirme que o equipamento de ensaio usado gera tensão alternada.</span>`:""}</label>
@@ -430,7 +434,7 @@ function refresh(initial){
   const c=counts();
   $("#sum").innerHTML=`<span class="chip ap">${c.a} aprovado${c.a!==1?"s":""}</span><span class="chip rep">${c.r} reprovado${c.r!==1?"s":""}</span>${c.p?`<span class="chip pend">${c.p} pendente${c.p!==1?"s":""}</span>`:""}<span>de ${c.t} item${c.t!==1?"ns":""}</span>`;
   const tj=c.p?["pend",c.p+" ITEM(NS) PENDENTE(S)"]:c.r?["rep",c.r+" ITEM(NS) REPROVADO(S) DE "+c.t]:["ap","TODOS OS "+c.t+" ITENS APROVADOS"];
-  $("#resumo").innerHTML=`<div class="scroll" style="padding-top:12px"><table class="ref tx"><tr><th>Grupo</th><th>Classe</th><th>Total</th><th>Aprovados</th><th>Reprovados</th></tr>${R.groups.map((g,i)=>c.per[i].u?`<tr><td>${esc(grpTitle(g))}</td><td>${esc(g.classe)}</td><td>${g.items.length}</td><td>${c.per[i].a}</td><td>${c.per[i].r}</td></tr>`:"").join("")||`<tr><td colspan="5">Nenhuma aba preenchida ainda.</td></tr>`}<tr><td><b>Total</b></td><td></td><td><b>${c.t}</b></td><td><b>${c.a}</b></td><td><b>${c.r}</b></td></tr></table></div><div class="tarja ${tj[0]}">${tj[1]}</div>`;
+  $("#resumo").innerHTML=`<div class="scroll" style="padding-top:12px"><table class="ref tx"><tr><th>Grupo</th><th>Classe</th><th>Total</th><th>Aprovados</th><th>Reprovados</th></tr>${R.groups.map((g,i)=>c.per[i].u?`<tr><td>${esc(grpTitle(g))}</td><td>${esc(clsTxt(g))}</td><td>${g.items.length}</td><td>${c.per[i].a}</td><td>${c.per[i].r}</td></tr>`:"").join("")||`<tr><td colspan="5">Nenhuma aba preenchida ainda.</td></tr>`}<tr><td><b>Total</b></td><td></td><td><b>${c.t}</b></td><td><b>${c.a}</b></td><td><b>${c.r}</b></td></tr></table></div><div class="tarja ${tj[0]}">${tj[1]}</div>`;
   if(!R.conclManual)R.concl=autoConcl();
   const ta=$("#t_concl");if(ta&&(initial||!R.conclManual))ta.value=R.concl;
   autoNormas();{const a=$("#a_nt"),b=$("#a_nc");if(a&&document.activeElement!==a)a.value=R.amb.normasTec;if(b&&document.activeElement!==b)b.value=R.amb.normasComp}
@@ -624,6 +628,7 @@ document.addEventListener("input",e=>{
   if(el.dataset.r){R[el.dataset.r]=el.value;updateRefs();saveDraft();return}
   if(el.dataset.concl!==undefined){R.concl=el.value;R.conclManual=true;saveDraft();return}
   if(el.dataset.it){const g=R.groups[+el.dataset.g],it=g.items[+el.dataset.i],k=el.dataset.it;it[k]=el.value;
+    if(k==="classe"){refresh();render();return}
     if(TYPES[g.type].dual&&(k==="fmin"||k==="fmax")){const a=num(it.fmin),b=num(it.fmax);it.fuga=(a!==null&&b!==null)?String(Math.round(Math.abs(b-a)*1e6)/1e6).replace(".",","):"";const d=document.querySelector(`[data-dI="${el.dataset.g}-${el.dataset.i}"]`);if(d)d.value=it.fuga}
     refresh();return}
   if(el.dataset.gf){const g=R.groups[+el.dataset.g],k=el.dataset.gf;g[k]=el.value;
@@ -667,8 +672,8 @@ async function issueReport(){
       lab:{razao:LAB.razao||"",cnpj:LAB.cnpj||"",endereco:LAB.endereco||"",tel:LAB.tel||"",email:LAB.email||""},
       instr:insOn().map(x=>({nome:x.nome,serie:x.serie||"",cert:x.cert||"",lab:x.lab||"",cal:x.cal||"",val:x.val||"",fid:x.fid||"",fmime:x.fmime||"",fname:x.fname||""})),
       eng:{nome:eng.nome,reg:eng.reg||"",sig:eng.sig||""},tec:{nome:tec.nome,reg:tec.reg||"",sig:tec.sig||"",funcao:tec.funcao||"tec"},art:clone(R.art),
-      groups:R.groups.filter(grpUsed).map(g=>{const t=TYPES[g.type],cl=t.table?CLASSES[g.classe]:null;return{type:g.type,tab:t.tab,met:metText(g.type),tipoTensao:g.tipoTensao||"CC",noFuga:!!t.noFuga,dual:!!t.dual,func:t.func||"",avLabel:t.avLabel||"",fugaLabel:t.fugaLabel||"",limLabel:t.limLabel||"",classeLabel:t.classeLabel||"",titulo:grpTitle(g),tag:t.tag,item:t.item,fab:g.fab,classe:g.classe,classeTxt:t.table?"Classe "+g.classe:g.classe,dim:g.dim,dimLabel:t.dimLabel,tensao:g.tensao,tempo:g.tempo,limite:g.limite,contato:g.contato,ac:cl?cl.ac:null,dc:cl?cl.dc:null,
-        items:g.items.map(it=>{const e=evalItem(g,it);return{serie:it.serie,lado:it.lado||"",tag:it.tag,ano:it.ano,tam:it.tam,tipo:it.tipo,fuga:it.fuga,visual:it.visual,ruptura:it.ruptura,func:it.func||"",fmin:it.fmin||"",fmax:it.fmax||"",obs:it.obs,st:e.st,reasons:e.reasons,lim:e.lim}})}})};
+      groups:R.groups.filter(grpUsed).flatMap(g0=>{const t=TYPES[g0.type],cs=[];g0.items.forEach((it,i)=>{const c=itemCl(g0,it);let b=cs.find(x=>x.c===c);if(!b)cs.push(b={c,l:[]});b.l.push([it,i])});return cs.map(b=>{const g=b.c===g0.classe?Object.assign({},g0,{items:b.l.map(x=>x[0])}):Object.assign({},g0,{classe:b.c,tensao:String(CLASSES[b.c].pdc),limite:limFor(g0.type,b.c,g0.dim),items:b.l.map(x=>x[0])}),cl=t.table?CLASSES[g.classe]:null;return{type:g.type,tab:t.tab,met:metText(g.type),tipoTensao:g.tipoTensao||"CC",noFuga:!!t.noFuga,dual:!!t.dual,func:t.func||"",avLabel:t.avLabel||"",fugaLabel:t.fugaLabel||"",limLabel:t.limLabel||"",classeLabel:t.classeLabel||"",titulo:grpTitle(g)+(cs.length>1?" — Classe "+b.c:""),tag:t.tag,item:t.item,fab:g.fab,classe:g.classe,classeTxt:t.table?"Classe "+g.classe:g.classe,dim:g.dim,dimLabel:t.dimLabel,tensao:g.tensao,tempo:g.tempo,limite:g.limite,contato:g.contato,ac:cl?cl.ac:null,dc:cl?cl.dc:null,
+        items:g.items.map((it,k)=>{const e=evalItem(g,it);return{n:b.l[k][1],serie:it.serie,lado:it.lado||"",tag:it.tag,ano:it.ano,tam:it.tam,tipo:it.tipo,fuga:it.fuga,visual:it.visual,ruptura:it.ruptura,func:it.func||"",fmin:it.fmin||"",fmax:it.fmax||"",obs:it.obs,st:e.st,reasons:e.reasons,lim:e.lim}})}})})};
     const c=counts();snap.counts={t:c.t,a:c.a,r:c.r};
     const gotLock=await B.lock("numbering");if(!gotLock)throw new Error("Outra pessoa está emitindo agora. Tente de novo em instantes.");
     const issuedAt=new Date().toISOString();const year=issuedAt.slice(0,4);
@@ -772,7 +777,7 @@ async function buildPdf(snap,hash){
     g.items.forEach((it,i)=>{
       need(48);const col=colOf(it.st);
       doc.setFillColor(...col).rect(M,y,CW,7,"F");doc.setFont("helvetica","bold").setFontSize(10).setTextColor(255,255,255);
-      const head=g.item+" "+pad2(it.lado?(i>>1)+1:i+1)+(it.lado?" — "+it.lado.toUpperCase():"")+"  |  Série: "+(it.serie===NOSERIE?"não possui":(it.serie||"-"))+(it.tag?"  |  TAG: "+it.tag:"");
+      const ii=it.n!==undefined?it.n:i,head=g.item+" "+pad2(it.lado?(ii>>1)+1:ii+1)+(it.lado?" — "+it.lado.toUpperCase():"")+"  |  Série: "+(it.serie===NOSERIE?"não possui":(it.serie||"-"))+(it.tag?"  |  TAG: "+it.tag:"");
       doc.text(doc.splitTextToSize(head,CW-40)[0],M+2.5,y+4.9);doc.text(stTxt[it.st].toUpperCase(),PW-M-2.5,y+4.9,{align:"right"});y+=9.5;
       const rows=[];if(it.lado)rows.push(["Lado",it.lado]);if(it.serie===NOSERIE)rows.push(["Nº de série",NOSERIE]);if(it.ano)rows.push(["Ano / lote de fabricação",it.ano]);if(it.tam)rows.push(["Tamanho",it.tam]);if(it.tipo)rows.push(["Tipo",it.tipo]);
       const f=num(it.fuga);if(g.dual&&(it.fmin||it.fmax))rows.push(["Corrente medida (menor / maior leitura)",(it.fmin||"-")+" mA / "+(it.fmax||"-")+" mA"]);if(!g.noFuga)rows.push([(g.fugaLabel?g.fugaLabel.replace(/ \(mA\)$/,""):"Corrente de fuga medida (estabilizada)"),f!==null?fmtMA(f)+" mA"+(lim!==null?"   (limite "+fmtMA(lim)+" mA)":""):"-"]);
