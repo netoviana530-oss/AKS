@@ -1415,7 +1415,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=115;
+const APPV=116;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
@@ -2937,9 +2937,12 @@ function pedeAnOk(t,id){const eu=($('#pa_eu').value||recEu()),para=$('#pa_para')
  RC().push({id:uid(),de:eu,para,txt,em:new Date().toISOString(),lido:false,ref:{t,id}});save();const zap=$('#pa_zap').checked,p=ctPes().find(x=>x.n===para);closeO();render();toast('Pedido enviado para '+para+'.');
  if(zap&&p&&soDig(p.wa||'').length>=10)window.open(waLink(p.wa,'🟡 *ANALISAR PROPOSTA*\n\nDe: '+eu+'\n'+txt+'\n\nAbrir a proposta:\n'+linkProp(t,id)),'_blank');else if(zap)toast('Cadastre o WhatsApp de '+para+' em "E-mails do administrativo".')}
 // ---- senha do administrativo: letras e/ou números, e "esqueci a senha" pelo código da equipe ----
-function admEsqueci(){const y=S.sync||{};$('#ovl').innerHTML=`<div class="ovl"><div class="sheet"><h3 style="margin-top:0">Esqueci a senha</h3><p class="hint">Para criar uma senha nova, digite o <b>código da equipe</b> (Ajustes › Banco de dados, em um aparelho que já esteja conectado).</p><label>Código da equipe</label><input id="ad_cod" autocomplete="off" placeholder="AKS-XXXX-XXXX-XXXX" style="text-transform:uppercase"><div class="fl" style="margin-top:12px"><button class="b" onclick="admEsqueciOk()">Continuar</button><button class="b s" onclick="closeO()">Voltar</button></div></div></div>`}
-function admEsqueciOk(){const y=S.sync||{},c=String(($('#ad_cod').value||'')).toUpperCase().replace(/\s+/g,'');if(!y.cod)return toast('Este aparelho ainda não está ligado à equipe. Conecte primeiro em Ajustes.');if(c!==String(y.cod).toUpperCase().replace(/\s+/g,''))return toast('Código incorreto.');
- S.fcfg.pin='';try{localStorage.removeItem('aks_adm')}catch(e){}UI.adm=false;save();toast('Senha apagada. Crie uma nova.');pedeAdm(ADMCB)}
+function admEsqueci(){const y=S.sync||{};$('#ovl').innerHTML=`<div class="ovl"><div class="sheet"><h3 style="margin-top:0">Esqueci a senha</h3><p class="hint">Para criar uma senha nova, digite o <b>código da equipe</b> (Ajustes › Banco de dados, em um aparelho que já esteja conectado). Se este aparelho estiver em outra equipe, o app oferece conectar ao código digitado.</p><label>Código da equipe</label><input id="ad_cod" autocomplete="off" placeholder="AKS-XXXX-XXXX-XXXX" style="text-transform:uppercase"><div class="fl" style="margin-top:12px"><button class="b" onclick="admEsqueciOk()">Continuar</button><button class="b s" onclick="closeO()">Voltar</button></div></div></div>`}
+async function admEsqueciOk(){const y=S.sync||{},c=String(($('#ad_cod').value||'')).toUpperCase().replace(/\s+/g,'');if(c.length<12)return toast('Digite o código da equipe completo (AKS-XXXX-XXXX-XXXX).');
+ if(!y.cod||c!==String(y.cod).toUpperCase().replace(/\s+/g,'')){
+  if(!confirm((y.cod?'Este aparelho está ligado a OUTRA equipe.':'Este aparelho ainda não está ligado a uma equipe.')+'\n\nConectar este aparelho à equipe do código digitado?'))return;
+  await equipeConectar(false,c);if(!S.sync||String(S.sync.cod||'').toUpperCase()!==c)return}
+ S.fcfg.pin='';try{localStorage.removeItem('aks_adm')}catch(e){}UI.adm=false;save();closeO();toast('Senha apagada. Crie uma nova.');pedeAdm(ADMCB)}
 
 // ===== DESFAZER (propostas Lab / KVAR / Painéis) =====
 const UND_F={p:['status','etapa','aprov','os','fisc','rej','entrega','cob','pago','pronta','fu','ensaio'],k:['status','pronta','enviada','fu','ass'],o:['status','enviada','fu']};
