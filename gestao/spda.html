@@ -313,7 +313,7 @@ function novo(){return {
   captores:[], descidas:[],
   aterramento:{tipo:"",hastes:"",caixas:"",conexoes:"",solda:"",obs:"",foto:"",
     r_valor:"",r_unid:"Ω",r_metodo:"",r_instr:"",r_temp:"",r_umid:"",r_alvo:"10",r_clima:"",r_solo:""},
-  config:{contUnid:"Ω",contLimite:"1",situacaoNorma:"",concCont:"",dataProjeto:"",antAno:""},
+  config:{contUnid:"Ω",contLimite:"1",situacaoNorma:"",concCont:"",dataProjeto:"",antAno:"",pendAnt:false},
   continuidade:[], instrumentos:[], fotos:[], ncManuais:[], metalicas:[], ci:[], refs:{}, setores:[], checklist:{},
   parecer:{situacao:"",texto:"",recomendacoes:"",responsavel:"",crea:"",art:"",dataEmissao:hoje()}
 };}
@@ -697,7 +697,7 @@ function avaliacaoFinal(){
       if(NC_RULE.conexao(a.conexoes)){c.NC++;out.NC.push({id:"ATERR.",nome:"conexões",t:"Conexões do aterramento inadequadas",ref:refTxt("ref_conexao"),s:"NC"});}
       if(v!=null&&al!=null){if(toOhm(v,a.r_unid)>al){c.AT++;out.AT.push({id:"ATERR.",nome:"malha",t:`Resistência da malha ${a.r_valor} ${a.r_unid} acima da referência de ${a.r_alvo} Ω (informativo)`,ref:refTxt("ref_ater"),s:"AT"});}else c.EC++;}}
     out.grupos.push({nome,c,n:c.EC+c.AT+c.NC});});
-  {const c={EC:0,AT:0,NC:0};CK_ALL.forEach(x=>{const k=ckGet(x.k);if(k.st==="C")c.EC++;else if(k.st==="NC"){c.NC++;out.NC.push({id:"CK "+x.k.toUpperCase(),nome:x.gn,t:x.t+(k.obs?" — "+k.obs:""),ref:"ABNT NBR 5419 — "+x.gn,s:"NC"});}});out.grupos.push({nome:"Checklist da norma",c,n:c.EC+c.NC});}
+  {const c={EC:0,AT:0,NC:0};ckAll().forEach(x=>{const k=ckGet(x.k);if(k.st==="C")c.EC++;else if(k.st==="NC"){c.NC++;out.NC.push({id:"CK "+x.k.toUpperCase(),nome:x.gn,t:x.t+(k.obs?" — "+k.obs:""),ref:"ABNT NBR 5419 — "+x.gn,s:"NC"});}});out.grupos.push({nome:"Checklist da norma",c,n:c.EC+c.NC});}
   const adq=R.adequacao||{};const nAdq=Object.keys(adq).filter(k=>k!=="justificativa"&&adq[k]==="Não atende").length;
   const tot=out.grupos.reduce((a,g)=>a+g.n,0);
   out.nivel=!tot?"na":(out.NC.length||nAdq)?"bad":out.AT.length?"warn":"ok";
@@ -1351,11 +1351,24 @@ const CK_GRUPOS=[
   ["m1","Instrumentos com certificado de calibração válido"],["m2","Continuidade medida a 4 fios, corrente ≥ 1 A, valores registrados"],
   ["m3","Foto do display em cada ponto de medição"],["m4","Limite de aceitação adotado e coerente com a norma/contratante"],
   ["m5","Trechos semelhantes na mesma ordem de grandeza"]]],
+ ["pend","Pendências da inspeção anterior (verificar se foram sanadas)",[
+  ["p1","Continuidade entre pisos restabelecida (G8–G7, G7–G6, G5–G4 sem continuidade na inspeção anterior)"],
+  ["p2","Equipotencialização ligada às partes metálicas (condutores desconectados, perfilado fora do padrão)"],
+  ["p3","Captores e condutores da cobertura (G8) substituídos ou recuperados (estavam fadigados)"],
+  ["p4","Captação ligada ao subsistema de descida e ao aterramento (conexão inexistente)"],
+  ["p5","Descidas identificadas, rastreáveis e em número conforme a norma"],
+  ["p6","Área frontal da edificação protegida por captação"],
+  ["p7","Clara-boia protegida (condutores rompidos ou extraviados)"],
+  ["p8","Partes metálicas do sistema de exaustão (G8) aterradas, sem ligação em série"],
+  ["p9","Projeto executivo elaborado, com NP e classe definidos"],
+  ["p10","Plano de manutenção periódica implantado"]]],
  ["man","Manutenção e sinalização",[
   ["n1","Pontos de medição e caixas de inspeção identificados"],["n2","Placas de advertência quando aplicável"],
   ["n3","Pendências da inspeção anterior sanadas"],["n4","Periodicidade (1 ou 3 anos) e data da próxima inspeção definidas"],["n5","Recomendações com prazo e responsável"]]],
 ];
-const CK_ALL=CK_GRUPOS.flatMap(g=>g[2].map(x=>({k:x[0],t:x[1],g:g[0],gn:g[1]})));
+const CK_ALL0=CK_GRUPOS.flatMap(g=>g[2].map(x=>({k:x[0],t:x[1],g:g[0],gn:g[1]})));
+const ckGrupos=()=>CK_GRUPOS.filter(g=>g[0]!=="pend"||(R.config&&R.config.pendAnt));
+function ckAll(){return R.config&&R.config.pendAnt?CK_ALL0:CK_ALL0.filter(x=>x.g!=="pend");}
 const CK_ST={C:["C","Conforme","ok"],NC:["NC","Não conforme","bad"],NA:["N/A","Não se aplica","na"]};
 const ckGet=k=>(R.checklist&&R.checklist[k])||{st:"",obs:"",foto:""};
 
@@ -1370,6 +1383,9 @@ function panelSetores(){return `<section class="panel" id="tab-setores">
     <p class="hint" style="margin-top:0">Ex.: G8, G7… G1 ou "Cobertura Norte". Em cada captor, descida, caixa e medição você escolhe o setor.</p>
     <div id="setList"></div>
     <div class="row2"><button class="addbtn" onclick="setAdd()">+ Adicionar setor</button><button class="addbtn" onclick="setGrupos()">Criar G8 → G1</button></div></div>
+  <div class="card no-print"><h3>Modelo Boulevard Shopping</h3>
+    <p class="hint" style="margin-top:0">Preenche cliente, setores, os 9 pontos de continuidade e as 11 caixas de inspeção com os valores da inspeção de 2025 como base, mais as pendências daquele relatório para conferir. Edição do projeto: NBR 5419:2015. Esta inspeção segue a NBR 5419:2026 e a NR-10.</p>
+    <button class="addbtn" onclick="modeloBoulevard()">Carregar modelo Boulevard (base 2025)</button></div>
   <div class="card"><h3>Resultado por setor e subsistema</h3><div id="setMatriz" style="overflow-x:auto"></div>
     <p class="hint">Cada célula mostra EC / AT / NC (conforme / atenção / não conforme).</p></div>
   <div class="card"><h3>Comparativo com a inspeção anterior</h3>
@@ -1410,10 +1426,10 @@ function ckSet(k,st){R.checklist=R.checklist||{};const c=R.checklist[k]=R.checkl
 function ckObs(k,v){R.checklist=R.checklist||{};const c=R.checklist[k]=R.checklist[k]||{st:"",obs:"",foto:""};c.obs=v;computeStatus();autosaveDeb();}
 function ckFoto(k,input){const f=input.files[0];if(!f)return;resize(f,d=>{R.checklist=R.checklist||{};const c=R.checklist[k]=R.checklist[k]||{st:"",obs:"",foto:""};c.foto=d;renderChecklist();computeStatus();autosave();});}
 function ckLimpaFoto(k){ckGet(k).foto="";R.checklist[k].foto="";renderChecklist();autosave();}
-function ckCont(){const c={C:0,NC:0,NA:0,vazio:0};CK_ALL.forEach(x=>{const s=ckGet(x.k).st;if(s)c[s]++;else c.vazio++;});return c;}
+function ckCont(){const c={C:0,NC:0,NA:0,vazio:0};ckAll().forEach(x=>{const s=ckGet(x.k).st;if(s)c[s]++;else c.vazio++;});return c;}
 function renderChecklist(){const el=document.getElementById("ckLista");if(!el)return;
   const abertos=new Set([...el.querySelectorAll("details[open]")].map(d=>d.dataset.g));
-  el.innerHTML=CK_GRUPOS.map(([g,nome,L],gi)=>{const nc=L.filter(x=>ckGet(x[0]).st==="NC").length,ok=L.filter(x=>ckGet(x[0]).st).length;
+  el.innerHTML=ckGrupos().map(([g,nome,L],gi)=>{const nc=L.filter(x=>ckGet(x[0]).st==="NC").length,ok=L.filter(x=>ckGet(x[0]).st).length;
    return `<details class="card" data-g="${g}" ${(abertos.has(g)||(!abertos.size&&gi===0))?"open":""}><summary class="sec" style="cursor:pointer;list-style:none"><h3 style="display:inline;border:0;padding:0;font-size:15px">${nome}</h3> <span class="hint">${ok}/${L.length}${nc?` · <b style="color:#B23A2E">${nc} NC</b>`:""}</span></summary>
    ${L.map(x=>{const c=ckGet(x[0]);return `<div class="ckit"><div class="ckt">${esc(x[1])}</div>
      <div class="ckb no-print">${["C","NC","NA"].map(s=>`<button class="ckbtn ${c.st===s?"on "+CK_ST[s][2]:""}" onclick="ckSet('${x[0]}','${s}')">${CK_ST[s][0]}</button>`).join("")}</div>
@@ -1424,7 +1440,7 @@ function renderChecklist(){const el=document.getElementById("ckLista");if(!el)re
   const r=ckCont(),n=document.getElementById("ckResumo");if(n)n.innerHTML=`<span class="chip">Conforme <b>${r.C}</b></span> <span class="chip">NC <b>${r.NC}</b></span> <span class="chip">N/A <b>${r.NA}</b></span> <span class="chip">Sem avaliar <b>${r.vazio}</b></span>`;
   const np=NPD[R.instalacao.nivel],p=document.getElementById("ckNP");if(p)p.innerHTML=np?`<b>NP ${R.instalacao.nivel}</b> (valores da ed. 2015, confirmar na adotada): esfera rolante ${np.e} m · malha ${np.m} m · descidas a cada ${np.d} m.`:"Informe o NP na aba Instalação para ver os parâmetros de referência.";
 }
-function ckNCs(){return CK_ALL.filter(x=>ckGet(x.k).st==="NC");}
+function ckNCs(){return ckAll().filter(x=>ckGet(x.k).st==="NC");}
 
 /* ---------- revisão antes de emitir ---------- */
 function panelRevisao(){return `<section class="panel no-print" id="tab-revisao">
@@ -1476,7 +1492,7 @@ function revisao(){const L=[],B=(t,tab)=>L.push({s:"bad",t,tab}),W=(t,tab)=>L.pu
   /* fotos */
   if(!contaFotos())W("Nenhuma foto no relatório","fotos");
   /* checklist */
-  const ck=ckCont();if(ck.vazio)(ck.vazio>CK_ALL.length/2?B:W)(`Checklist da norma: ${ck.vazio} item(ns) sem avaliar`,"checklist");
+  const ck=ckCont();if(ck.vazio)(ck.vazio>ckAll().length/2?B:W)(`Checklist da norma: ${ck.vazio} item(ns) sem avaliar`,"checklist");
   ckNCs().forEach(x=>{const c=ckGet(x.k);if(!c.obs)W(`Checklist NC sem observação: ${x.t}`,"checklist");else if(!c.foto)W(`Checklist NC sem foto: ${x.t}`,"checklist");});
   /* parecer */
   const p=R.parecer,F=avaliacaoFinal();
@@ -1484,6 +1500,9 @@ function revisao(){const L=[],B=(t,tab)=>L.push({s:"bad",t,tab}),W=(t,tab)=>L.pu
   else if(p.situacao==="Conforme — apto"&&(F.NC.length||collectNC().length))B("Parecer diz “Conforme” mas existem não conformidades","parecer");
   if(!p.responsavel||!p.crea)B("Responsável técnico ou CREA não informados","parecer");if(!p.art)W("ART não informada","parecer");
   if(!p.texto)W("Texto do parecer vazio","parecer");
+  const tx=[p.texto,p.recomendacoes].join(" ");
+  if(cfg.situacaoNorma==="nova"&&/5419[\/:\- ]*(2015|2018|2005)/.test(tx))W("O texto do parecer cita uma edição diferente da adotada (2026)","parecer");
+  if(/alum[ií]nio/i.test(tx)&&!/embutid|enterrad|concreto|solo/i.test(tx))W("Recomenda alumínio sem restringir uso embutido em concreto ou enterrado","parecer");
   return L;}
 function renderRevisao(){const el=document.getElementById("revBox");if(!el)return;const L=revisao(),b=L.filter(x=>x.s==="bad"),w=L.filter(x=>x.s==="warn");
   const T={capa:"Capa",instalacao:"Instalação",setores:"Setores",captores:"Captores",descidas:"Descidas",aterramento:"Aterramento",continuidade:"Continuidade",instrumentos:"Instrumentos",fotos:"Fotos",checklist:"Checklist",parecer:"Parecer",nc:"Não conformidades"};
@@ -1491,6 +1510,32 @@ function renderRevisao(){const el=document.getElementById("revBox");if(!el)retur
   el.innerHTML=`<div class="card" style="border:2px solid ${b.length?"#B23A2E":w.length?"#B7791F":"#2C7A4B"}"><b style="font-size:15px;color:${b.length?"#B23A2E":w.length?"#B7791F":"#2C7A4B"}">${b.length?b.length+" ponto(s) a corrigir antes de emitir":w.length?"Pronto, com "+w.length+" ponto(s) a conferir":"✓ Tudo conferido. Pode emitir."}</b></div>${L.length?`<div class="card">${b.map(li).join("")}${w.map(li).join("")}</div>`:""}`;
   const t=document.getElementById("badge-revisao");if(t){t.style.display=b.length?"inline-block":"none";t.textContent=b.length;}
 }
+function modeloBoulevard(){
+  const tem=R.setores.length||R.continuidade.length||R.ci.length;
+  const faz=()=>{
+    const v=(o,k,x)=>{if(!o[k])o[k]=x;};
+    v(R.cliente,"nome","Condomínio Boulevard Shopping Belém");v(R.cliente,"cnpj","30.711.608/0001-95");v(R.cliente,"endereco","Av. Visconde de Souza Franco, 776 - Reduto, Belém-PA");
+    v(R.empresa,"nome","KVAR Automatic Engenharia de Manutenção e Energia Solar Ltda - EPP");v(R.empresa,"crea","CREA-PA 17184-D");v(R.empresa,"resp","Euclides Neto V. Silva");
+    v(R.instalacao,"edificacao","Shopping center");
+    R.instalacao.dataUltima="2025-11-11";R.instalacao.normaOrigem="NBR 5419:2015";R.instalacao.criterioLaudo="Norma vigente (2026)";
+    R.config.situacaoNorma="nova";R.config.dataProjeto="";R.config.antAno="2025";R.config.pendAnt=true;R.config.contLimite="1";R.config.contUnid="Ω";
+    R.setores=["G8","G7","G6","G5","G4","G3","G2","G1","Clara-boia","Área frontal","SE 01","SE compartilhada"].map(n=>({nome:n,desc:""}));
+    const C=(trecho,a,b,setor,ant,obs)=>Object.assign(itemDefaults("continuidade"),{trecho,a,b,setor,ant:ant||"",obs:obs||"",unid:"Ω",limite:"1"});
+    R.continuidade=[
+      C("Equipotencialização","Grade G8","Poço de aterramento mais próximo","G8","0.2449"),
+      C("Equipotencialização","Grade G7","Poço de aterramento mais próximo","G7","0.0358"),
+      C("Equipotencialização","Grade G6","Poço de aterramento mais próximo","G6","0.2599"),
+      C("Equipotencialização","Grade G5","Poço de aterramento mais próximo","G5","","2025: continuidade não identificada."),
+      C("Equipotencialização","Grade G4","Poço de aterramento mais próximo","G4","","2025: continuidade não identificada."),
+      C("Descida","Grade G8","Grade G7","G8","","2025: continuidade não identificada."),
+      C("Descida","Grade G7","Grade G6","G7","","2025: continuidade não identificada."),
+      C("Descida","Grade G6","Grade G5","G6","","2025: o relatório traz 2,4 mΩ na folha 34 e 2,4 Ω na tabela; confirmar a unidade antes de preencher o anterior."),
+      C("Descida","Grade G5","Grade G4","G5","","2025: continuidade não identificada.")];
+    const K=[["G1 setor A","G1","0.42"],["G1 setor A","G1","1.4"],["G1 setor B","G1","1.4"],["G1 setor B","G1","0.43"],["G1 setor B","G1","1.3"],["G1 setor B","G1","0.27"],["SE 01 cubículos","SE 01","0.33"],["S.E compartilhada","SE compartilhada","0.49"],["S.E compartilhada","SE compartilhada","0.35"],["S.E compartilhada","SE compartilhada","0.33"],["S.E compartilhada","SE compartilhada","0.05"]];
+    R.ci=K.map((k,i)=>Object.assign(itemDefaults("ci"),{local:"CI"+String(i+1).padStart(2,"0")+" · "+k[0],setor:k[1],ant:k[2],unid:"Ω"}));
+    if(!R.instrumentos.length)R.instrumentos=[{nome:"Miliohmímetro digital (4 fios)",modelo:"Hi-teck",serie:"F82224",calib:"",validade:"",certImg:""},{nome:"Terrômetro digital tipo alicate",modelo:"",serie:"MG 9083 G",calib:"",validade:"",certImg:""}];
+    hydrate();autosave();go("setores");toast("Modelo carregado. Confirme instrumentos e preencha as medições de hoje.");};
+  if(tem)confirmBox("Já existem setores ou medições. O modelo substitui setores, pontos de continuidade e caixas. Continuar?",faz);else faz();}
 function refreshAll(){renderSetoresMatriz();renderRevisao();}
 
 /* ---------------- init ---------------- */
