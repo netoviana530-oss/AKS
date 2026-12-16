@@ -2098,6 +2098,7 @@ async function syncNow(manual) {
     const remote = await sbRpc('laudo_list', { p_code: code }), rmap = new Map(remote.map(x => [x.id, x]));
     const local = await DB.all(), lmap = new Map(local.map(x => [x.id, x]));
     for (const x of remote) {
+      if (String(x.id).startsWith('spda:')) continue; /* laudos SPDA ficam só no spda.html */
       const l = lmap.get(x.id);
       if ((!l || (l.updated || 0) < x.updated) && !(R && R.id === x.id && S.view !== 'home')) {
         const d = await sbRpc('laudo_get', { p_code: code, p_id: x.id });
