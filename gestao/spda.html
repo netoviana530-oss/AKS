@@ -1395,10 +1395,17 @@ function panelSetores(){return `<section class="panel" id="tab-setores">
 </section>`;}
 function setAdd(nome){R.setores=R.setores||[];const n=(nome||"").trim();R.setores.push({nome:n||"Setor "+(R.setores.length+1),desc:""});renderSetores();refreshAll();autosave();}
 function setGrupos(){R.setores=R.setores||[];for(let i=8;i>=1;i--){const n="G"+i;if(!R.setores.some(s=>s.nome===n))R.setores.push({nome:n,desc:""});}renderSetores();refreshAll();autosave();}
+function setItens(i){const n=R.setores[i].nome,D=itemDefaults;
+  R.captores.push(Object.assign(D("captores"),{local:"Captação · "+n,setor:n}));
+  R.descidas.push(Object.assign(D("descidas"),{local:"Descida · "+n,setor:n}));
+  R.continuidade.push(Object.assign(D("continuidade"),{trecho:"Captação",a:"Captor "+n,b:"Descida "+n,setor:n}));
+  R.continuidade.push(Object.assign(D("continuidade"),{trecho:"Descida",a:"Descida "+n,b:"Aterramento",setor:n}));
+  R.ci.push(Object.assign(D("ci"),{local:"Caixa · "+n,setor:n}));
+  ["captores","descidas","continuidade","ci"].forEach(renderList);refreshAll();autosave();toast("Criados: captor, descida, 2 medições e 1 caixa para "+n+". Edite nas abas.");}
 function setDel(i){const n=R.setores[i].nome;confirmBox(`Remover o setor ${n}? Os itens ligados a ele ficam sem setor.`,()=>{["captores","descidas","metalicas","continuidade","ci"].forEach(k=>R[k].forEach(it=>{if(it.setor===n)it.setor="";}));R.setores.splice(i,1);renderSetores();["captores","descidas","metalicas","continuidade","ci"].forEach(renderList);refreshAll();autosave();});}
 function setEdit(i,f,v){const s=R.setores[i];if(f==="nome"){const o=s.nome;v=v.trim();if(!v||R.setores.some((x,j)=>j!==i&&x.nome===v))return;["captores","descidas","metalicas","continuidade","ci"].forEach(k=>R[k].forEach(it=>{if(it.setor===o)it.setor=v;}));s.nome=v;}else s[f]=v;refreshAll();autosaveDeb();}
 function renderSetores(){const el=document.getElementById("setList");if(!el)return;const L=R.setores||[];
-  el.innerHTML=L.length?L.map((s,i)=>`<div class="row2" style="margin-bottom:6px"><input value="${esc(s.nome)}" style="max-width:110px" onchange="setEdit(${i},'nome',this.value);renderSetores();" placeholder="Nome"><input value="${esc(s.desc)}" oninput="setEdit(${i},'desc',this.value)" placeholder="Descrição (ex.: ala sul, cobertura)"><button class="iconbtn" onclick="setDel(${i})">✕</button></div>`).join(""):`<p class="hint">Nenhum setor ainda.</p>`;}
+  el.innerHTML=L.length?L.map((s,i)=>`<div class="row2" style="margin-bottom:6px"><input value="${esc(s.nome)}" style="max-width:110px" onchange="setEdit(${i},'nome',this.value);renderSetores();" placeholder="Nome"><input value="${esc(s.desc)}" oninput="setEdit(${i},'desc',this.value)" placeholder="Descrição (ex.: ala sul, cobertura)"><button class="ckbtn" onclick="setItens(${i})" title="Criar captor, descida, medições e caixa deste setor">＋ itens</button><button class="iconbtn" onclick="setDel(${i})">✕</button></div>`).join(""):`<p class="hint">Nenhum setor ainda.</p>`;}
 function setorSel(kind,i,it){const L=R.setores||[];
   return `<div class="grid" style="margin-bottom:8px">${wrap("Setor",`<select data-list="${kind}" data-i="${i}" data-f="setor"><option value="">${L.length?"— sem setor —":"(cadastre na aba Setores)"}</option>${L.map(s=>`<option ${s.nome===it.setor?"selected":""}>${esc(s.nome)}</option>`).join("")}</select>`)}
   ${(kind==="continuidade"||kind==="ci")?wrap(`Valor da inspeção anterior (${esc(it.unid||"Ω")})`,`<input type="number" step="0.001" data-list="${kind}" data-i="${i}" data-f="ant" value="${esc(it.ant||"")}" placeholder="opcional"><div class="hint" id="hist-${kind}-${i}" style="margin:3px 0 0">${histInfo(it)}</div>`):""}</div>`;}
