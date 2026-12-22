@@ -1266,8 +1266,71 @@ function vKP(){if(UI.kcm)return vKCat();const f=UI.kfil||'todas',P=KP().filter(k
   ${kFotosCard()}
   <div class="card"><div class="sec"><i></i>📄 Texto de abertura (padrão)</div><p class="hint">Aparece no começo de toda proposta. Use {cliente} e {servico} se quiser que entrem sozinhos.</p><textarea id="k_ab" rows="6">${esc(kAbert())}</textarea><div class="fl" style="margin-top:8px"><div class="hint" style="margin-top:10px">🎨 Estilo da capa</div><div class="fl" style="margin:6px 0">${[['A','A · azul escuro'],['B','B · branca'],['C','C · foto grande'],['D','D · minimalista'],['E','E · prancha técnica'],['F','F · degraus']].map(([e,t])=>`<span class="pill ${(S.cfg.lab.kvarCapa||'E')===e?'on':''}" onclick="S.cfg.lab.kvarCapa='${e}';save();render()">${t}</span>`).join('')}</div><div class="hint" style="margin-top:10px">📷 Foto da capa (ex.: subestação). Sem foto, a capa usa um desenho de subestação.</div><div class="fl" style="margin:6px 0"><label class="b s" style="display:inline-block;margin:0;cursor:pointer;padding:8px 12px">${S.cfg.lab.capa_kvar?'Trocar foto':'Enviar foto'}<input type="file" accept="image/*" style="display:none" onchange="imgUp(this,'capa_kvar')"></label>${S.cfg.lab.capa_kvar?'<button class="b s" onclick="S.cfg.lab.capa_kvar=\'\';save();render()">Tirar foto</button>':''}</div><div class="hint" style="margin-top:10px">Fecho e assinatura (depois das condições)</div><textarea id="k_fe" rows="6">${esc(kFecho())}</textarea><div class="fl" style="margin-top:8px"><button class="b s" onclick="kSalvaAbert()">Salvar textos padrão</button><button class="b s" onclick="S.cfg.lab.kvarAbert='';S.cfg.lab.kvarFecho='';save();render()">Voltar ao original</button></div></div>`)}
 function kSalvaAbert(){S.cfg.lab.kvarAbert=$('#k_ab').value.trim();S.cfg.lab.kvarFecho=$('#k_fe').value.trim();save();toast('Textos padrão salvos.')}
-function kNovo(){UI.kf={id:'',cli:S.clientes[0]?S.clientes[0].id:'',serv:'',abert:'',obj:'',itens:[],prazo:'',valido:addDias(hoje(),LAB().validade||15),pag:'',gar:'',obs:'',fotos:true};render();window.scrollTo(0,0)}
-function kEdita(id){const k=getK(id);UI.kf=clone({id:k.id,cli:k.cli,serv:k.serv,abert:k.abert||'',obj:k.obj||'',itens:k.itens,prazo:k.prazo||'',valido:k.valido,pag:k.pag||'',gar:k.gar||'',obs:k.obs||'',fotos:k.fotos!==false});UI.kd=null;render();window.scrollTo(0,0)}
+
+/* ===== Orçamento por levantamento (hora-homem) · KVAR ===== */
+const LEVM={
+ nr10:{n:'NR-10 · Inspeção das instalações elétricas (BT e MT)',c:[
+  ['qgbt','QGBT / quadros gerais','un',3,'Inspeção, reaperto, limpeza e verificação do QGBT e quadros gerais'],
+  ['qd','Quadros de distribuição e de força','un',1,'Inspeção visual e elétrica de quadros de distribuição e de força'],
+  ['trafo','Transformadores','un',3,'Inspeção de transformadores e proteções associadas'],
+  ['cab','Cabines / subestações de média tensão','un',4,'Inspeção da cabine/subestação de média tensão'],
+  ['ater','Pontos de aterramento a medir','pt',0.5,'Medição da resistência de aterramento e inspeção das conexões'],
+  ['spda','Pontos de SPDA a inspecionar','pt',0.5,'Inspeção visual do SPDA e medição de continuidade'],
+  ['circ','Circuitos críticos a verificar (termografia/medições)','un',0.5,'Termografia e medições nos circuitos críticos'],
+  ['emerg','Pontos de iluminação de emergência / DR / DPS','un',0.15,'Verificação de iluminação de emergência, DR e DPS (amostragem)']],
+  f:[['doc','Levantamento de cargas, diagramas e prontuário (NR-10)',8],['rel','Relatório técnico, plano de ação e ART',6],['mob','Mobilização e deslocamento',2]]},
+ spda:{n:'SPDA · Inspeção e ensaio (NBR 5419)',c:[
+  ['set','Setores / áreas a inspecionar','un',2,'Inspeção visual por setor, com registro fotográfico'],
+  ['capt','Captores (terminais e malha)','un',0.25,'Inspeção do subsistema de captação'],
+  ['desc','Descidas a inspecionar','un',0.5,'Inspeção do subsistema de descida e conexões'],
+  ['cont','Pontos de continuidade a medir','pt',0.5,'Medição de continuidade a 4 fios com miliohmímetro'],
+  ['ci','Caixas de inspeção / pontos de aterramento a medir','pt',0.5,'Medição da resistência de aterramento nas caixas de inspeção'],
+  ['eq','Pontos de equipotencialização / DPS','pt',0.4,'Inspeção da equipotencialização e dos DPS']],
+  f:[['rel','Relatório fotográfico, laudo e parecer técnico',10],['art','ART e documentação',2],['mob','Mobilização e deslocamento',2]]},
+ sub:{n:'Subestação · Manutenção preventiva',c:[
+  ['trafo','Transformadores','un',6,'Manutenção preventiva e ensaios no transformador'],
+  ['sec','Chaves seccionadoras / fusíveis','un',1.5,'Manutenção de chaves seccionadoras e fusíveis'],
+  ['djmt','Disjuntores de média tensão','un',3,'Manutenção e ensaios em disjuntores de média tensão'],
+  ['djbt','Disjuntores de baixa tensão','un',1,'Manutenção em disjuntores de baixa tensão'],
+  ['qgbt','QGBT','un',6,'Manutenção preventiva do QGBT'],
+  ['qd','Quadros de baixa tensão','un',1.5,'Manutenção de quadros de baixa tensão'],
+  ['cub','Cubículos / células','un',4,'Manutenção de cubículos e células'],
+  ['ater','Pontos de aterramento a medir','pt',0.5,'Medição da resistência de aterramento']],
+  f:[['rel','Relatório técnico com fotos e laudo',8],['mob','Mobilização e deslocamento',2]]}
+};
+function kLevCfg(){const L=LAB();L.hh=L.hh||{vhh:'',tec:'2',hdia:'8',acr:'0',hu:{}};L.hh.hu=L.hh.hu||{};return L.hh}
+function kLevH(m,k,pad){const v=kLevCfg().hu[m+'.'+k];return v!==undefined&&v!==''?num(v):pad}
+function kLevCalc(){const F=UI.kf,Lv=F.lev||{},M=LEVM[Lv.m],c=kLevCfg();if(!M)return null;
+ const vhh=num(c.vhh),tec=Math.max(1,num(c.tec)||1),hd=num(c.hdia)||8,fa=1+num(c.acr)/100,li=[];let hh=0;
+ M.c.forEach(x=>{const q=num((Lv.q||{})[x[0]]);if(!q)return;const h=kLevH(Lv.m,x[0],x[3]);hh+=q*h;li.push({d:x[1],q,u:x[2],h,v:R2(h*vhh*fa),t:x[4]+'.'})});
+ M.f.forEach(x=>{const h=kLevH(Lv.m,'f_'+x[0],x[2]);if(!h)return;hh+=h;li.push({d:x[1],q:1,u:'vb',h,v:R2(h*vhh*fa),t:''})});
+ const dias=Math.max(1,Math.ceil(hh/(tec*hd))),total=R2(li.reduce((a,l)=>a+l.q*l.v,0));return{li,hh:R2(hh),dias,tec,total,vhh}}
+function kLevSum(){const e=document.getElementById('kl_sum');if(!e)return;const r=kLevCalc();if(!r){e.innerHTML='';return}
+ e.innerHTML=`<div class="hint">Horas-homem estimadas: <b>${String(r.hh).replace('.',',')} h</b> · com ${r.tec} técnico(s) ≈ <b>${r.dias} dia(s)</b> de trabalho</div><div class="big" style="text-align:right">${r.vhh?brl(r.total):'Informe o valor da hora-homem'}</div>`}
+function kLevSet(k,v){const F=UI.kf;F.lev=F.lev||{m:'',q:{}};F.lev.q=F.lev.q||{};F.lev.q[k]=v;kLevSum()}
+function kLevCfgSet(k,v){kLevCfg()[k]=v;save();kLevSum()}
+function kLevHSet(k,v){kLevCfg().hu[UI.kf.lev.m+'.'+k]=v;save();kLevSum()}
+function kLevModelo(m){UI.kf.lev={m,q:{}};kLevRender()}
+function kLevRender(){const e=document.getElementById('k_lev');if(!e)return;const F=UI.kf,Lv=F.lev||{},c=kLevCfg(),M=LEVM[Lv.m];
+ e.innerHTML=`<div class="card" style="background:#f4f8ff;border:1px solid #cfe0ff"><div class="sec"><i></i>🧮 Orçar por levantamento (hora-homem)</div>
+ <div class="hint">Escolha o tipo, diga quantos itens vão ser inspecionados e o app calcula as horas e o valor.</div>
+ <div class="fl" style="margin:6px 0">${Object.keys(LEVM).map(m=>`<span class="pill ${Lv.m===m?'on':''}" onclick="kLevModelo('${m}')">${esc(LEVM[m].n)}</span>`).join('')}</div>
+ ${M?`<div class="row2"><div><label>💲 Valor da hora-homem (R$)</label><input inputmode="decimal" value="${esc(c.vhh)}" oninput="kLevCfgSet('vhh',this.value)" placeholder="ex.: 120"></div><div><label>👷 Técnicos</label><input inputmode="decimal" value="${esc(c.tec)}" oninput="kLevCfgSet('tec',this.value)"></div></div>
+ <div class="row2"><div><label>⏰ Horas de trabalho por dia</label><input inputmode="decimal" value="${esc(c.hdia)}" oninput="kLevCfgSet('hdia',this.value)"></div><div><label>➕ Acréscimo (impostos, deslocamento) %</label><input inputmode="decimal" value="${esc(c.acr)}" oninput="kLevCfgSet('acr',this.value)"></div></div>
+ <label style="margin-top:10px">O que vai ser inspecionado <span class="hint">(quantidade · horas por unidade)</span></label>
+ ${M.c.map(x=>`<div class="it" style="grid-template-columns:1fr 70px 70px"><div>${esc(x[1])}<div class="hint">${esc(x[2])}</div></div><input inputmode="decimal" placeholder="qtd" value="${esc((Lv.q||{})[x[0]]||'')}" oninput="kLevSet('${x[0]}',this.value)"><input inputmode="decimal" title="horas por unidade" value="${esc(String(kLevH(Lv.m,x[0],x[3])).replace('.',','))}" oninput="kLevHSet('${x[0]}',this.value)"></div>`).join('')}
+ <label style="margin-top:8px">Horas fixas do serviço</label>
+ ${M.f.map(x=>`<div class="it" style="grid-template-columns:1fr 70px"><div>${esc(x[1])}</div><input inputmode="decimal" value="${esc(String(kLevH(Lv.m,'f_'+x[0],x[2])).replace('.',','))}" oninput="kLevHSet('f_${x[0]}',this.value)"></div>`).join('')}
+ <div class="hint">As horas por unidade são um ponto de partida: ajuste com a sua experiência, elas ficam salvas.</div>
+ <div id="kl_sum" style="margin:8px 0"></div><button class="b" onclick="kLevGera()">Gerar itens na proposta</button>`:''}</div>`;kLevSum()}
+function kLevGera(){const F=UI.kf,r=kLevCalc();if(!r)return toast('Escolha o tipo de orçamento.');if(!r.vhh)return toast('Informe o valor da hora-homem.');if(!r.li.length)return toast('Informe as quantidades.');
+ F.itens=F.itens.filter(i=>!i.lev);r.li.forEach(l=>F.itens.push({d:l.d,q:String(l.q).replace('.',','),u:l.u,v:String(l.v.toFixed(2)).replace('.',','),t:l.t,lev:true}));
+ if(!F.serv.trim())F.serv=LEVM[F.lev.m].n.split(' · ')[0]+(F.lev.m==='nr10'?' · Inspeção das instalações elétricas':F.lev.m==='spda'?' · Inspeção e ensaio':' · Manutenção preventiva');
+ F.prazo=`${r.dias} dia(s) útil(eis) de campo com ${r.tec} técnico(s), após a aprovação`;F.lev.res={hh:r.hh,dias:r.dias,tec:r.tec};
+ const p=document.querySelector('[oninput*="UI.kf.prazo"]');if(p)p.value=F.prazo;kItens();kTotF();toast('Itens gerados: '+brl(r.total)+' · '+String(r.hh).replace('.',',')+' h')}
+
+function kNovo(){UI.kf={id:'',cli:S.clientes[0]?S.clientes[0].id:'',serv:'',abert:'',obj:'',itens:[],prazo:'',valido:addDias(hoje(),LAB().validade||15),pag:'',gar:'',obs:'',fotos:true,lev:null};render();window.scrollTo(0,0)}
+function kEdita(id){const k=getK(id);UI.kf=clone({id:k.id,cli:k.cli,serv:k.serv,abert:k.abert||'',obj:k.obj||'',itens:k.itens,prazo:k.prazo||'',valido:k.valido,pag:k.pag||'',gar:k.gar||'',obs:k.obs||'',fotos:k.fotos!==false,lev:k.lev||null});UI.kd=null;render();window.scrollTo(0,0)}
 function vKForm(){const F=UI.kf,L=LAB();
   MAIN(`<div class="card"><div class="sec"><i></i>${F.id?'Editar proposta':'Nova proposta KVAR'}</div>
   <label>👤 Cliente</label><div class="fl" style="flex-wrap:nowrap"><select onchange="UI.kf.cli=this.value;kPrev()" style="flex:1">${S.clientes.length?'':'<option value="">— cadastre um cliente —</option>'}${S.clientes.map(c=>`<option value="${c.id}"${c.id===F.cli?' selected':''}>${esc(c.nome)}</option>`).join('')}</select><button class="b s" onclick="editCli('',\'k\')">+ Novo</button></div>
@@ -1275,6 +1338,7 @@ function vKForm(){const F=UI.kf,L=LAB();
   <label>🔧 DOS SERVIÇOS A EXECUTAR <span class="hint">(título do serviço)</span></label><input value="${esc(F.serv)}" oninput="UI.kf.serv=this.value" placeholder="ex.: Manutenção preventiva da subestação 15 kV">
   <label>📄 Texto de abertura <span class="hint">(vazio = usa o padrão)</span></label><textarea rows="4" oninput="UI.kf.abert=this.value" placeholder="${esc(kAbert().slice(0,80))}…">${esc(F.abert)}</textarea>
   <label>🎯 Objetivo da proposta <span class="hint">(resumo do serviço)</span></label><textarea id="k_obj" rows="3" oninput="UI.kf.obj=this.value" placeholder="Descreva em poucas linhas o que será feito…">${esc(F.obj)}</textarea><button class="b s" style="margin-top:6px" onclick="kGeraObj()">🪄 Gerar objetivo automático</button>
+  <div id="k_lev"></div>
   <label>🛠️ Serviços a executar</label><div class="hint">Escolha o setor e toque no serviço para adicionar.</div>
   <div class="fl" style="margin:6px 0">${kCat().map((c,i)=>`<span class="pill ${(UI.ksec||0)===i?'on':''}" onclick="UI.ksec=${i};kForm2()">${c.ic} ${esc(c.n)}</span>`).join('')}</div><div id="k_cs"></div>
   <div id="k_it"></div><button class="b s" style="margin-top:6px" onclick="UI.kf.itens.push({d:'',q:'1',u:'un',v:'',t:''});kItens()">+ Item avulso</button> ${pfBtn('kvar')}<div style="text-align:right;margin:8px 0" class="big" id="k_tot"></div>
@@ -1286,7 +1350,7 @@ function vKForm(){const F=UI.kf,L=LAB();
   <label>🛡️ Garantia</label><input value="${esc(F.gar)}" oninput="UI.kf.gar=this.value" placeholder="90 dias, contados da conclusão dos serviços.">
   <label>📝 Observações</label><textarea rows="2" oninput="UI.kf.obs=this.value">${esc(F.obs)}</textarea>
   <div class="hint" style="margin-top:8px">O número da proposta é gerado sozinho: <b id="k_nm"></b></div>
-  <div class="fl" style="margin-top:12px"><button class="b" onclick="kSalva()">Salvar</button><button class="b s" onclick="kPrevPdf('print')">🖨️ Imprimir</button><button class="b s" onclick="kPrevPdf('ver')">👁️ Ver PDF</button><button class="b s" onclick="UI.kf=null;render()">Cancelar</button></div></div>`);kItens();kCs();kPrev()}
+  <div class="fl" style="margin-top:12px"><button class="b" onclick="kSalva()">Salvar</button><button class="b s" onclick="kPrevPdf('print')">🖨️ Imprimir</button><button class="b s" onclick="kPrevPdf('ver')">👁️ Ver PDF</button><button class="b s" onclick="UI.kf=null;render()">Cancelar</button></div></div>`);kItens();kCs();kPrev();kLevRender()}
 async function kPrevPdf(modo){preW(modo);const F=UI.kf;if(!F.cli||!S.clientes.some(c=>c.id===F.cli))return toast('Escolha o cliente.');const it=F.itens.filter(i=>i.d.trim());if(!it.length)return toast('Coloque pelo menos um serviço.');
   const t={id:'tmp',num:F.id?getK(F.id).num:kNum(F.cli),cli:F.cli,serv:F.serv.trim()||'(sem título)',abert:F.abert.trim(),obj:F.obj.trim(),itens:it,prazo:F.prazo.trim(),valido:F.valido,pag:F.pag.trim(),gar:(F.gar||'').trim(),obs:F.obs.trim(),fotos:F.fotos!==false,criada:hoje()};
   try{await kPreCapa();await entregaPdf(pdfKP(t),kArq(t),modo)}catch(e){toast('Não foi possível gerar o PDF aqui.')}}
@@ -1312,8 +1376,8 @@ function kSetExclui(ci){if(!confirm('Excluir o setor e todos os serviços dele?'
 function kTotF(){const e=$('#k_tot');if(e)e.textContent=brl(UI.kf.itens.reduce((a,i)=>a+num(i.q)*num(i.v),0))}
 function kSalva(){const F=UI.kf;if(!F.cli||!S.clientes.some(c=>c.id===F.cli))return toast('Escolha ou cadastre o cliente.');if(!F.serv.trim())return toast('Diga qual é o serviço.');
   const it=F.itens.filter(i=>i.d.trim());if(!it.length)return toast('Coloque pelo menos um serviço.');
-  let k=F.id?getK(F.id):null;if(k){Object.assign(k,{cli:F.cli,serv:F.serv.trim(),abert:F.abert.trim(),obj:F.obj.trim(),itens:it,prazo:F.prazo.trim(),valido:F.valido,pag:F.pag.trim(),gar:F.gar.trim(),obs:F.obs.trim(),fotos:F.fotos!==false});if(k.ass){delete k.ass;log(k,'Assinatura removida (proposta editada)')}log(k,k.status==='aprovada'?'Proposta editada depois de aprovada':'Proposta editada');if(k.status==='aprovada')try{kObra(k)}catch(e){}}
-  else{k={id:uid(),num:kNum(F.cli),cli:F.cli,serv:F.serv.trim(),abert:F.abert.trim(),obj:F.obj.trim(),itens:it,prazo:F.prazo.trim(),valido:F.valido,pag:F.pag.trim(),gar:F.gar.trim(),obs:F.obs.trim(),fotos:F.fotos!==false,criada:hoje(),status:'rascunho'};log(k,'Proposta criada');KP().push(k)}
+  let k=F.id?getK(F.id):null;if(k){Object.assign(k,{cli:F.cli,serv:F.serv.trim(),abert:F.abert.trim(),obj:F.obj.trim(),itens:it,prazo:F.prazo.trim(),valido:F.valido,pag:F.pag.trim(),gar:F.gar.trim(),obs:F.obs.trim(),fotos:F.fotos!==false,lev:F.lev||undefined});if(k.ass){delete k.ass;log(k,'Assinatura removida (proposta editada)')}log(k,k.status==='aprovada'?'Proposta editada depois de aprovada':'Proposta editada');if(k.status==='aprovada')try{kObra(k)}catch(e){}}
+  else{k={id:uid(),num:kNum(F.cli),cli:F.cli,serv:F.serv.trim(),abert:F.abert.trim(),obj:F.obj.trim(),itens:it,prazo:F.prazo.trim(),valido:F.valido,pag:F.pag.trim(),gar:F.gar.trim(),obs:F.obs.trim(),fotos:F.fotos!==false,lev:F.lev||undefined,criada:hoje(),status:'rascunho'};log(k,'Proposta criada');KP().push(k)}
   UI.kf=null;UI.kd=k.id;save();toast('Proposta '+k.num+' salva.');render();window.scrollTo(0,0)}
 function vKDet(k){const c=cli(k.cli),st=KST[k.status||'rascunho'];
   MAIN(`<div class="card"><div class="fl" style="margin-bottom:8px"><span class="pill" onclick="UI.kd=null;render()">‹ Propostas</span><span class="pill ${st[1]}">${st[0]}</span></div>
@@ -1415,7 +1479,7 @@ function kConcl(id){const k=getK(id);k.status='pronta';k.pronta=hoje();log(k,'Pr
 function kMarcaEnv(id){const k=getK(id);k.status='enviada';if(!k.enviada)k.enviada=hoje();k.fu={n:0,ult:hoje()};log(k,'Proposta enviada ao cliente');save();render()}
 function kFollow(id){const k=getK(id);k.fu=k.fu||{n:0};k.fu.n=(k.fu.n||0)+1;k.fu.ult=hoje();log(k,'Cobrança ao cliente: sem retorno');save();toast('Registrado. Nova cobrança em '+kCobDias()+' dias.');render()}
 
-const APPV=116;
+const APPV=117;
 /* ===== KVAR: PRECIFICAÇÃO (composição de preço por serviço) ===== */
 const KPREC0={jor:8,peric:30,encT:80,not:20,he50:50,dom:100,iss:5,pis:.65,cof:3,irpj:4.8,csll:2.88,bdi:20,art:0,ref:35,km:1.8,
   roles:[{n:'Engenheiro eletricista',v:80,p:0},{n:'Técnico / eletricista',v:35,p:1},{n:'Auxiliar / ajudante',v:20,p:1}]};
